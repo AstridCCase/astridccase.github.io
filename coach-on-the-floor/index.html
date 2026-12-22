@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach on the Floor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#f5b400;--ch:#1b1d1f;--ink:#1b1d1f;--ok:#2e9e6b;--bad:#d24b2e;--g:#eef2f5}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#e9eef2;overflow:hidden;font-family:Barlow,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:linear-gradient(180deg,#bfe3ff 0%,#eaf6ff 55%,#f6efe0 100%)}
+.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800}
+.top{position:absolute;left:0;right:0;top:0;height:86px;display:flex;align-items:center;gap:18px;padding:0 36px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:20}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px}.logo i{width:42px;height:42px;background:var(--y);display:grid;place-items:center;font-style:normal;font-weight:800}
+.top .sp{flex:1}
+.tb{white-space:nowrap;height:56px;padding:0 20px;border:3px solid #e6dccb;border-radius:12px;background:#fff;font-weight:800;font-size:21px}
+.tb.on{background:var(--y);border-color:var(--y)}
+.sub{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);max-width:1400px;background:rgba(18,22,26,.85);color:#fff;font-size:28px;font-weight:600;padding:12px 26px;z-index:19;text-align:center;transition:opacity .4s}
+.sub:empty{opacity:0}
+.scr{position:absolute;left:0;right:0;top:86px;bottom:0}
+/* language */
+.lang .ph{position:absolute;inset:0;background:url(img/panels.jpg) center/cover}
+.lang .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,22,26,.82),rgba(18,22,26,.2) 65%)}
+.lang .tx{position:absolute;left:110px;top:150px;color:#fff;width:900px}
+.lang h1{font-size:150px;line-height:.9;margin:0}
+.lang h1 span{color:var(--y)}
+.lang p{font-size:34px;font-weight:600;margin:24px 0 50px}
+.lang .bt{display:flex;gap:22px}
+.lang .bt button{height:110px;width:330px;border:0;background:var(--y);font-size:40px;font-weight:800;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(245,180,0,.35)}}
+/* timeline */
+.tl{perspective:1300px;perspective-origin:50% 38%}
+.tl .world{position:absolute;left:50%;top:44%;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.6,0,.2,1)}
+.tl .road{position:absolute;left:-260px;width:520px;top:330px;height:12000px;transform:rotateX(90deg) translateZ(0);transform-origin:50% 0;background:repeating-linear-gradient(180deg,#c9c1b1 0 40px,#d6cfbf 40px 80px);border-left:10px solid var(--y);border-right:10px solid var(--y)}
+.tl .stop{position:absolute;left:-300px;top:-300px;width:600px;height:600px;transform-style:preserve-3d;transition:opacity .6s,filter .6s}
+.tl .card{position:absolute;inset:0;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;border-top:14px solid var(--y)}
+.tl .card img{height:340px;width:100%;object-fit:cover;object-position:50% 30%}
+.tl .card .t{padding:20px 28px}
+.tl .card small{font-size:22px;font-weight:800;letter-spacing:.1em;color:#b07a00}
+.tl .card b{display:block;font-size:56px;line-height:1;margin-top:6px}
+.tl .card .ob{display:inline-block;margin-top:12px;background:var(--ch);color:var(--y);font-size:18px;font-weight:800;letter-spacing:.08em;padding:5px 12px}
+.tl .stop.done .card{border-top-color:var(--ok)}.tl .stop.done .card::after{content:"✓";position:absolute;right:20px;top:14px;width:80px;height:80px;border-radius:50%;background:var(--ok);color:#fff;font-size:52px;font-weight:800;display:grid;place-items:center}
+.tl .stop.lock .card{filter:grayscale(1) brightness(.85)}
+.tl .stop.lock .card::after{content:"🔒";position:absolute;right:20px;top:20px;font-size:50px}
+.tl .go{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);height:100px;padding:0 60px;border:0;background:var(--y);font-size:40px;font-weight:800;animation:pulse 1.6s infinite;z-index:5}
+.tl .nav{position:absolute;bottom:130px;width:90px;height:90px;border:0;border-radius:50%;background:#fff;font-size:40px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.2);z-index:5}
+.tl .nav.l{left:120px}.tl .nav.r{right:120px}
+.tl .dots{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
+.tl .dots i{width:46px;height:12px;background:rgba(27,29,31,.18)}.tl .dots i.d{background:var(--ok)}.tl .dots i.c{background:var(--ch)}
+/* stamp */
+.stamp{position:absolute;inset:0;background:rgba(18,22,26,.55);display:grid;place-items:center;z-index:30;animation:fade .3s}
+.stamp>div{background:#fff;padding:50px 70px;text-align:center;border-top:16px solid var(--ok);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.stamp small{font-size:24px;font-weight:800;letter-spacing:.12em;color:var(--ok)}
+.stamp b{display:block;font-size:96px;line-height:1;margin:10px 0}
+.stamp p{font-size:32px;font-weight:600;margin:0 0 30px}
+.stamp button{height:90px;padding:0 50px;border:0;background:var(--y);font-size:34px;font-weight:800}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes fade{from{opacity:0}}
+.ttl{position:absolute;left:70px;top:36px;z-index:4}
+.ttl small{font-size:22px;font-weight:800;letter-spacing:.12em;color:#b07a00}
+.ttl b{display:block;font-size:72px;line-height:1}
+/* text kevin */
+.tk .ph{position:absolute;left:0;top:0;bottom:0;width:820px;background:url(img/kevin.jpg) 50% 25%/cover}
+.tk .ttl{left:880px}
+.tk .phone{position:absolute;left:880px;top:170px;width:560px;bottom:60px;background:#111;border-radius:48px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.tk .scrn{background:#f2f4f6;border-radius:34px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.tk .hdr{background:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;border-bottom:1px solid #dde}
+.tk .hdr img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.tk .msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.tk .m{max-width:80%;padding:14px 18px;border-radius:22px;font-size:25px;line-height:1.3;animation:up .35s}
+.tk .m.k{background:#fff;align-self:flex-start;border-bottom-left-radius:6px}
+.tk .m.y{background:#2b7cf6;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.tk .typing{align-self:flex-start;background:#fff;border-radius:22px;padding:16px 20px}.tk .typing i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin:0 3px;animation:bl 1s infinite}.tk .typing i:nth-child(2){animation-delay:.2s}.tk .typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}@keyframes up{from{transform:translateY(14px);opacity:0}}
+.tk .opts{position:absolute;left:1480px;right:60px;top:300px;display:grid;gap:20px}
+.tk .opts b.l{font-size:22px;letter-spacing:.12em;color:#b07a00}
+.tk .opts button{min-height:120px;border:0;background:#2b7cf6;color:#fff;font-size:28px;font-weight:700;text-align:left;padding:18px 24px;border-radius:24px;border-bottom-right-radius:6px;box-shadow:0 10px 22px rgba(0,0,0,.18);animation:pulse 1.6s infinite}
+.tk .opts button:hover{transform:translateY(-3px)}
+.tk .phone{position:absolute;left:930px;top:160px;width:380px;height:824px;bottom:auto;border-radius:78px;padding:13px;background:linear-gradient(150deg,#55595f,#1a1b1e 30%,#0b0c0d 60%,#3a3d42);box-shadow:inset 0 0 0 2px #8a8f96,0 40px 80px rgba(0,0,0,.45)}
+.tk .phone i{position:absolute;width:5px;background:#3a3d42;border-radius:3px}
+.tk .phone .b1{left:-5px;top:180px;height:60px}.tk .phone .b2{left:-5px;top:260px;height:100px}.tk .phone .b3{right:-5px;top:230px;height:130px}
+.tk .scrn{background:#fff;border-radius:66px;height:100%;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,"SF Pro Text","Segoe UI",Barlow,sans-serif}
+.tk .sb{display:flex;align-items:center;justify-content:space-between;padding:18px 34px 6px;font-size:20px;font-weight:700;position:relative}
+.tk .sb .isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:130px;height:36px;background:#000;border-radius:20px}
+.tk .sb .ic{font-size:14px;letter-spacing:-1px}.tk .sb .ic em{font-style:normal;margin-left:6px}
+.tk .hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 12px;border-bottom:1px solid #e5e5ea;background:#f9f9f9}
+.tk .hdr .bk{font-size:46px;color:#0a84ff;line-height:1;width:40px}.tk .hdr .vc{font-size:26px;width:40px;text-align:right;filter:grayscale(1) brightness(.6)}
+.tk .hdr .who{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tk .hdr .who img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.tk .hdr .who b{font-size:19px;font-weight:600}.tk .hdr .who small{font-size:13px;color:#8e8e93}
+.tk .msgs{background:#fff;padding:16px 16px;gap:8px}
+.tk .m{font-size:23px;padding:12px 18px;border-radius:24px;max-width:78%}
+.tk .m.k{background:#e9e9eb;color:#000;border-bottom-left-radius:6px}
+.tk .m.y{background:#0a84ff;color:#fff;border-bottom-right-radius:6px}
+.tk .typing{background:#e9e9eb}
+.tk .ib{display:flex;align-items:center;gap:10px;padding:10px 16px 26px;border-top:1px solid #f0f0f2}
+.tk .ib .pl{width:38px;height:38px;border-radius:50%;background:#e9e9eb;display:grid;place-items:center;font-size:26px;color:#8e8e93}
+.tk .ib .fld{flex:1;border:1.5px solid #d1d1d6;border-radius:20px;padding:7px 14px;color:#b0b0b5;font-size:18px}
+.tk .ib .mic{font-size:20px;filter:grayscale(1)}
+.tk .opts{left:1380px}
+.tk .hint{background:#fff6d6;border-left:10px solid var(--y);padding:14px 18px;font-size:24px;font-weight:600;animation:up .35s}
+/* claw */
+.cl .box{position:absolute;left:70px;top:160px;width:1180px;bottom:50px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));border:10px solid var(--ch);border-radius:20px;overflow:hidden}
+.cl .rail{position:absolute;left:0;right:0;top:30px;height:16px;background:var(--ch)}
+.cl .claw{position:absolute;top:30px;width:120px;margin-left:-60px;transition:none}
+.cl .claw .cable{position:absolute;left:57px;top:0;width:6px;background:#333}
+.cl .claw .head{position:absolute;left:10px;width:100px;height:60px}
+.cl .cap{position:absolute;bottom:20px;width:116px;height:170px;margin-left:-58px;border-radius:58px 58px 20px 20px;display:flex;align-items:flex-end;justify-content:center;padding:0 8px 16px;font-size:20px;font-weight:800;line-height:1.1;text-align:center;color:var(--ch);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12),0 8px 14px rgba(0,0,0,.15)}
+.cl .cap.held{transition:none}
+.cl .cap.bad{animation:shk .5s}
+@keyframes shk{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+.cl .grab{position:absolute;left:1290px;top:640px;width:300px;height:300px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:56px;font-weight:800;box-shadow:0 14px 0 #8f2f1c,0 20px 30px rgba(0,0,0,.3);animation:pulse 1.6s infinite}
+.cl .grab:active{transform:translateY(10px);box-shadow:0 4px 0 #8f2f1c}
+.cl .seq{position:absolute;left:1290px;right:60px;top:160px;display:grid;gap:10px}
+.cl .seq b.l{font-size:22px;letter-spacing:.12em;color:#b07a00}
+.cl .seq div{height:62px;border:4px dashed #b9bec3;background:rgba(255,255,255,.7);display:flex;align-items:center;gap:14px;padding:0 14px;font-size:24px;font-weight:800;color:#8b9298}
+.cl .seq div i{font-style:normal;width:38px;height:38px;background:var(--ch);color:var(--y);display:grid;place-items:center}
+.cl .seq div.ok{border:4px solid var(--ok);background:#fff;color:var(--ink);animation:pop .4s}
+.cl .msg{position:absolute;left:70px;right:690px;top:170px;z-index:5;text-align:center;font-size:30px;font-weight:800;pointer-events:none}
+.cl .msg span{display:inline-block;padding:10px 22px;background:#fff;animation:pop .3s}
+/* scratch */
+.sc .wrap{position:absolute;left:70px;top:160px;width:1240px;height:740px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.sc .base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc canvas{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+.sc .co{position:absolute;transform:translate(-24px,-24px) scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1);display:flex;align-items:center;gap:10px;pointer-events:none}
+.sc .co.on{transform:translate(-24px,-24px) scale(1)}
+.sc .co i{width:48px;height:48px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:24px;box-shadow:0 0 0 6px rgba(245,180,0,.35)}
+.sc .co span{background:#fff;padding:8px 14px;font-size:21px;font-weight:800;max-width:270px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.sc .side{position:absolute;left:1360px;right:60px;top:160px;display:grid;gap:12px}
+.sc .side b.l{font-size:22px;letter-spacing:.12em;color:#b07a00}
+.sc .side .n{font-size:120px;line-height:1}
+.sc .side div.k{background:#fff;border-left:8px solid #c9cdd1;padding:10px 14px;font-size:22px;font-weight:700;color:#8b9298}
+.sc .side div.k.on{border-left-color:var(--ok);color:var(--ink);animation:pop .4s}
+.ring{position:absolute;width:44px;height:44px;border:3px solid var(--y);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:99;transition:width .15s,height .15s}
+.blink{animation:pulse 1.6s infinite}
+.bigbtn{height:96px;padding:0 54px;border:0;background:var(--y);font-size:36px;font-weight:800}
+/* welcome */
+.wl .ph{position:absolute;left:0;top:0;bottom:0;width:640px;background:#333;overflow:hidden}.wl .ph video{width:100%;height:100%;object-fit:cover}
+.wl .tx{position:absolute;left:720px;right:80px;top:60px}
+.wl small.k{font-size:24px;font-weight:800;letter-spacing:.14em;color:#b07a00}
+.wl h2{font-size:86px;line-height:.95;margin:8px 0 0}
+.wl .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.fc{height:440px;perspective:1400px;cursor:pointer;border:0;padding:0;background:none;text-align:inherit}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.5,0,.2,1);transform-style:preserve-3d}
+.fc.on .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:30px;box-shadow:0 18px 36px rgba(0,0,0,.16)}
+.fc .f{background:#fff;border-top:14px solid var(--y);align-items:center;text-align:center;gap:6px}
+.fc .f i{font-style:normal;font-size:90px;line-height:1.1}
+.fc .f b{font-size:46px;line-height:1}
+.fc .f p.fs{margin:6px 0 0;font-size:28px;font-weight:700;line-height:1.25;color:var(--ink)}
+.fc .f small{font-size:22px;font-weight:700;color:#8b9298;margin-top:14px}
+.fc .b{justify-content:flex-start;gap:6px;padding-top:34px!important;background:var(--ch);color:#fff;transform:rotateY(180deg);font-size:26px;font-weight:600;line-height:1.35;border-top:14px solid var(--ok)}
+.fc .b em{font-style:normal;color:var(--y);font-weight:800;font-size:30px;letter-spacing:.08em;margin-bottom:10px;line-height:1.1}
+.fc .b .bi{font-size:64px;line-height:1}
+.fc .b .bt{font-size:inherit;line-height:1.3}
+.fc:not(.on).seen .f{animation:none}
+.ru .row .fc .b{font-size:46px;font-weight:700}
+.fc .b q{display:block;quotes:none;margin-top:22px;padding:16px 18px;background:rgba(255,255,255,.1);border-left:8px solid var(--y);color:var(--y);font-size:.82em;font-style:italic}
+.ru .row .fc{height:500px}
+.ru .row .fc .f i{font-size:130px}.ru .row .fc .f b{font-size:64px}
+.ex .fc .b em{font-size:36px}
+.wl .fc .b{font-size:27px}
+.wl .fc{height:440px}
+.fn .row .fc .b{font-size:30px!important}
+.ex .fc .b{font-size:48px!important;font-weight:700}
+.fc:not(.on) .f{animation:pulse 1.6s infinite}
+.wl .go2{position:absolute;left:720px;bottom:120px}
+/* phone brief */
+.br .ph{position:absolute;left:0;top:0;bottom:0;width:820px;background:url(img/chuy.jpg) 50% 22%/cover}
+.br .tag{position:absolute;left:40px;bottom:120px;background:var(--y);padding:12px 22px;font-size:30px;font-weight:800}
+.br .ttl{left:880px}
+.br .phone{position:absolute;left:880px;top:170px;width:600px;bottom:60px;background:#111;border-radius:48px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.br .scrn{background:#f2f4f6;border-radius:34px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.br .hdr{background:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;border-bottom:1px solid #dde}
+.br .hdr img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.br .msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.br .m{max-width:88%;padding:14px 18px;border-radius:22px;border-bottom-left-radius:6px;font-size:26px;line-height:1.3;background:#fff;align-self:flex-start;animation:up .35s}
+.br .m b{color:#b07a00}
+.br .typing{align-self:flex-start;background:#fff;border-radius:22px;padding:16px 20px}.br .typing i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin:0 3px;animation:bl 1s infinite}
+.br .act{position:absolute;left:1530px;right:60px;top:430px}
+.br .act button{width:100%;min-height:150px;border:0;background:var(--y);font-size:36px;font-weight:800;animation:pulse 1.6s infinite}
+/* call the stop */
+.cs .mon{position:absolute;left:70px;top:160px;width:1220px;height:690px;border:10px solid #fff;border-radius:22px;box-shadow:0 18px 40px rgba(120,90,40,.25);overflow:hidden;background:#000}
+.cs .img{position:absolute;inset:0;background-size:cover;transition:transform 6s linear,background-position .8s}
+.cs .rule{position:absolute;left:0;right:0;top:0;background:var(--y);padding:14px 24px 14px 250px;font-size:30px;font-weight:800;z-index:2;animation:up .35s}
+.cs .rule small{display:block;font-size:18px;letter-spacing:.12em;color:#6b5000}
+.cs .rec{z-index:3;position:absolute;left:22px;top:18px;background:rgba(0,0,0,.6);color:#fff;font-size:22px;font-weight:800;padding:6px 14px;letter-spacing:.08em}
+.cs .rec i{color:#ff4b3a;font-style:normal;animation:bl 1s infinite}
+.cs .cap{position:absolute;left:24px;right:24px;bottom:42px;background:#fff;padding:18px 24px;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:up .35s}
+.cs .cap small{display:inline-block;background:var(--ch);color:var(--y);font-size:18px;font-weight:800;letter-spacing:.08em;padding:4px 10px}
+.cs .cap p{margin:8px 0 0;font-size:34px;font-weight:700;line-height:1.2}
+.cs .tbar{position:absolute;left:0;right:0;bottom:0;height:16px;background:rgba(255,255,255,.3)}.cs .tbar i{display:block;height:100%;background:var(--y);width:100%}
+.cs .side{position:absolute;left:1340px;right:60px;top:150px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.clock{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:96px;line-height:1;background:#fff;padding:6px 28px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.clock.low{color:var(--bad)}
+.cs .rl{font-size:24px;font-weight:800;letter-spacing:.12em;color:#b07a00}
+.cs .stp{width:330px;height:330px;border:0;background:var(--bad);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:110px;font-weight:800;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:pulse 1.6s infinite;filter:drop-shadow(0 10px 0 #8f2f1c)}
+.cs .stp:active{transform:translateY(6px)}
+.cs .sc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.cs .sc div{background:#fff;text-align:center;padding:10px 4px;font-size:18px;font-weight:800;color:#6b7378}
+.cs .sc b{display:block;font-size:54px;color:var(--ink);font-family:"Barlow Condensed",sans-serif}
+.pop{position:absolute;inset:0;background:rgba(18,22,26,.6);display:grid;place-items:center;z-index:30;animation:fade .3s}
+.pop>div{background:#fff;width:1100px;padding:0 0 34px;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 6px rgba(255,255,255,.35);animation:grow .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes grow{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.pop>div>h3{margin:0 0 22px!important;padding:24px 48px;background:var(--ch);color:#fff;font-size:50px!important}
+.pop.ok>div>h3{background:var(--ok)}.pop.bad>div>h3{background:var(--bad)}
+.pop>div>*:not(h3){margin-left:48px;margin-right:48px}
+.pop .pb{margin:0 48px}.pop .pb>*{margin-left:0;margin-right:0}
+.pop .big{font-family:"Barlow Condensed",sans-serif;font-size:90px;font-weight:800;margin:0 0 10px}
+.pop h3{margin:0 0 16px;font-size:58px;font-family:"Barlow Condensed",sans-serif;line-height:1}
+.pop p{font-size:30px;font-weight:600;margin:0 0 14px;line-height:1.3}
+.pop .lab{display:inline-block;font-size:20px;font-weight:800;letter-spacing:.12em;padding:4px 12px;color:#fff;margin-top:6px}
+.pop .ch{display:grid;gap:16px;margin-top:10px}
+.pop .ch button{min-height:96px;border:0;background:#2b7cf6;color:#fff;font-size:28px;font-weight:700;text-align:left;padding:16px 24px;border-radius:24px;border-bottom-left-radius:6px;animation:pulse 1.6s infinite}
+.pop .nx{margin-top:22px}
+.pop.ok>div{border-top-color:var(--ok)}.pop.bad>div{border-top-color:var(--bad)}
+/* rules cards */
+.ru .ttl{left:70px}
+.ru .row{position:absolute;left:70px;right:70px;top:200px;display:grid;gap:28px}
+.ru .row .fc{height:560px}
+.ru .tip{position:absolute;left:70px;bottom:150px;font-size:32px;font-weight:800;color:#4a5157}
+.ru .nxt{position:absolute;right:70px;bottom:110px}
+.ex .fc .f{padding:0;justify-content:flex-end;background-size:cover;background-position:50% 25%}
+.ex .fc .f .lb{width:100%;background:rgba(255,255,255,.94);padding:22px 30px;text-align:left}
+.ex .fc .f .lb b{font-size:46px}.ex .fc .f .lb p{font-size:28px;font-weight:600;margin:8px 0 0;line-height:1.3}
+.ex .fc .b{font-size:32px}
+.ex .fc.non .f{border-top-color:var(--bad)}.ex .fc.non .b{border-top-color:var(--bad)}.ex .fc.non .b em{color:#ff8a70}
+/* inspection walk */
+.iw .scene{position:absolute;left:70px;top:160px;width:1180px;height:590px;perspective:2200px}
+.iw .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
+.iw .inner.flip{transform:rotateY(180deg)}
+.iw .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.2);overflow:hidden}
+.iw .face.bk{transform:rotateY(180deg)}
+.iw .face svg{width:100%;height:100%;display:block}
+.iw .view{position:absolute;left:24px;top:20px;background:var(--ch);color:var(--y);font-size:22px;font-weight:800;letter-spacing:.1em;padding:6px 14px}
+.iw .walk{position:absolute;right:20px;top:18px;height:70px;padding:0 26px;border:0;background:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:6}
+.iw .tools{position:absolute;left:70px;top:770px;width:1180px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.iw .tool{height:124px;border:0;background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.14);font-size:24px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;cursor:grab}
+.iw .tool i{font-style:normal;font-size:50px;line-height:1}
+.iw .tool.used{background:#eef7f1;box-shadow:inset 0 -6px 0 var(--ok)}
+.iw .tool:not(.used){animation:pulse 1.6s infinite}
+.drag{position:absolute;z-index:40;font-size:72px;pointer-events:none;transform:translate(-50%,-50%)}
+.iw .mag{position:absolute;z-index:8;width:280px;transform:translate(-50%,-50%) scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1);text-align:center;pointer-events:none}
+.iw .mag.on{transform:translate(-50%,-50%) scale(1)}
+.iw .mag .c{width:260px;height:260px;margin:0 auto;border-radius:50%;border:10px solid var(--y);background:#fff;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35);display:grid;place-items:center}
+.iw .mag .c svg{width:100%;height:100%}
+.iw .mag span{display:inline-block;margin-top:10px;padding:8px 18px;font-size:26px;font-weight:800;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.iw .side{position:absolute;left:1290px;right:60px;top:150px;display:flex;flex-direction:column;gap:12px}
+.iw .card{background:#fff;padding:16px 20px;box-shadow:0 8px 20px rgba(0,0,0,.12);border-top:10px solid var(--y)}
+.iw .card b.l{display:block;font-size:22px;letter-spacing:.1em;color:#b07a00;margin-bottom:6px}
+.iw .card div{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;padding:7px 0;border-bottom:1px solid #eceff1}
+.iw .card div:last-child{border:0}
+.iw .card div s{text-decoration:none;width:40px;height:40px;display:grid;place-items:center;background:#e4e8eb;color:#8b9298;font-weight:800;flex:none}
+.iw .card div s.p{background:var(--ok);color:#fff}.iw .card div s.f{background:var(--bad);color:#fff}
+.iw .top2{display:flex;align-items:center;justify-content:space-between}
+.iw .top2 .rl{font-size:22px;font-weight:800;letter-spacing:.1em;color:#b07a00}
+.iw .stamps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.iw .stamps button{height:120px;border:6px solid;background:#fff;font-family:"Barlow Condensed",sans-serif;font-size:46px;font-weight:800;transform:rotate(-3deg)}
+.iw .stamps .sg{color:var(--ok);border-color:var(--ok)}.iw .stamps .ny{color:var(--bad);border-color:var(--bad)}
+.iw .stamps.ready button{animation:pulse 1.6s infinite}
+.splash{position:absolute;border-radius:50%;background:radial-gradient(circle,#b9bec2 0,#a3a9ad 45%,rgba(163,169,173,0) 70%);transform:translate(-50%,-50%) scale(0);transition:transform 1.4s cubic-bezier(.2,.8,.3,1);z-index:7;pointer-events:none}
+.shake{animation:shk .5s 3}
+/* real cases */
+.cs2 .case{position:absolute;left:70px;right:70px;top:160px;bottom:90px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.14);display:flex;overflow:hidden}
+.cs2 .case .ph{flex:none;width:420px;background-size:cover;background-position:50% 22%}
+.cs2 .case .tx{flex:1;padding:30px 40px;overflow:auto}
+.cs2 .case small{font-size:22px;font-weight:800;letter-spacing:.12em;color:#b07a00}
+.cs2 .case p.sc{font-size:29px;font-weight:700;line-height:1.28;margin:6px 0 12px}
+.cs2 .case b.q{font-size:28px;color:#4a5157}
+.cs2 .ch{display:grid;gap:12px;margin-top:12px}
+.cs2 .ch button{min-height:62px;border:3px solid #2b7cf6;background:#fff;color:var(--ink);font-size:23px;font-weight:700;text-align:left;padding:10px 18px;animation:pulse 1.6s infinite}
+.cs2 .ch button:disabled{animation:none;opacity:.55}.cs2 .ch button.r{opacity:1;border-color:var(--ok);background:#eef7f1}.cs2 .ch button.w{opacity:1;border-color:var(--bad);background:#fdeeea}
+.cs2 .fbk{margin-top:12px;padding:12px 20px;border-left:12px solid}.cs2 .fbk.ok{border-color:var(--ok);background:#eef7f1}.cs2 .fbk.bad{border-color:var(--bad);background:#fdeeea}
+.cs2 .fbk>b{font-size:27px}.cs2 .fbk p{font-size:22px;font-weight:600;margin:6px 0}.cs2 .fbk .bigbtn{margin-top:4px;height:70px;font-size:28px}
+.cs2 .fbk{display:block}
+/* job aid */
+.ja .pc{position:absolute;left:70px;top:180px;width:1000px;height:520px}
+.ja .pc .f,.ja .pc .b{justify-content:flex-start;align-items:stretch;text-align:left;padding:0;border-top:0;background:#fff;color:var(--ink);gap:0}
+.ja .pc .b{background:var(--ch);color:#fff}
+.ja .pc .hd{display:flex;justify-content:space-between;background:var(--y);color:var(--ink);padding:14px 26px;font-weight:800;font-size:22px;letter-spacing:.1em}.ja .pc .hd em{font-style:normal}
+.ja .pc .f>b{font-size:58px;padding:18px 26px 8px}
+.ja .pc .rw{display:flex;gap:18px;align-items:baseline;padding:10px 26px;border-top:2px dashed #e1e5e8;font-size:30px}.ja .pc .rw strong{flex:none;min-width:270px}
+.ja .pc .b p{font-size:40px;font-weight:700;line-height:1.3;padding:40px 46px;margin:0}
+.ja .tp{position:absolute;left:1130px;right:70px;top:220px;font-size:32px;font-weight:700;line-height:1.35}
+.ja .nxt{position:absolute;right:70px;bottom:110px}
+/* video slot */
+.vd .frame{position:absolute;left:70px;right:70px;top:170px;bottom:150px;background:#000;border:14px solid var(--ch);overflow:hidden}
+.vd .frame .ph{position:absolute;inset:0;background-size:cover;background-position:50% 40%;opacity:.55}
+.vd .frame .ov{position:absolute;left:60px;right:60px;bottom:50px;background:#fff;padding:24px 30px}
+.vd .frame .ov b{font-size:36px}.vd .frame .ov p{font-size:28px;font-weight:600;margin:10px 0 0}
+.vd .frame .pl{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:64px}
+.vd .nxt{position:absolute;right:70px;bottom:40px}
+/* branching */
+.bx .scn{position:absolute;left:70px;right:70px;top:170px;bottom:80px;background:#fff;display:flex;box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.bx .scn .ph{flex:none;width:520px;background-size:cover;background-position:50% 25%}
+.bx .scn .tx{flex:1;padding:34px 44px}
+.bx .scn small{font-size:24px;font-weight:800;letter-spacing:.12em;color:#b07a00}
+.bx .scn p{font-size:36px;font-weight:700;line-height:1.3;margin:10px 0 24px}
+.bx .ch{display:grid;gap:16px}
+.bx .ch button{min-height:90px;border:0;background:#2b7cf6;color:#fff;font-size:28px;font-weight:700;text-align:left;padding:14px 24px;border-radius:24px;border-bottom-left-radius:6px;animation:pulse 1.6s infinite}
+.bx .end{position:absolute;left:70px;right:70px;top:170px;bottom:80px;background:#fff;border-top:18px solid;padding:34px 44px;box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.bx .end p.o{font-size:38px;font-weight:700;line-height:1.3;margin:0 0 14px}
+.bx .end p.w{font-size:30px;font-weight:700;background:#fff6d6;padding:12px 18px;margin:0 0 18px}
+.bx .end b.l{font-size:22px;letter-spacing:.12em;color:#b07a00}
+.bx .end ol{font-size:24px;font-weight:600;margin:6px 0 0;padding-left:30px;color:#4a5157}
+.bx .end .bb{position:absolute;right:44px;bottom:30px;display:flex;gap:16px}
+/* objective complete */
+.dn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+.dn .big{text-align:center;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.dn .ck{width:180px;height:180px;border-radius:50%;background:var(--ok);color:#fff;font-size:120px;font-weight:800;display:grid;place-items:center;margin:0 auto 20px}
+.dn .big b{font-size:110px;line-height:1}.dn .big p{font-size:44px;font-weight:700;margin:10px 0 0;color:#4a5157}
+.dn .nx2{display:flex;align-items:center;gap:22px;background:#fff;padding:24px 30px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.dn .nx2 small{font-size:30px;font-weight:800;margin-right:10px}
+/* interactive video */
+.vq .frame{position:absolute;left:70px;right:70px;top:160px;bottom:170px;background:#000;border:14px solid var(--ch);overflow:hidden}
+.vq .frame .ph{position:absolute;inset:0;background-size:cover}
+.vq .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
+.vq .pv{position:absolute;left:20px;top:16px;background:rgba(0,0,0,.6);color:#fff;font-size:20px;font-weight:800;padding:6px 12px;letter-spacing:.06em}
+.vq .cap{position:absolute;left:30px;right:30px;bottom:26px;background:#fff;font-size:34px;font-weight:700;padding:14px 22px}
+.vq .cap:empty{display:none}
+.vq .pl{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:170px;height:170px;border-radius:50%;border:0;background:var(--y);font-size:70px;display:grid;place-items:center}
+.vq .bar{position:absolute;left:70px;right:70px;bottom:92px;display:flex;align-items:center;gap:20px}
+.vq .bar .tg{height:64px;padding:0 26px;border:0;background:var(--ch);color:var(--y);font-size:26px;font-weight:800;white-space:nowrap}
+.vq .track{position:relative;flex:1;height:16px;background:#d6dadd}.vq .track i{position:absolute;left:0;top:0;bottom:0;background:var(--y)}
+.vq .track b{position:absolute;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid var(--ch);display:grid;place-items:center;font-size:22px}
+.vq .track b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.vq .track b.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.vq .bar span{font-size:26px;font-weight:800;white-space:nowrap}
+.vq .nxt{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:6;height:120px;font-size:42px;padding:0 60px}
+/* real video */
+.vq2 .frame{position:absolute;inset:0;background:#000;overflow:hidden}
+.vq2 .ttl{z-index:3;top:24px;left:30px;background:rgba(15,27,45,.72);padding:12px 22px;border-radius:12px}.vq2 .ttl small{color:var(--y)}.vq2 .ttl b{color:#fff;font-size:48px}
+.vq2 .shade{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none;z-index:1}
+.vq2 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vq2 .vcap{position:absolute;right:30px;top:30px;border-radius:10px;z-index:2;background:rgba(0,0,0,.6);color:#fff;font-size:22px;font-weight:800;padding:6px 14px}
+.vq2 .pl{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:170px;border-radius:50%;border:0;background:var(--y);font-size:70px;display:grid;place-items:center;cursor:pointer}
+.vq2 .qm{position:absolute;display:none;z-index:2;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;border:8px solid #fff;background:var(--y);font-family:"Barlow Condensed",sans-serif;font-size:80px;font-weight:800;color:var(--ink);cursor:pointer;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:qp 1.1s infinite}
+.vq2 .qm.on{display:grid;place-items:center}
+@keyframes qp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}70%{box-shadow:0 0 0 40px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.vq2 .bar{position:absolute;left:30px;right:30px;bottom:110px;display:flex;align-items:center;gap:20px;z-index:2}
+.vq2 .bar .tg{height:64px;padding:0 24px;border:0;background:var(--ch);color:var(--y);font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
+.vq2 .track{position:relative;flex:1;height:16px;background:#d6dadd;border-radius:8px}.vq2 .track i{position:absolute;left:0;top:0;bottom:0;background:var(--y);border-radius:8px}
+.vq2 .track b{pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid var(--y);display:grid;place-items:center;font-size:24px}
+.vq2 .track b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.vq2 .track b.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.vq2 .howv{position:absolute;left:30px;right:30px;bottom:30px;display:flex;gap:16px;z-index:2}
+.vq2 .howv span{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;background:rgba(255,255,255,.9);padding:10px 18px;border-radius:10px}
+.vq2 .howv b{width:38px;height:38px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:20px}
+.pop .qt{display:flex;align-items:flex-start;gap:24px}.pop .qq{flex:1;font-size:32px!important;font-weight:700!important;margin:0 0 18px!important}
+.pop .qt .clock{font-size:60px;padding:2px 16px}
+.pop .ra{background:#eef7f1;border-left:10px solid var(--ok);padding:12px 16px}
+
+.wl .fc .f i{display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:#fff4d1;color:var(--ch)}
+.wl .fc .f i svg{width:84px;height:84px}
+.wl .fc .f b{font-size:42px}
+.wl .fc .b{align-items:center;text-align:center;padding-top:40px!important}
+.wl .fc .b .bi{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:rgba(245,180,0,.15);color:var(--y);margin-bottom:6px}
+.wl .fc .b .bi svg{width:56px;height:56px}
+.wl .fc .b em{margin-bottom:12px}
+
+/* summary */
+.sm .ph{position:absolute;left:0;top:0;bottom:0;width:560px;background:url(img/chuy.jpg) 50% 22%/cover}
+.sm .tx{position:absolute;left:640px;right:80px;top:50px}
+.sm small.k{font-size:24px;font-weight:800;letter-spacing:.14em;color:#b07a00}
+.sm h2{font-size:84px;line-height:1;margin:6px 0 14px}
+.sm .sc{display:inline-block;background:#fff;border-radius:999px;padding:10px 22px;font-size:24px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.sm .blk{background:#fff;border-radius:16px;padding:20px 28px;margin-top:18px;box-shadow:0 8px 22px rgba(0,0,0,.08);border-left:12px solid var(--y)}
+.sm .blk.ok{border-left-color:var(--ok)}
+.sm .blk b.l{display:block;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:#6b5000;margin-bottom:10px}
+.sm .blk p{margin:0;font-size:28px;font-weight:600;line-height:1.35;text-align:left}
+.sm .four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sm .four div{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800}
+.sm .four i{flex:none;width:64px;height:64px;border-radius:50%;background:#fff4d1;color:var(--ch);display:grid;place-items:center}.sm .four i svg{width:38px;height:38px}
+.sm ol{margin:0;padding-left:0;list-style:none;counter-reset:n}
+.sm ol li{counter-increment:n;display:flex;gap:16px;align-items:baseline;font-size:28px;font-weight:600;line-height:1.35;text-align:left;padding:6px 0}
+.sm ol li::before{content:counter(n);flex:none;width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;transform:translateY(6px)}
+.sm .nxt{position:absolute;right:80px;bottom:110px}
+/* pocket card */
+.pk .card{position:absolute;left:70px;top:170px;width:1120px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px rgba(60,40,20,.18)}
+.pk .hd{background:var(--ch);color:var(--y);padding:16px 32px;font-size:20px;font-weight:800;letter-spacing:.14em}
+.pk h3{font-size:64px;margin:22px 32px 10px}
+.pk .rows{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 32px}
+.pk .r{display:flex;align-items:center;gap:18px;background:#faf6ee;border-radius:16px;padding:18px 20px}
+.pk .r i{flex:none;width:84px;height:84px;border-radius:50%;background:#fff4d1;color:var(--ch);display:grid;place-items:center}.pk .r i svg{width:50px;height:50px}
+.pk .r>b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:24px}
+.pk .r strong{display:block;font-size:32px}.pk .r span{display:block;font-size:24px;font-weight:600;color:#3d454d;line-height:1.3}
+.pk .ft{margin:20px 32px 28px;padding:16px 20px;background:#eef7f1;border-left:10px solid var(--ok);font-size:26px;font-weight:700}
+.pk .tp{position:absolute;left:1240px;right:70px;top:240px;font-size:30px;font-weight:700;line-height:1.35}
+.pk .nxt{position:absolute;right:70px;bottom:110px}
+.cs .gv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pop .isl{display:block;font-size:20px;letter-spacing:.1em;color:#6b5000;margin:4px 0 8px}.pop ol.iss{margin:0 0 20px;padding-left:34px;font-size:26px;font-weight:600;line-height:1.45}.pop .big{font-size:70px!important}
+.lang .ph{overflow:hidden}.lang .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+.oi h2{margin-bottom:10px!important}
+.oi .intro{font-size:30px;font-weight:600;line-height:1.35;margin:0 0 22px;max-width:1000px}
+/* what happens next */
+.nxs .row{position:absolute;left:70px;right:70px;top:220px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.nxs .road{position:absolute;left:120px;right:120px;top:470px;height:10px;background:repeating-linear-gradient(90deg,var(--y) 0 40px,transparent 40px 64px);border-radius:6px}
+.nxs .fc{height:500px}
+.nxs .fc .f{gap:10px}
+.nxs .fc .f .n{width:56px;height:56px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:30px;font-weight:800}
+.nxs .fc .f i{display:grid;place-items:center;width:110px;height:110px;border-radius:50%;background:#fff4d1;color:var(--ch)}.nxs .fc .f i svg{width:64px;height:64px}
+.nxs .fc .f b{font-size:42px}.nxs .fc .f small{font-size:20px;letter-spacing:.06em}
+.nxs .fc .b{align-items:center;text-align:center;font-size:30px!important;font-weight:600}
+.nxs .fc .b .bi{display:grid;place-items:center;width:90px;height:90px;border-radius:50%;background:rgba(245,180,0,.15);color:var(--y)}.nxs .fc .b .bi svg{width:52px;height:52px}
+.nxs .tip{position:absolute;left:70px;bottom:150px;font-size:30px;font-weight:800;color:#4a5157}
+.nxs .nxt{position:absolute;right:70px;bottom:110px}
+/* objective badge */
+.objb{margin-left:22px;white-space:nowrap;background:var(--ch);color:var(--y);font-weight:800;font-size:21px;letter-spacing:.04em;padding:10px 16px;animation:obl 1.4s infinite}
+.objb:empty{display:none}
+.segs{display:flex;align-items:center;gap:4px;margin-left:14px;font-size:20px;font-weight:800;color:#4a5157}.segs:empty{display:none}
+.segs i{width:16px;height:12px;background:#dfe3e6}.segs i.d{background:var(--ok)}.segs i.c{background:var(--y);box-shadow:0 0 0 2px var(--ch)}
+.segs span{margin-left:10px;white-space:nowrap}
+@keyframes obl{50%{background:var(--y);color:var(--ch)}}
+/* objective intro */
+.oi .ph{position:absolute;left:0;top:0;bottom:0;width:700px;background-size:cover;background-position:50% 25%}
+.oi .tx{position:absolute;left:780px;right:80px;top:60px}
+.oi small.k{font-size:26px;font-weight:800;letter-spacing:.14em;color:#b07a00}
+.oi h2{font-size:110px;line-height:.95;margin:6px 0 28px}
+.oi .aim{background:#fff;border-left:16px solid var(--ok);padding:26px 32px;box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.oi .aim em{display:block;font-style:normal;font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--ok);margin-bottom:8px}
+.oi .aim p{margin:0;font-size:29px;font-weight:600;line-height:1.3}
+.oi .path{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.oi .path div{background:rgba(255,255,255,.75);padding:18px 10px;text-align:center;font-size:24px;font-weight:800}
+.oi .path i{display:block;font-style:normal;font-size:56px}
+.oi .path b{display:block;font-size:18px;color:#b07a00;letter-spacing:.1em}
+.oi .go3{position:absolute;left:780px;top:760px}
+/* how to play */
+.hw .ttl{left:70px}
+.hw .steps{position:absolute;left:70px;top:180px;width:780px;display:grid;gap:16px}
+.hw .steps div{display:flex;align-items:center;gap:24px;background:#fff;padding:16px 26px;box-shadow:0 8px 20px rgba(0,0,0,.1);animation:up .5s both}
+.hw .steps b{flex:none;width:74px;height:74px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:40px;font-family:"Barlow Condensed",sans-serif}
+.hw .steps i{font-style:normal;font-size:56px;flex:none}
+.hw .steps span{font-size:32px;font-weight:700;line-height:1.2}
+.hw .tg{position:absolute;left:70px;top:790px;width:780px;font-size:30px;font-weight:800;background:var(--ch);color:#fff;padding:18px 26px}
+.hw .exm{position:absolute;left:910px;right:70px;top:190px;bottom:200px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.14);border-top:14px solid var(--ok);padding:26px 32px}
+.hw .exm em{font-style:normal;font-size:24px;font-weight:800;letter-spacing:.12em;color:var(--ok)}
+.hw .exm .seq{display:grid;gap:16px;margin-top:16px}
+.hw .exm .seq>div{display:flex;align-items:center;gap:20px;opacity:0;animation:inn .5s forwards}
+@keyframes inn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hw .exm .seq>div:nth-child(2){animation-delay:1.4s}.hw .exm .seq>div:nth-child(3){animation-delay:2.8s}.hw .exm .seq>div:nth-child(4){animation-delay:4.2s}
+.hw .exm .seq .n{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ch);color:var(--y);display:grid;place-items:center;font-size:28px;font-weight:800}
+.hw .exm .seq p{margin:0;font-size:28px;font-weight:700;line-height:1.25}
+.hw .exm .shot{flex:none;width:240px;height:130px;background-size:cover;position:relative}
+.hw .exm .shot span{position:absolute;left:6px;right:6px;bottom:6px;background:#fff;font-size:15px;font-weight:800;padding:4px 6px}
+.hw .exm .mini{flex:none;width:130px;height:130px;background:var(--bad);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:800;display:grid;place-items:center;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.hw .exm .bub{background:#2b7cf6;color:#fff;padding:14px 18px;border-radius:20px;border-bottom-left-radius:6px;font-size:24px;font-weight:700}
+.hw .exm .ok{background:#eef7f1;border-left:10px solid var(--ok);padding:12px 16px}
+.hw .exm .bad{background:#fdeeea;border-left:10px solid var(--bad);padding:12px 16px}
+.hw .exm .ic{flex:none;width:130px;height:130px;display:grid;place-items:center;font-size:84px;background:#f2f4f6}
+.hw .nxt{position:absolute;right:70px;bottom:90px}
+/* guided first move */
+.coach{position:absolute;z-index:25;background:var(--y);color:var(--ink);font-size:30px;font-weight:800;padding:18px 24px;box-shadow:0 12px 28px rgba(0,0,0,.3);max-width:520px;animation:pop .4s}
+.coach::after{content:"👉";position:absolute;font-size:80px;animation:nudge 1s infinite}
+.coach.r::after{right:-96px;top:50%;transform:translateY(-50%)}
+.coach.n::after{display:none}
+.coach.d::after{content:"👇";left:50%;bottom:-96px;transform:translateX(-50%)}
+@keyframes nudge{50%{margin-right:-14px;margin-bottom:-14px}}
+/* finish */
+.fn .ttl{left:70px}
+.fn .row{position:absolute;left:70px;right:70px;top:200px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.fn .row .fc{height:420px}
+.fn .row .fc .f i{font-size:100px}.fn .row .fc .f b{font-size:46px}
+.fn .row .fc .b{font-size:26px}
+.fn .ty{position:absolute;left:70px;right:70px;top:670px;background:#fff;display:flex;align-items:center;gap:36px;padding:26px 36px;box-shadow:0 10px 24px rgba(0,0,0,.12);border-left:16px solid var(--ok)}
+.fn .ty img{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 20%}
+.fn .ty b{font-size:58px;display:block;line-height:1}.fn .ty p{font-size:28px;font-weight:600;margin:8px 0 0}
+.fn .ty button{margin-left:auto}
+/* resources */
+.rs{position:absolute;inset:0;background:rgba(18,22,26,.55);z-index:50;display:grid;place-items:center;animation:fade .3s}
+.rs>div{background:#fff;width:1100px;max-height:860px;overflow:auto;padding:40px 50px;border-top:16px solid var(--y)}
+.rs h3{margin:0 0 20px;font-size:60px;font-family:"Barlow Condensed",sans-serif}
+.rs details{border-bottom:2px solid #e4e8eb;padding:14px 0}
+.rs summary{font-size:32px;font-weight:800;cursor:pointer;list-style:none}
+.rs summary::before{content:"＋ ";color:#b07a00}.rs details[open] summary::before{content:"－ "}
+.rs details p,.rs details li{font-size:26px;line-height:1.4}
+.rs .x{margin-top:24px}
+.bigbtn.nxt.skip{opacity:.85;background:#fff;color:#17324d;border:2px solid #17324d;animation:none}
+.tg.skipv{margin-left:10px;white-space:nowrap;background:#f5b400;color:#1b1f24;font-weight:800}
+#waitt{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:9999;background:#17324d;color:#fff;border-left:8px solid #f5b400;border-radius:10px;padding:14px 20px;font-size:18px;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .3s;font-family:inherit}
+#waitt.show{transform:translate(-50%,0);animation:wshake .4s}#waitt b{display:block;color:#f5b400;font-size:20px;margin-bottom:2px}#waitt span{font-weight:800;color:#f5b400}
+@keyframes wshake{25%{margin-left:-8px}75%{margin-left:8px}}
+</style></head><body>
+<div class="stage" id="stage">
+ <header class="top"><div class="logo"><i>S</i>SIERRA FORMING</div><div class="objb" id="objb"></div><div class="segs" id="segs"></div><div class="sp"></div><button class="tb" id="rsb"></button><button class="tb" id="ssb"></button><button class="tb on" id="snd" hidden style="display:none"></button><button class="tb" id="lng"></button></header>
+ <main id="view"></main>
+ <div class="sub" id="sub"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let L="en",SND=true,SITE_SND=true;
+const T={en:{voiceOn:"🔊 Voice on",voiceOff:"🔇 Voice off",lng:"ES",rsb:"📎 Resources",title:"Coach<br><span>on the Floor</span>",tag:"A frontline leadership module: coach a new hire the moment a mistake happens.",go:"Go ▶",back:"Back to the timeline ▶",next:"Next ▶",
+ stops:[["DAY 1 · 9:15 A.M.","Call the Stop","SECTION 1 · OBJECTIVE 1","kevin.jpg"],["DAY 9 · 2:00 P.M.","The Inspection Walk","SECTION 2 · OBJECTIVE 2","panels.jpg"],["DAY 9 · 4:00 P.M.","What's next","FINISH","yard.jpg"]],
+ tl:"Your timeline. Kevin's first day starts now.",
+ wl:{k:"FRONTLINE LEADERSHIP · 10 MINUTES",h:"Kevin starts today.<br>You're his coach.",tap:"Tap for more",say:"Kevin starts today. You're his coach. Tap each card.",start:"▶ Start",
+  cards:[['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 44h52"/><path d="M13 44v-3a19 19 0 0 1 38 0v3"/><path d="M27 22.5V33M37 22.5V33"/><path d="M27 22.5a14 14 0 0 1 10 0"/><path d="M8 44c0 4 3 7 7 7h34c4 0 7-3 7-7"/></svg>',"WHO IT'S FOR","WHO IT'S FOR","Frontline leaders: foremen and lead carpenters who coach new hires on site, in the US, Mexico and Latin America.","Frontline leaders"],['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="13"/><circle cx="30" cy="34" r="4" fill="currentColor"/><path d="M30 34 52 12"/><path d="M46 10v8h8"/></svg>',"PURPOSE","PURPOSE","Most rework and near misses start with one mistake nobody stopped. A leader who coaches on the spot keeps new hires safe and walls right.","Safer new hires, less rework"],['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="46" rx="5"/><path d="M24 10V6h16v4"/><path d="m21 27 4 4 7-7"/><path d="M36 28h8"/><path d="m21 42 4 4 7-7"/><path d="M36 43h8"/></svg>',"OBJECTIVES","YOU WILL BE ABLE TO","1 · <b>Stop</b> a move that breaks a safety rule, before the next step.<br><br>2 · <b>State</b> the key point and its reason.","1 · Stop the mistake<br>2 · State the key point"]]},
+ res:{h:"Resources",close:"Close ✕",items:[["Pocket card · The 4-part stop","<ol><li><b>Stop</b> him safely: hand up, say his name.</li><li>Say the <b>key point</b>.</li><li>Say <b>why</b>.</li><li>Let him do it <b>again</b> and say it back.</li></ol>"],["Sign-off card · 6 items","<ol><li>📋 Right panel, clean, release agent on</li><li>📹 Tag line on, nobody under the load</li><li>👁 Landed on the layout line</li><li>✋ Every clamp pulled by hand</li><li>🔩 Braces anchored before the hook lets go</li><li>📏 Plumb, checked again after release</li></ol><p><b>6 of 6 = READY.</b> Anything less = NOT YET: name the item, coach it, check again within 2 days.</p>"],["Nesting planner · 30 days after sign-off","<ul><li><b>Days 1–5:</b> check in at the start and end of every shift.</li><li><b>Days 6–15:</b> one check-in a day, plus one spot check.</li><li><b>Days 16–30:</b> two check-ins a week.</li><li><b>Day 30:</b> review with the foreman.</li></ul>"]]}},
+ es:{voiceOn:"🔊 Voz sí",voiceOff:"🔇 Voz no",lng:"EN",rsb:"📎 Recursos",title:"Enseñar<br><span>en la obra</span>",tag:"Un módulo de liderazgo para mandos de primera línea: enseñar a un nuevo en el momento del error.",go:"Ir ▶",back:"Volver a la línea de tiempo ▶",next:"Siguiente ▶",
+ stops:[["DÍA 1 · 9:15 A.M.","Di ¡Alto!","SECCIÓN 1 · OBJETIVO 1","kevin.jpg"],["DÍA 9 · 2:00 P.M.","La inspección","SECCIÓN 2 · OBJETIVO 2","panels.jpg"],["DÍA 9 · 4:00 P.M.","Lo que sigue","FINAL","yard.jpg"]],
+ tl:"Tu línea de tiempo. El primer día de Kevin empieza ahora.",
+ wl:{k:"LIDERAZGO DE PRIMERA LÍNEA · 10 MINUTOS",h:"Kevin empieza hoy.<br>Tú eres su asesor.",tap:"Presiona para ver más",say:"Kevin empieza hoy. Tú eres su asesor. Presiona cada recuadro.",start:"▶ Empezar",
+  cards:[['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 44h52"/><path d="M13 44v-3a19 19 0 0 1 38 0v3"/><path d="M27 22.5V33M37 22.5V33"/><path d="M27 22.5a14 14 0 0 1 10 0"/><path d="M8 44c0 4 3 7 7 7h34c4 0 7-3 7-7"/></svg>',"PARA QUIÉN","PARA QUIÉN","Mandos de primera línea: mayordomos y carpinteros líderes que enseñan a los nuevos en la obra, en EE. UU., México y Latinoamérica.","Mandos de primera línea"],['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="34" r="22"/><circle cx="30" cy="34" r="13"/><circle cx="30" cy="34" r="4" fill="currentColor"/><path d="M30 34 52 12"/><path d="M46 10v8h8"/></svg>',"PROPÓSITO","PROPÓSITO","Casi todo el retrabajo y los casi accidentes empiezan con un error que nadie detuvo. Un líder que enseña en el momento mantiene seguros a los nuevos y los muros bien hechos.","Nuevos más seguros, menos retrabajo"],['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="46" rx="5"/><path d="M24 10V6h16v4"/><path d="m21 27 4 4 7-7"/><path d="M36 28h8"/><path d="m21 42 4 4 7-7"/><path d="M36 43h8"/></svg>',"OBJETIVOS","SERÁS CAPAZ DE","1 · <b>Detener</b> un movimiento que rompe una regla de seguridad, antes del siguiente paso.<br><br>2 · <b>Decir</b> el punto clave y su razón.","1 · Detener el error<br>2 · Decir el punto clave"]]},
+ res:{h:"Recursos",close:"Cerrar ✕",items:[["Tarjeta de bolsillo · El alto en 4 partes","<ol><li><b>Detenlo</b> con seguridad: mano arriba, di su nombre.</li><li>Di el <b>punto clave</b>.</li><li>Di <b>por qué</b>.</li><li>Que lo haga <b>otra vez</b> y te lo repita.</li></ol>"],["Tarjeta de aprobación · 6 puntos","<ol><li>📋 Panel correcto, limpio, con desmoldante</li><li>📹 Cuerda guía puesta, nadie bajo la carga</li><li>👁 Asentado en la línea de trazo</li><li>✋ Cada grapa jalada a mano</li><li>🔩 Puntales anclados antes de soltar el gancho</li><li>📏 A plomo, revisado otra vez después de soltar</li></ol><p><b>6 de 6 = LISTO.</b> Menos = TODAVÍA NO: nombra el punto, enséñalo y revisa otra vez en 2 días.</p>"],["Plan de acompañamiento · 30 días después de aprobar","<ul><li><b>Días 1–5:</b> revisa al inicio y al final de cada turno.</li><li><b>Días 6–15:</b> una revisión al día y una revisión sorpresa.</li><li><b>Días 16–30:</b> dos revisiones por semana.</li><li><b>Día 30:</b> revisión con el mayordomo.</li></ul>"]]}}};
+const S={scr:"lang",at:0,done:new Set(),ready:3,flow:null,fi:0,stop:0,cs:{},iw:{},tries:{}};
+function t(k){return T[L][k]}
+const NARR={};/* add recordings: NARR["exact line text"]="audio/01-04.mp3" */
+let AUD=null;function voice(txt,fem){const f=NARR[String(txt).replace(/<[^>]+>/g,"")];if(!SND||!f)return;try{if(AUD)AUD.pause();AUD=new Audio(f);AUD.play().catch(()=>{})}catch(e){}return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g,""));u.lang=L==="es"?"es-MX":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(L));const re=fem?/female|zira|samantha|paulina|sabina|jenny|aria|elvira|dalia/i:/male|david|guy|jorge|juan|diego|raul|mark/i;const v=vs.find(v=>re.test(v.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function sub(txt){$("sub").textContent=txt||"";if(txt)voice(txt)}
+function say(short,full){$("sub").textContent=short||"";voice(full||short)}
+function bar(){$("ssb").textContent=SITE_SND?(L==="es"?"🔊 Sonido sí":"🔊 Sound on"):(L==="es"?"🔇 Sonido no":"🔇 Sound off");$("ssb").classList.toggle("on",SITE_SND);$("snd").textContent=SND?t("voiceOn"):t("voiceOff");$("snd").hidden=!NAUD[L];$("snd").style.display=NAUD[L]?"":"none";$("snd").classList.toggle("on",SND);$("lng").textContent=t("lng");$("rsb").textContent=t("rsb")}
+$("ssb").onclick=()=>{SITE_SND=!SITE_SND;document.querySelectorAll("video").forEach(x=>{if(!x.dataset.bg)x.muted=!SITE_SND});const sb=$("sndb");if(sb)sb.textContent=VQ2[L].snd[SITE_SND?0:1];bar()};
+$("snd").onclick=()=>{SND=!SND;try{if(!SND&&AUD){AUD.pause();NPLAY=null}if(SND){NLAST="";narrate()}}catch(e){};bar()};
+$("lng").onclick=()=>{L=L==="en"?"es":"en";bar();render()};
+$("rsb").onclick=()=>{const R=t("res");const d=document.createElement("div");d.className="rs";d.innerHTML=`<div><h3>${R.h}</h3>${R.items.map(x=>`<details><summary>${x[0]}</summary>${x[1]}</details>`).join("")}<button class="bigbtn x">${R.close}</button></div>`;$("stage").appendChild(d);d.querySelector(".x").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}};
+function stamp(small,big,line,cb,lab){const d=document.createElement("div");d.className="stamp";d.innerHTML=`<div><small>${small}</small><b class="cond">${big}</b><p>${line}</p><button id="stb" class="blink">${lab||t("back")}</button></div>`;$("stage").appendChild(d);voice(big+". "+line);d.querySelector("#stb").onclick=()=>{d.remove();cb()}}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
+function flipCards(root,onAll){const cs=[...root.querySelectorAll(".fc")],seen=new Set();cs.forEach(c=>c.onclick=()=>{if(!c.classList.contains("on")){cs.forEach(x=>x.classList.remove("on"));c.classList.add("on");seen.add(c);voice(c.querySelector(".b").textContent)}else c.classList.remove("on");cs.forEach(x=>x.classList.toggle("seen",seen.has(x)));if(seen.size===cs.length&&onAll)onAll()})}
+/* flows: each objective = brief, game round 1, rules, example, game round 2, recap */
+const FLOWS=[["obj1","talk1","how1","cs1","vq","branch1","pocket","summary","next","done1"],["obj2","talk2","how2","iw1","rules2","ex2","iw2","vid2","branch2","aid2","recap2","done2"],["finish"]];
+function startStop(i){S.stop=i;S.flow=FLOWS[i];S.fi=0;S.scr="flow";render()}
+function next(){S.fi++;if(S.fi>=S.flow.length){finish(S.stop);return}render()}
+const NAUD={es:true,en:true},NKEY={wl:1,obj1:2,talk1:3,how1:4,vq:5,branch1:6,pocket:7,next:8,done1:9};let NLAST="";
+function narrate(){const k=S.scr==="flow"?S.flow[S.fi]:S.scr,n=NKEY[k],id=L+k;if(id===NLAST)return;NLAST=id;try{if(AUD){AUD.pause();AUD=null}}catch(e){}
+ NPLAY=null;if(!n||!NAUD[L]||!SND)return;try{const a=new Audio(`aud/${L}${String(n).padStart(2,"0")}.mp3`);AUD=a;NPLAY=a;a.onended=()=>{if(NPLAY===a){NPLAY=null;document.querySelectorAll("#view .bigbtn,#view .go").forEach(b=>b.classList.add("blink"));const tt=document.getElementById("waitt");if(tt)tt.remove()}};a.play().catch(()=>{NPLAY=null})}catch(e){NPLAY=null}}
+let NPLAY=null;
+function narrBusy(){return NPLAY&&!NPLAY.paused&&!NPLAY.ended&&SND}
+function waitToast(){let d=document.getElementById("waitt");if(!d){d=document.createElement("div");d.id="waitt";document.body.appendChild(d)}const left=Math.max(1,Math.ceil((NPLAY.duration||0)-(NPLAY.currentTime||0)));
+ d.innerHTML=L==="es"?`<b>Espera un momento</b>No puedes avanzar hasta que termine la narración. Faltan <span>${left}</span> s.`:`<b>Please wait</b>You can't go forward until the narration finishes. <span>${left}</span> s left.`;
+ d.classList.remove("show");void d.offsetWidth;d.classList.add("show");clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove("show"),2600)}
+document.addEventListener("click",e=>{const b=e.target.closest("#go2,#go3,#nxt,#go,.bigbtn,#skv");if(!b||!narrBusy())return;if(b.closest(".pop"))return;e.preventDefault();e.stopImmediatePropagation();waitToast()},true);
+function render(){const v=$("view");bar();setTimeout(narrate,250);objBadge();document.querySelectorAll(".pop,.stamp").forEach(x=>x.remove());
+ if(S.scr==="lang"){v.innerHTML=`<section class="scr lang"><div class="ph"><video data-bg="1" autoplay muted loop playsinline src="vid/site2.mp4"></video></div><div class="tx"><h1 class="cond">${t("title")}</h1><p>${t("tag")}</p><div class="bt"><button data-l="en">English</button><button data-l="es">Español</button></div></div></section>`;sub("");
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;S.scr="wl";render()});return}
+ if(S.scr==="wl")return renderWelcome(v);
+ if(S.scr==="tl")return renderTL(v);
+ if(S.scr==="text")return renderText(v);
+ if(S.scr==="claw")return renderClaw(v);
+ if(S.scr==="flow"){const k=S.flow[S.fi];
+  if(k==="obj1"||k==="obj2")return renderObj(v,k==="obj1"?0:1);
+  if(k==="talk1"||k==="talk2")return renderTalk(v,k);
+  if(k==="how1"||k==="how2")return renderHow(v,k);
+  if(k==="cases1"||k==="cases2")return renderCases(v,k);
+  if(k==="vq")return renderVQ(v);
+  if(k==="pocket")return renderPocket(v);
+  if(k==="summary")return renderSummary(v);
+  if(k==="next")return renderNext(v);
+  if(k==="vid1"||k==="vid2")return renderVid(v,k==="vid1"?0:1);
+  if(k==="branch1"||k==="branch2")return renderBranch(v,k==="branch1"?0:1);
+  if(k==="done1"||k==="done2")return renderDone(v,k==="done1"?0:1);
+  if(k==="aid1"||k==="aid2")return renderAid(v,k==="aid1"?0:1);
+  if(k.startsWith("brief")||k.startsWith("recap"))return renderBrief(v,k);
+  if(k==="cs1"||k==="cs2")return renderCS(v,k==="cs1"?0:1);
+  if(k==="rules1")return renderRules1(v);
+  if(k==="ex1"||k==="ex2")return renderEx(v,k);
+  if(k==="rules2")return renderScratch(v,next);
+  if(k==="iw1"||k==="iw2")return renderIW(v,k==="iw1"?0:1);
+  if(k==="finish")return renderFinish(v)}}
+/* ---------- WELCOME ---------- */
+function renderWelcome(v){const W=t("wl");
+ v.innerHTML=`<section class="scr wl"><div class="ph"><video data-bg="1" autoplay muted loop playsinline src="vid/site1.mp4"></video></div><div class="tx"><small class="k">${W.k}</small><h2 class="cond">${W.h}</h2><div class="cards">${W.cards.map(c=>`<button class="fc"><div class="in"><div class="f"><i>${c[0]}</i><b class="cond">${c[1]}</b><p class="fs">${c[4]}</p><small>${W.tap}</small></div><div class="b"><span class="bi">${c[0]}</span><em>${c[2]}</em><div class="bt">${c[3]}</div></div></div></button>`).join("")}</div></div><button class="bigbtn go2" id="go2">${W.start}</button></section>`;
+ sub(W.say);flipCards(v,()=>$("go2").classList.add("blink"));$("go2").onclick=()=>startStop(0)}
+/* ---------- TIMELINE ---------- */
+function renderTL(v){const st=t("stops"),gap=1100;
+ v.innerHTML=`<section class="scr tl"><div class="dots">${st.map((s,i)=>`<i class="${S.done.has(i)?"d":i===S.at?"c":""}"></i>`).join("")}</div><div class="world" id="world"><div class="road"></div>${st.map((s,i)=>`<div class="stop ${S.done.has(i)?"done":""}" style="transform:translate3d(${i%2?260:-260}px,0,${-i*gap}px) rotateY(${i%2?-14:14}deg)"><div class="card"><img src="img/${s[3]}" alt=""><div class="t"><small>${s[0]}</small><b class="cond">${s[1]}</b><span class="ob">${s[2]}</span></div></div></div>`).join("")}</div>
+ <button class="nav l" id="pv">◀</button><button class="nav r" id="nx">▶</button><button class="go" id="go">${S.done.has(S.at)?"↻ ":""}${t("go")}</button></section>`;
+ const w=$("world");w.style.transform=`translate3d(${S.at%2?-260:260}px,0,${S.at*gap}px)`;
+ $("pv").onclick=()=>{if(S.at>0){S.at--;renderTL(v)}};$("nx").onclick=()=>{if(S.at<st.length-1){S.at++;renderTL(v)}};
+ $("go").onclick=()=>startStop(S.at)}
+function finish(i){S.done.add(i);S.scr="tl";render();setTimeout(()=>{S.at=Math.min(i+1,t("stops").length-1);if(S.scr==="tl")renderTL($("view"))},700)}
+/* ---------- PHONE BRIEF / RECAP ---------- */
+const BR={en:{brief1:{t:["DAY 1 · 9:15 A.M.","Objective 1"],tag:"Don Chuy, your mentor",m:["<b>Objective 1 · Call the Stop</b> 🛑","<b>WHY:</b> most rework starts with one mistake nobody stopped.","<b>HOW:</b> Kevin sets a panel on the site camera. Hit STOP the moment he makes a mistake. Then pick what you say.","<b>TARGET:</b> catch every mistake, with no more than 1 false stop. ⏱ 7 seconds a move."],btn:"▶ Play round 1"},
+ recap1:{t:["SUMMARY","What you learned"],tag:"Don Chuy, your mentor",m:r=>["<b>Summary · Call the Stop</b>",`Your score: <b>${r} of 2</b> mistakes caught.`,"<b>YOU LEARNED:</b> the 4-part stop: stop, key point, why, again.","<b>WHY IT MATTERS:</b> most rework and near misses start with one mistake nobody stopped. A clear stop fixes it in minutes, and the new hire learns the reason.","<b>YOU ARE NOW ABLE TO:</b> 1 · stop a move that breaks a safety rule before the next step. 2 · state the key point and its reason."],btn:"Next ▶"},
+ brief2:{t:["DAY 9 · 2:00 P.M.","Objective 2"],tag:"Don Chuy, your mentor",m:["<b>Objective 2 · The Inspection Walk</b> 🔍","<b>WHY:</b> a wrong \"ready\" is how a panel blows out during the pour.","<b>HOW:</b> drag each tool onto Kevin's panel. Walk around it. Then stamp SIGN or NOT YET.","<b>TARGET:</b> check all 6 items and judge every panel right. ⏱ 90 seconds."],btn:"▶ Play round 1"},
+ recap2:{t:["DAY 9 · 4:00 P.M.","Objective 2 · Done"],tag:"Don Chuy, your mentor",m:r=>["<b>End of Objective 2 · The Inspection Walk</b>",`Your score: <b>${r} of 4</b> panels judged right.`,"<b>YOU LEARNED:</b> the 6 sign-off items and the tool for each one.","<b>WHY IT MATTERS:</b> a wrong \"ready\" is how panels blow out during the pour. 6 of 6 means every new hire is signed off the same way, in every branch.","<b>YOU ARE NOW ABLE TO:</b> check a panel against the 6 sign-off items and decide READY or NOT YET."],btn:"Next ▶"}},
+ es:{brief1:{t:["DÍA 1 · 9:15 A.M.","Objetivo 1"],tag:"Don Chuy, tu mentor",m:["<b>Objetivo 1 · Di ¡Alto!</b> 🛑","<b>POR QUÉ:</b> casi todo el retrabajo empieza con un error que nadie detuvo.","<b>CÓMO:</b> Kevin coloca un panel en la cámara de la obra. Presiona ALTO en cuanto cometa un error. Luego elige qué le dices.","<b>META:</b> detectar todos los errores, con máximo 1 alto falso. ⏱ 7 segundos por movimiento."],btn:"▶ Jugar ronda 1"},
+ recap1:{t:["RESUMEN","Lo que aprendiste"],tag:"Don Chuy, tu mentor",m:r=>["<b>Resumen · Di ¡Alto!</b>",`Tu puntaje: <b>${r} de 2</b> errores detectados.`,"<b>APRENDISTE:</b> el alto en 4 partes: alto, punto clave, por qué, otra vez.","<b>POR QUÉ IMPORTA:</b> casi todo el retrabajo y los casi accidentes empiezan con un error que nadie detuvo. Un alto claro lo corrige en minutos, y el nuevo aprende la razón.","<b>AHORA ERES CAPAZ DE:</b> 1 · detener un movimiento que rompe una regla de seguridad antes del siguiente paso. 2 · decir el punto clave y su razón."],btn:"Siguiente ▶"},
+ brief2:{t:["DÍA 9 · 2:00 P.M.","Objetivo 2"],tag:"Don Chuy, tu mentor",m:["<b>Objetivo 2 · La inspección</b> 🔍","<b>POR QUÉ:</b> un \"listo\" equivocado es como un panel revienta en el colado.","<b>CÓMO:</b> arrastra cada herramienta al panel de Kevin. Rodéalo. Luego sella FIRMAR o TODAVÍA NO.","<b>META:</b> revisar los 6 puntos y juzgar bien cada panel. ⏱ 90 segundos."],btn:"▶ Jugar ronda 1"},
+ recap2:{t:["DÍA 9 · 4:00 P.M.","Objetivo 2 · Listo"],tag:"Don Chuy, tu mentor",m:r=>["<b>Fin del Objetivo 2 · La inspección</b>",`Tu puntaje: <b>${r} de 4</b> paneles bien juzgados.`,"<b>APRENDISTE:</b> los 6 puntos de aprobación y la herramienta para cada uno.","<b>POR QUÉ IMPORTA:</b> un \"listo\" equivocado es como un panel revienta en el colado. 6 de 6 significa que cada nuevo se aprueba igual, en todas las sucursales.","<b>AHORA ERES CAPAZ DE:</b> revisar un panel con los 6 puntos de aprobación y decidir LISTO o TODAVÍA NO."],btn:"Siguiente ▶"}}};
+function renderBrief(v,k){const D=BR[L][k];let msgs=typeof D.m==="function"?D.m(k==="recap1"?(S.cs.best||0):(S.iw.best||0)):D.m;let n=0;
+ v.innerHTML=`<section class="scr br"><div class="ph"></div><div class="tag">${D.tag}</div><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="phone"><div class="scrn"><div class="hdr"><img src="img/chuy.jpg" alt="">Don Chuy</div><div class="msgs" id="msgs"></div></div></div><div class="act" id="act"></div></section>`;
+ const box=$("msgs");const step=()=>{if(!$("msgs")||!$("act"))return;if(n>=msgs.length){$("act").innerHTML=`<button id="ab">${D.btn}</button>`;$("ab").onclick=next;return}
+  box.insertAdjacentHTML("beforeend",`<div class="typing"><i></i><i></i><i></i></div>`);box.scrollTop=9999;
+  setTimeout(()=>{if(!$("msgs"))return;box.querySelector(".typing").remove();box.insertAdjacentHTML("beforeend",`<div class="m">${msgs[n]}</div>`);box.scrollTop=9999;voice(msgs[n]);n++;setTimeout(step,n===1?900:2300)},700)};
+ sub("");step()}
+/* ---------- CALL THE STOP ---------- */
+const CS={en:{t:["DAY 1 · 9:15 A.M.","Call the Stop"],rd:["ROUND 1 · 6 MOVES","ROUND 2 · 8 MOVES · FASTER"],cam:"CAM 2 · LIVE",stop:"STOP",sc:["Caught","Missed","False stops"],say:"What do you say to Kevin?",good:"Good stop! ✓",res:"RESULT",con:"CONSEQUENCE",falseH:"That move was right.",falseP:"Stopping good work slows Kevin down and shakes his confidence.",missH:"Missed!",cont:"Continue ▶",
+ take:["Forget it, give me that. I'll do it.","You fixed it, but Kevin learned nothing. Next time he won't ask."],vague:["Hey! Careful!","Kevin doesn't know what was wrong. He does it again tomorrow."],goodRes:"Kevin fixes it in a minute and says the key point back to you.",
+ end:{h:"Round over",tg:"Target: catch every mistake, with no more than 1 false stop.",ok:"Target met!",no:"Not quite. You can try once more.",sorry:"Sorry, we have to keep going. Nice try!",again:"↻ Try again",case:"Next: a real case ▶",go:"Next ▶",of:"caught",fl:"False stops"},
+ r:[[["yard.jpg",50,55,"STEP 1 · CHECK","Kevin reads the panel tag: W-12. The plan says W-12.",0],
+  ["panels.jpg",75,22,"STEP 2 · RIG & LIFT","Kevin calls the lift. There's no tag line on the panel.",["Stop, Kevin. Tag line on first: a panel can spin into the crew. Hook it and lift again.","The panel spins in the wind and swings at the crew. A near miss is reported."]],
+  ["panels.jpg",30,62,"STEP 3 · SET","Kevin lands the panel right on the chalk line.",0],
+  ["clamp.jpg",45,45,"STEP 4 · CLAMP","Kevin sets the clamp and moves on without pulling it.",["Stop. Pull every clamp by hand: a loose one opens under concrete. Try it again.","During the pour the clamp slips. Concrete leaks at the joint: 3 hours of cleanup."]],
+  ["panels.jpg",22,70,"STEP 5 · BRACE","Kevin anchors both braces, then signals to release the hook.",0],
+  ["panels.jpg",35,40,"STEP 6 · PLUMB","The hook is off. Kevin checks plumb again with the level.",0]],
+ [["yard.jpg",40,60,"STEP 1 · CHECK","Kevin pulls W-14 from the stack. The plan says W-14.",0],
+  ["panels.jpg",75,28,"STEP 2 · RIG & LIFT","Tag line on. Kevin steps out of the drop zone.",0],
+  ["panels.jpg",40,65,"STEP 3 · SET","Kevin lines the panel up with the one next to it, not the chalk line.",["Stop. Land it on the chalk line, not the next panel: 1 cm off at the base is out at the top. Set it again.","The wall is 2 cm off. The crew pulls the panel and sets it again: 40 minutes lost."]],
+  ["clamp.jpg",50,40,"STEP 4 · CLAMP","Kevin tightens each clamp and pulls it by hand.",0],
+  ["panels.jpg",20,66,"STEP 5 · BRACE","Kevin signals to release the hook before the second brace is anchored.",["Stop. Braces anchored before the hook lets go: wind can tip the panel. Anchor the second one first.","A gust tips the panel onto the rebar. Nobody is hurt, this time."]],
+  ["panels.jpg",30,45,"STEP 6 · PLUMB","Kevin turns the brace until the level reads plumb.",0],
+  ["panels.jpg",36,38,"STEP 6 · PLUMB","The hook is off. Kevin walks away without checking plumb again.",["Stop. Check plumb again after release: the panel shifts when the load comes off. Put the level on it.","The panel leaned 8 mm. After the pour the wall is out of tolerance."]],
+  ["clamp.jpg",60,50,"STEP 4 · CLAMP","Kevin asks you to check his clamps before he moves on.",0]]]},
+ es:{t:["DÍA 1 · 9:15 A.M.","Di ¡Alto!"],rd:["RONDA 1 · 6 MOVIMIENTOS","RONDA 2 · 8 MOVIMIENTOS · MÁS RÁPIDO"],cam:"CÁM 2 · EN VIVO",stop:"ALTO",sc:["Detectados","Perdidos","Altos falsos"],say:"¿Qué le dices a Kevin?",good:"¡Buen alto! ✓",res:"RESULTADO",con:"CONSECUENCIA",falseH:"Ese movimiento estaba bien.",falseP:"Detener un buen trabajo frena a Kevin y le quita confianza.",missH:"¡Se te pasó!",cont:"Seguir ▶",
+ take:["Déjalo, dame eso. Yo lo hago.","Lo arreglaste, pero Kevin no aprendió nada. La próxima vez no va a preguntar."],vague:["¡Oye! ¡Cuidado!","Kevin no sabe qué estuvo mal. Mañana lo vuelve a hacer."],goodRes:"Kevin lo corrige en un minuto y te repite el punto clave.",
+ end:{h:"Fin de la ronda",tg:"Meta: detectar todos los errores, con máximo 1 alto falso.",ok:"¡Meta cumplida!",no:"Casi. Puedes intentarlo una vez más.",sorry:"Lo siento, tenemos que seguir. ¡Buen intento!",again:"↻ Intentar otra vez",case:"Siguiente: un caso real ▶",go:"Siguiente ▶",of:"detectados",fl:"Altos falsos"},
+ r:[[["yard.jpg",50,55,"PASO 1 · REVISAR","Kevin lee la etiqueta del panel: W-12. El plano dice W-12.",0],
+  ["panels.jpg",75,22,"PASO 2 · ENGANCHAR Y LEVANTAR","Kevin pide el izaje. El panel no tiene cuerda guía.",["Alto, Kevin. Primero la cuerda guía: un panel puede girar hacia la cuadrilla. Engánchala y levanta otra vez.","El panel gira con el viento y se va contra la cuadrilla. Se reporta un casi accidente."]],
+  ["panels.jpg",30,62,"PASO 3 · COLOCAR","Kevin asienta el panel justo en la línea de trazo.",0],
+  ["clamp.jpg",45,45,"PASO 4 · GRAPAS","Kevin pone la grapa y sigue sin jalarla.",["Alto. Jala cada grapa a mano: una floja se abre con el concreto. Hazlo otra vez.","En el colado la grapa se suelta. El concreto se sale por la junta: 3 horas de limpieza."]],
+  ["panels.jpg",22,70,"PASO 5 · PUNTALES","Kevin ancla los dos puntales y luego pide soltar el gancho.",0],
+  ["panels.jpg",35,40,"PASO 6 · PLOMO","Ya se soltó el gancho. Kevin revisa el plomo otra vez con el nivel.",0]],
+ [["yard.jpg",40,60,"PASO 1 · REVISAR","Kevin saca el W-14 de la pila. El plano dice W-14.",0],
+  ["panels.jpg",75,28,"PASO 2 · ENGANCHAR Y LEVANTAR","Cuerda guía puesta. Kevin sale de la zona de caída.",0],
+  ["panels.jpg",40,65,"PASO 3 · COLOCAR","Kevin alinea el panel con el de al lado, no con la línea de trazo.",["Alto. Asiéntalo en la línea de trazo, no en el panel de al lado: 1 cm abajo es mucho más arriba. Colócalo otra vez.","El muro queda 2 cm fuera. La cuadrilla quita el panel y lo vuelve a poner: 40 minutos perdidos."]],
+  ["clamp.jpg",50,40,"PASO 4 · GRAPAS","Kevin aprieta cada grapa y la jala a mano.",0],
+  ["panels.jpg",20,66,"PASO 5 · PUNTALES","Kevin pide soltar el gancho antes de anclar el segundo puntal.",["Alto. Puntales anclados antes de soltar el gancho: el viento puede tumbar el panel. Ancla el segundo primero.","Una ráfaga tumba el panel sobre la varilla. Nadie sale herido, esta vez."]],
+  ["panels.jpg",30,45,"PASO 6 · PLOMO","Kevin gira el puntal hasta que el nivel marca plomo.",0],
+  ["panels.jpg",36,38,"PASO 6 · PLOMO","Ya se soltó el gancho. Kevin se va sin revisar el plomo otra vez.",["Alto. Revisa el plomo otra vez después de soltar: el panel se mueve cuando se quita la carga. Ponle el nivel.","El panel quedó 8 mm inclinado. Después del colado el muro está fuera de tolerancia."]],
+  ["clamp.jpg",60,50,"PASO 4 · GRAPAS","Kevin te pide revisar sus grapas antes de seguir.",0]]]}};
+function renderCS(v,R){const D=CS[L],M=D.r[R],dur=R?5:7;let i=0,c=0,ms=0,fs=0,tl=dur,timer=0,paused=false,hold=false,co=null,clockT=M.length*dur;const tut=R===0;
+ v.innerHTML=`<section class="scr cs"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="mon"><video class="gv" data-bg="1" autoplay muted loop playsinline src="vid/site1.mp4"></video><div class="img" id="img" style="display:none"></div><div id="rule"></div><div class="rec"><i>●</i> ${D.cam}</div><div id="cap"></div><div class="tbar"><i id="tb"></i></div></div>
+ <div class="side"><b class="rl">${D.rd[R]}</b><div class="clock" id="clk">0:00</div><button class="stp" id="stp">${D.stop}</button><div class="sc"><div><b id="c1">0</b>${D.sc[0]}</div><div><b id="c2">0</b>${D.sc[1]}</div><div><b id="c3">0</b>${D.sc[2]}</div></div></div></section>`;
+ const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.ceil(s))%60).padStart(2,"0")}`;
+ const upd=()=>{$("c1").textContent=c;$("c2").textContent=ms;$("c3").textContent=fs;$("clk").textContent=fmt(clockT);$("clk").classList.toggle("low",tl<2.5);$("tb").style.width=(tl/dur*100)+"%"};
+ const show=()=>{const m=M[i];const im=$("img");if(!im)return;im.style.transition="none";im.style.backgroundImage=`url(img/${m[0]})`;im.style.backgroundPosition=`${m[1]}% ${m[2]}%`;im.style.transform="scale(1.25)";void im.offsetWidth;im.style.transition="transform "+dur+"s linear";im.style.transform="scale(1.45)";
+  $("cap").innerHTML=`<div class="cap"><small>${m[3]}</small><p>${m[4]}</p></div>`;
+  {const sn=+(m[3].match(/\d/)||[1])[0];const rl=SC[L].k[sn-1];$("rule").innerHTML=R===0?`<div class="rule"><small>${L==="es"?"LA REGLA DE ESTE PASO":"THE RULE FOR THIS STEP"}</small>${rl}</div>`:""}tl=dur;sub("");voice(m[4]);upd();
+  if(co){co.remove();co=null}const sec=v.querySelector(".cs");
+  if(tut&&i===0)co=coach(sec,L==="es"?"✓ PRÁCTICA: Kevin sigue la regla amarilla. Está bien. No presiones nada.":"✓ PRACTICE: Kevin follows the yellow rule. That's right. Press nothing.","r",860,400);
+  if(tut&&i===1){hold=true;co=coach(sec,L==="es"?"✗ La regla dice cuerda guía puesta. Kevin no la tiene. Presiona ALTO ahora.":"✗ The rule says tag line on. Kevin has none. Press STOP now.","r",860,400)}};
+ const adv=()=>{i++;if(i>=M.length){clearInterval(timer);endRound();return}show()};
+ const pop=(cls,html,after)=>{paused=true;const d=document.createElement("div");d.className="pop "+cls;d.innerHTML=`<div>${html}</div>`;$("stage").appendChild(d);return d};
+ const close=(d)=>{d.remove();paused=false;if(tut&&i===1){const c2=coach(v.querySelector(".cs"),L==="es"?"⏱ Ahora te toca a ti. ¡Suerte!":"⏱ Now it's your turn. Good luck!","n",420,300);setTimeout(()=>c2.remove(),2600)}adv()};
+ const lab=(txt,col)=>`<span class="lab" style="background:${col}">${txt}</span>`;
+ $("stp").onclick=()=>{if(paused||i>=M.length)return;const m=M[i];const first=tut&&i===1;if(hold){hold=false}if(co){co.remove();co=null}
+  if(!m[5]){fs++;upd();const d=pop("bad",`<h3>${D.falseH}</h3>${lab(D.con,"var(--bad)")}<p>${D.falseP}</p><button class="bigbtn nx blink">${D.cont}</button>`);voice(D.falseH+" "+D.falseP);d.querySelector(".nx").onclick=()=>close(d);return}
+  c++;upd();const opts=shuffle([[m[5][0],1],[D.take[0],2],[D.vague[0],3]]);
+  const d=pop("ok",`<h3>${D.good}</h3><p>${D.say}</p>${first?`<p style="background:#fff6d6;padding:10px 16px;font-size:26px">💡 ${L==="es"?"Elige las palabras con el punto clave Y el por qué.":"Pick the words with the key point AND the why."}</p>`:""}<div class="ch">${opts.map(o=>`<button data-k="${o[1]}">“${o[0]}”</button>`).join("")}</div>`);voice(D.good+" "+D.say);
+  d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===1){S.cs.words=(S.cs.words||0)+1}
+   const body=k===1?`${lab(D.res,"var(--ok)")}<p>${D.goodRes}</p>`:`${lab(D.con,"var(--bad)")}<p>${(k===2?D.take:D.vague)[1]}</p><p style="font-size:26px;color:#4a5157">✓ ${m[5][0]}</p>`;
+   d.querySelector("div").innerHTML=`<h3>${k===1?"✓ "+D.good:"✗ "+(L==="es"?"Así no.":"Not like that.")}</h3>${body}<button class="bigbtn nx blink">${D.cont}</button>`;voice((k===1?D.goodRes:(k===2?D.take:D.vague)[1]));d.className="pop "+(k===1?"ok":"bad");d.querySelector(".nx").onclick=()=>close(d)})};
+ const miss=()=>{const m=M[i];ms++;upd();const d=pop("bad",`<h3>✗ ${D.missH}</h3><p>${m[4]}</p>${lab(D.con,"var(--bad)")}<p>${m[5][1]}</p><p style="font-size:26px;color:#4a5157">✓ ${m[5][0]}</p><button class="bigbtn nx blink">${D.cont}</button>`);voice(D.missH+" "+m[5][1]);d.querySelector(".nx").onclick=()=>close(d)};
+ const endRound=()=>{const tot=M.filter(m=>m[5]).length,ok=c===tot&&fs<=1,E=D.end;S.tries["cs"+R]=(S.tries["cs"+R]||0)+1;
+  if(R===0)S.cs.r1=c;else S.cs.r2=c;S.cs.best=(S.cs.r1||0)+(S.cs.r2||0);
+  const tr=S.tries["cs"+R];let msg=ok?E.ok:(tr<2?E.no:E.sorry);const again=!ok&&tr<2;
+  const d=pop(ok?"ok":"bad",`<h3>${E.h}: ${c} / ${tot} ${E.of} · ${E.fl}: ${fs}</h3><p>${E.tg}</p>${msg?`<p><b>${msg}</b></p>`:""}<div style="display:flex;gap:16px">${again?`<button class="bigbtn nx" id="ag">${E.again}</button>`:""}<button class="bigbtn nx blink" id="gn">${L==="es"?"Siguiente: video real ▶":"Next: real video ▶"}</button></div>`);voice(msg||E.tg);
+  d.querySelector("#gn").onclick=()=>{d.remove();next()};const a=d.querySelector("#ag");if(a)a.onclick=()=>{d.remove();render()}};
+ show();timer=setInterval(()=>{if(!document.body.contains(v.querySelector(".cs"))){clearInterval(timer);return}if(paused||hold)return;tl-=.1;clockT-=.1;upd();if(tl<=0){if(M[i][5]){miss()}else adv()}},100)}
+/* ---------- RULES 1: four flip cards ---------- */
+const RU={en:{t:["THE RULES","The 4-part stop"],tip:"Tap each card to open it. Tap again to close.",cards:[["✋","STOP","1 · STOP","Hand up. Say his name. Nothing moves.<q>“Kevin, stop.”</q>"],["🔑","KEY POINT","2 · KEY POINT","Name the one thing.<q>“Tag line on first.”</q>"],["❓","WHY","3 · WHY","Give the reason.<q>“A panel can spin into the crew.”</q>"],["🔁","AGAIN","4 · AGAIN","He does it again and says it back.<q>“Show me again, and tell me why.”</q>"]],nx:"Next: see it done ▶"},
+ es:{t:["LAS REGLAS","El alto en 4 partes"],tip:"Presiona cada recuadro para abrirlo. Presiona otra vez para cerrarlo.",cards:[["✋","ALTO","1 · ALTO","Mano arriba. Di su nombre. Nada se mueve.<q>“Kevin, alto.”</q>"],["🔑","PUNTO CLAVE","2 · PUNTO CLAVE","Nombra una sola cosa.<q>“Primero la cuerda guía.”</q>"],["❓","POR QUÉ","3 · POR QUÉ","Da la razón.<q>“Un panel puede girar hacia la cuadrilla.”</q>"],["🔁","OTRA VEZ","4 · OTRA VEZ","Lo hace otra vez y te lo repite.<q>“Muéstrame otra vez y dime por qué.”</q>"]],nx:"Siguiente: míralo bien hecho ▶"}};
+function renderRules1(v){const D=RU[L];
+ v.innerHTML=`<section class="scr ru"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="row" style="grid-template-columns:repeat(4,1fr)">${D.cards.map(c=>`<button class="fc"><div class="in"><div class="f"><i>${c[0]}</i><b class="cond">${c[1]}</b></div><div class="b"><span class="bi">${c[0]}</span><em>${c[2]}</em><div class="bt">${c[3]}</div></div></div></button>`).join("")}</div><div class="tip">${D.tip}</div><button class="bigbtn nxt" id="nxt">${D.nx}</button></section>`;
+ sub(D.t[1]+". "+D.tip);flipCards(v,()=>$("nxt").classList.add("blink"));$("nxt").onclick=next}
+/* ---------- EXAMPLE / NON-EXAMPLE ---------- */
+const EX={en:{t:["SEE IT DONE","Example and non-example"],tip:"Tap each card to see what happens.",
+ ex1:[["chuy.jpg","EXAMPLE","Chuy: “Stop, Kevin. Tag line on first. A panel can spin into the crew. Hook it and lift again.”","RESULT","Kevin fixes it in a minute. He never lifts without a tag line again."],["clamp.jpg","NON-EXAMPLE","Another foreman: “Give me that, I'll do it.”","CONSEQUENCE","The job gets done, but the new hire learns nothing and stops asking. Next week he lifts with no tag line."]],
+ ex2:[["marcus.jpg","EXAMPLE","Marcus checks all 6 items. A clamp moves when he pulls it. He says: “NOT YET. Clamps.”","RESULT","The new hire fixes it in 5 minutes. Two days later: 6 of 6, signed. The pour goes clean."],["yard.jpg","NON-EXAMPLE","A foreman watches for a minute: “Looks good. You're ready.”","CONSEQUENCE","A clamp opens during the pour. Blowout: a day of cleanup, a ruined wall section and a near miss."]],play:"▶ Play round 2"},
+ es:{t:["MÍRALO BIEN HECHO","Ejemplo y contraejemplo"],tip:"Presiona cada recuadro para ver qué pasa.",
+ ex1:[["chuy.jpg","EJEMPLO","Chuy: “Alto, Kevin. Primero la cuerda guía. Un panel puede girar hacia la cuadrilla. Engánchala y levanta otra vez.”","RESULTADO","Kevin lo corrige en un minuto. Nunca vuelve a levantar sin cuerda guía."],["clamp.jpg","CONTRAEJEMPLO","Otro mayordomo: “Dame eso, yo lo hago.”","CONSECUENCIA","El trabajo se hace, pero el nuevo no aprende nada y deja de preguntar. La otra semana levanta sin cuerda guía."]],
+ ex2:[["marcus.jpg","EJEMPLO","Marcus revisa los 6 puntos. Una grapa se mueve al jalarla. Dice: “TODAVÍA NO. Grapas.”","RESULTADO","El nuevo lo corrige en 5 minutos. Dos días después: 6 de 6, aprobado. El colado sale limpio."],["yard.jpg","CONTRAEJEMPLO","Un mayordomo mira un minuto: “Se ve bien. Ya estás listo.”","CONSECUENCIA","Una grapa se abre en el colado. El panel revienta: un día de limpieza, un tramo de muro perdido y un casi accidente."]],play:"▶ Jugar ronda 2"}};
+function renderEx(v,k){const D=EX[L],C=D[k];
+ v.innerHTML=`<section class="scr ru ex"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="row" style="grid-template-columns:1fr 1fr">${C.map((c,i)=>`<button class="fc ${i?"non":""}"><div class="in"><div class="f" style="background-image:url(img/${c[0]})"><div class="lb"><b class="cond" style="color:${i?"var(--bad)":"var(--ok)"}">${c[1]}</b><p>${c[2]}</p></div></div><div class="b"><em>${c[3]}</em><div>${c[4]}</div></div></div></button>`).join("")}</div><div class="tip">${D.tip}</div><button class="bigbtn nxt" id="nxt">${D.play}</button></section>`;
+ sub(D.tip);flipCards(v,()=>$("nxt").classList.add("blink"));$("nxt").onclick=next}
+/* ---------- RULES 2: scratch the 6 sign-off items ---------- */
+const SC={en:{t:["THE RULES","The 6 sign-off items"],l:"SCRATCH TO FIND ALL 6",k:["📋 Plan matches the panel tag","📹 Tag line on. Nobody under the load","👁 Landed on the layout line","✋ Every clamp pulled by hand","🔩 Braces anchored before the hook lets go","📏 Plumb, checked again after release"],st:["THE RULES","6 OF 6","Every item, every time. 5 of 6 is NOT YET."],say:"Scratch the photo to find the 6 sign-off items."},
+ es:{t:["LAS REGLAS","Los 6 puntos de aprobación"],l:"RASPA PARA ENCONTRAR LOS 6",k:["📋 El plano coincide con la etiqueta","📹 Cuerda guía puesta. Nadie bajo la carga","👁 Asentado en la línea de trazo","✋ Cada grapa jalada a mano","🔩 Puntales anclados antes de soltar el gancho","📏 A plomo, revisado otra vez después de soltar"],st:["LAS REGLAS","6 DE 6","Cada punto, cada vez. 5 de 6 es TODAVÍA NO."],say:"Raspa la foto para encontrar los 6 puntos de aprobación."}};
+const HS=[{x:281,y:376},{x:1022,y:308},{x:315,y:690},{x:520,y:456},{x:452,y:593},{x:703,y:342}];
+function renderScratch(v,onDone){const D=SC[L],W=1240,H=740;const got=new Set();
+ v.innerHTML=`<section class="scr sc"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="wrap" id="wrap"><img class="base" src="img/panels.jpg" alt="">${HS.map((h,i)=>`<div class="co" id="co${i}" style="left:${h.x}px;top:${h.y*H/876}px"><i>${i+1}</i><span>${D.k[i]}</span></div>`).join("")}<canvas id="cv" width="${W}" height="${H}"></canvas></div>
+ <div class="side"><b class="l">${D.l}</b><div class="n cond" id="cnt">0/6</div>${D.k.map((k,i)=>`<div class="k" id="kk${i}">${i+1} · ${k}</div>`).join("")}</div></section>`;
+ sub(D.say);
+ const cv=$("cv"),cx=cv.getContext("2d");const im=new Image();im.onload=()=>{const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);cx.fillStyle="rgba(20,24,28,.78)";cx.fillRect(0,0,W,H);cx.fillStyle="#fff";cx.font="800 56px Barlow, Arial";cx.textAlign="center";cx.fillText(L==="es"?"✋ Raspa aquí":"✋ Scratch here",W/2,H/2)};im.src="img/panels.jpg";
+ let down=false;const pos=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]};
+ const G=new Uint8Array(Math.ceil(W/10)*Math.ceil(H/10)),GW=Math.ceil(W/10);const er=(x,y)=>{cx.globalCompositeOperation="destination-out";cx.beginPath();cx.arc(x,y,70,0,7);cx.fill();cx.globalCompositeOperation="source-over";for(let gx=Math.max(0,Math.floor((x-70)/10));gx<=Math.min(GW-1,Math.floor((x+70)/10));gx++)for(let gy=Math.max(0,Math.floor((y-70)/10));gy<=Math.floor((y+70)/10);gy++){const dx=gx*10+5-x,dy=gy*10+5-y;if(dx*dx+dy*dy<4900)G[gy*GW+gx]=1}};
+ const check=()=>{HS.forEach((h,i)=>{if(got.has(i))return;const hy=h.y*H/876;let c=0,n=0;for(let gx=Math.floor((h.x-40)/10);gx<=Math.floor((h.x+40)/10);gx++)for(let gy=Math.floor((hy-40)/10);gy<=Math.floor((hy+40)/10);gy++){if(gx<0||gy<0||gx>=GW)continue;n++;if(G[gy*GW+gx])c++}if(n&&c/n>.45){got.add(i);$("co"+i).classList.add("on");$("kk"+i).classList.add("on");$("cnt").textContent=got.size+"/6";voice(D.k[i]);
+  if(got.size===6)setTimeout(()=>stamp(D.st[0],D.st[1],D.st[2],onDone||(()=>finish(2)),t("next")),1200)}})};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);const[p,q]=pos(e);er(p,q)};cv.onpointermove=e=>{if(!down)return;const[p,q]=pos(e);er(p,q)};cv.onpointerup=()=>{down=false;check()};
+ let tk=setInterval(()=>{if(!document.body.contains(cv)){clearInterval(tk);return}if(down)check()},300)}
+/* ---------- THE INSPECTION WALK ---------- */
+const IW={en:{t:["DAY 9 · 2:00 P.M.","The Inspection Walk"],rd:["ROUND 1 · 1 PANEL","ROUND 2 · PANEL"],of:"OF 3",card:"SIGN-OFF CARD",front:"FRONT",back:"BACK",walk:"↻ Walk around",sign:"SIGN",ny:"NOT YET",
+ tools:[["📋","Plan"],["📹","Replay"],["👁","Eye"],["✋","Pull"],["🔩","Anchor"],["📏","Level"]],items:["Right panel","Tag line","On the line","Clamps tight","Braces anchored","Plumb"],
+ say:"Drag a tool onto the panel.",needBack:"Walk around to see the braces.",pass:"✓ Pass",fail:"✗ Fail",
+ r:{p:["Plan matches tag","Tag line on","On the chalk line","It holds","Bolts in","Plumb"],f:["Tag doesn't match","No tag line","2 cm off the line","It moves!","No anchor bolts","8 mm out of plumb"]},
+ out:{goodSign:["READY ✓","6 of 6. Kevin is signed off. His 30-day nesting period starts tomorrow."],goodSignPart:n=>["Right call, wrong way",`It was ready, but you checked only ${n} of 6. Rule: 6 of 6, every time.`],goodNo:["It was ready","Holding Kevin back costs a day and his confidence. Check, then trust the card."],
+  badNo:it=>["NOT YET ✓",`Right. Kevin fixes “${it}” in 5 minutes and you check again. The pour goes clean.`],badNoGuess:it=>["Right call, wrong way",`It wasn't ready, but you never checked “${it}.” Next time, check all 6 first.`],
+  badSign:{3:["BLOWOUT","A clamp opens under the concrete. A day of cleanup and a near miss."],4:["PANEL DOWN","Wind tips the unanchored panel onto the rebar. Nobody hurt, this time."],5:["OUT OF PLUMB","The wall is poured 8 mm out. It fails inspection and has to be repaired."]},missed:"You missed:",timeUp:"Time's up! Decide now."},
+ cont:"Continue ▶",end:{h:"Round over",tg:"Target: every panel judged right, with all 6 items checked.",ok:"Target met!",no:"Not quite. Try round 2 once more.",sorry:"Sorry, we have to keep going. Nice try!",again:"↻ Try again",rules:"Next: learn the rules ▶",go:"Next ▶",of:"judged right"}},
+ es:{t:["DÍA 9 · 2:00 P.M.","La inspección"],rd:["RONDA 1 · 1 PANEL","RONDA 2 · PANEL"],of:"DE 3",card:"TARJETA DE APROBACIÓN",front:"FRENTE",back:"ATRÁS",walk:"↻ Rodear",sign:"FIRMAR",ny:"TODAVÍA NO",
+ tools:[["📋","Plano"],["📹","Video"],["👁","Vista"],["✋","Jalar"],["🔩","Ancla"],["📏","Nivel"]],items:["Panel correcto","Cuerda guía","En la línea","Grapas firmes","Puntales anclados","A plomo"],
+ say:"Arrastra una herramienta al panel.",needBack:"Rodea el panel para ver los puntales.",pass:"✓ Bien",fail:"✗ Falla",
+ r:{p:["El plano coincide","Cuerda guía puesta","En la línea de trazo","Está firme","Pernos puestos","A plomo"],f:["La etiqueta no coincide","Sin cuerda guía","2 cm fuera de la línea","¡Se mueve!","Sin pernos de anclaje","8 mm fuera de plomo"]},
+ out:{goodSign:["LISTO ✓","6 de 6. Kevin está aprobado. Su acompañamiento de 30 días empieza mañana."],goodSignPart:n=>["Buena decisión, mal camino",`Estaba listo, pero solo revisaste ${n} de 6. Regla: 6 de 6, siempre.`],goodNo:["Sí estaba listo","Detener a Kevin cuesta un día y su confianza. Revisa y confía en la tarjeta."],
+  badNo:it=>["TODAVÍA NO ✓",`Correcto. Kevin corrige “${it}” en 5 minutos y revisas otra vez. El colado sale limpio.`],badNoGuess:it=>["Buena decisión, mal camino",`No estaba listo, pero nunca revisaste “${it}.” La próxima vez revisa los 6 primero.`],
+  badSign:{3:["EL PANEL REVENTÓ","Una grapa se abre con el concreto. Un día de limpieza y un casi accidente."],4:["PANEL CAÍDO","El viento tumba el panel sin anclar sobre la varilla. Nadie herido, esta vez."],5:["FUERA DE PLOMO","El muro se cuela 8 mm fuera. No pasa la inspección y hay que repararlo."]},missed:"Se te pasó:",timeUp:"¡Se acabó el tiempo! Decide ya."},
+ cont:"Seguir ▶",end:{h:"Fin de la ronda",tg:"Meta: juzgar bien cada panel, revisando los 6 puntos.",ok:"¡Meta cumplida!",no:"Casi. Intenta la ronda 2 una vez más.",sorry:"Lo siento, tenemos que seguir. ¡Buen intento!",again:"↻ Intentar otra vez",rules:"Siguiente: aprende las reglas ▶",go:"Siguiente ▶",of:"bien juzgados"}}};
+/* panels: index of the failing item (-1 = ready); tag */
+const IWP=[[{bad:3,tag:"W-12"}],[{bad:-1,tag:"W-14"},{bad:5,tag:"W-15"},{bad:4,tag:"W-16"}]];
+/* where each check lands on the scene (svg units 1240x620); item 4 needs the back view */
+const IWT=[[470,150],[620,70],[620,548],[432,330],[640,560],[700,330]];
+function panelSVG(back,tag,id){const g="#e3a600",ply="#d8b46a";
+ const sky=`<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ff"/><stop offset=".7" stop-color="#e3f3ff"/></linearGradient></defs><rect width="1240" height="620" fill="url(#sk${id})"/><circle cx="1120" cy="80" r="46" fill="#fff6c8"/><circle cx="1120" cy="80" r="70" fill="#fff6c8" opacity=".35"/>
+ <polygon points="0,520 1240,520 1240,620 0,620" fill="#cfd3d6"/><polygon points="0,505 1240,505 1240,522 0,522" fill="#bcc1c5"/>`;
+ const frame=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${g}" stroke-width="14"/>`+[1,2,3].map(k=>`<line x1="${x}" x2="${x+w}" y1="${y+h*k/4}" y2="${y+h*k/4}" stroke="${g}" stroke-width="${back?12:4}"/>`).join("")+`<line x1="${x+w/2}" x2="${x+w/2}" y1="${y}" y2="${y+h}" stroke="${g}" stroke-width="${back?12:3}"/>`;
+ if(!back)return `<svg viewBox="90 40 1060 530">${sky}<line x1="80" x2="1180" y1="532" y2="532" stroke="#2b7cf6" stroke-width="5" stroke-dasharray="18 10"/>
+  <g opacity=".75">${frame(150,150,270,370,"#cfae6a")}${frame(820,150,270,370,"#cfae6a")}</g>
+  <g id="pn${id}" style="transform-origin:620px 520px;transition:transform 1.6s cubic-bezier(.5,0,.8,.2)">${frame(440,110,360,410,ply)}<rect x="452" y="126" width="96" height="44" fill="#fff" stroke="#1b1d1f" stroke-width="3"/><text x="500" y="158" font-size="28" font-weight="800" text-anchor="middle" font-family="Barlow,Arial">${tag}</text>
+  ${[210,330,450].map(y=>`<g><rect x="414" y="${y-16}" width="40" height="32" rx="4" fill="#3d4246"/><rect x="420" y="${y-6}" width="28" height="12" fill="#8c949a"/></g>`).join("")}${[210,330,450].map(y=>`<rect x="786" y="${y-16}" width="40" height="32" rx="4" fill="#3d4246"/>`).join("")}
+  <line x1="620" y1="110" x2="620" y2="20" stroke="#555" stroke-width="3"/></g></svg>`;
+ return `<svg viewBox="90 40 1060 530">${sky}<line x1="80" x2="1180" y1="532" y2="532" stroke="#2b7cf6" stroke-width="5" stroke-dasharray="18 10"/>
+  <g opacity=".75">${frame(150,150,270,370,"#9b8a64")}${frame(820,150,270,370,"#9b8a64")}</g>${frame(440,110,360,410,"#a89468")}
+  <line x1="520" y1="250" x2="430" y2="560" stroke="#e85a1c" stroke-width="16" stroke-linecap="round"/><line x1="720" y1="250" x2="850" y2="560" stroke="#e85a1c" stroke-width="16" stroke-linecap="round"/>
+  <rect x="396" y="552" width="70" height="22" fill="#5b6166"/><rect x="814" y="552" width="70" height="22" fill="#5b6166"/>
+  <g id="bolts${id}">${[408,452,826,870].map(x=>`<circle cx="${x}" cy="563" r="7" fill="#c9ced2" stroke="#2c3135" stroke-width="2"/>`).join("")}</g></svg>`}
+function magSVG(k,ok,tag){
+ if(k===0)return `<svg viewBox="0 0 260 260"><rect width="260" height="260" fill="#f7f7f2"/><text x="130" y="95" font-size="26" text-anchor="middle" font-weight="700" fill="#6b7378" font-family="Barlow,Arial">PLAN</text><text x="130" y="128" font-size="40" text-anchor="middle" font-weight="800" font-family="Barlow,Arial">${tag}</text><text x="130" y="170" font-size="26" text-anchor="middle" font-weight="700" fill="#6b7378" font-family="Barlow,Arial">TAG</text><text x="130" y="205" font-size="40" text-anchor="middle" font-weight="800" fill="${ok?"#1b1d1f":"#d24b2e"}" font-family="Barlow,Arial">${ok?tag:"W-99"}</text></svg>`;
+ if(k===1)return `<div style="width:100%;height:100%;background:url(img/panels.jpg) 74% 18%/420% auto"></div>`;
+ if(k===2)return `<svg viewBox="0 0 260 260"><rect width="260" height="260" fill="#cfd3d6"/><rect x="${ok?40:62}" y="30" width="120" height="150" fill="#d8b46a" stroke="#e3a600" stroke-width="10"/><line x1="40" x2="40" y1="20" y2="240" stroke="#2b7cf6" stroke-width="6" stroke-dasharray="14 8"/>${ok?"":`<path d="M42 205 H60" stroke="#d24b2e" stroke-width="5"/><text x="96" y="230" font-size="30" font-weight="800" fill="#d24b2e" font-family="Barlow,Arial">2 cm</text>`}</svg>`;
+ if(k===3)return `<svg viewBox="0 0 260 260"><rect width="260" height="260" fill="#d8b46a"/><g class="${ok?"":"shake"}" style="transform-origin:130px 130px"><rect x="70" y="90" width="120" height="80" rx="10" fill="#3d4246"/><rect x="86" y="112" width="88" height="36" fill="#8c949a"/></g><text x="130" y="225" font-size="28" text-anchor="middle" font-weight="800" fill="${ok?"#1b1d1f":"#d24b2e"}" font-family="Barlow,Arial">${ok?"":"↔"}</text></svg>`;
+ if(k===4)return `<svg viewBox="0 0 260 260"><rect width="260" height="260" fill="#cfd3d6"/><line x1="160" y1="20" x2="110" y2="150" stroke="#e85a1c" stroke-width="22" stroke-linecap="round"/><rect x="50" y="150" width="160" height="50" fill="#5b6166"/>${[90,170].map(x=>ok?`<circle cx="${x}" cy="175" r="15" fill="#c9ced2" stroke="#2c3135" stroke-width="4"/>`:`<circle cx="${x}" cy="175" r="15" fill="#2c3135" stroke="#d24b2e" stroke-width="5"/>`).join("")}</svg>`;
+ return `<svg viewBox="0 0 260 260"><rect width="260" height="260" fill="#d8b46a"/><rect x="40" y="100" width="180" height="60" rx="30" fill="#e8f7c8" stroke="#1b1d1f" stroke-width="5"/><line x1="110" x2="110" y1="100" y2="160" stroke="#1b1d1f" stroke-width="3"/><line x1="150" x2="150" y1="100" y2="160" stroke="#1b1d1f" stroke-width="3"/><circle cx="${ok?130:184}" cy="130" r="20" fill="#9ad14b" stroke="#557a1d" stroke-width="3"/></svg>`}
+function renderIW(v,R){const D=IW[L],P=IWP[R];let pi=0;
+ const tot=P.length;let score=0;S.tries["iw"+R]=(S.tries["iw"+R]||0)+1;
+ const one=()=>{const pn=P[pi],chk=new Array(6).fill(null);let tl=R?60:90,timer=0,decided=false,back=false,hold=R===0&&pi===0,co=null;
+  v.innerHTML=`<section class="scr iw"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div>
+  <div class="scene" id="scene"><div class="inner" id="inner"><div class="face">${panelSVG(false,pn.tag,"f")}<div class="view">${D.front}</div></div><div class="face bk">${panelSVG(true,pn.tag,"b")}<div class="view">${D.back}</div></div></div><button class="walk blink" id="walk">${D.walk}</button><div class="mag" id="mag"><div class="c" id="magc"></div><span id="magl"></span></div></div>
+  <div class="tools">${D.tools.map((x,i)=>`<button class="tool" data-k="${i}"><i>${x[0]}</i>${x[1]}</button>`).join("")}</div>
+  <div class="side"><div class="top2"><b class="rl">${R?D.rd[1]+" "+(pi+1)+" "+D.of:D.rd[0]}</b><div class="clock" id="clk"></div></div>
+  <div class="card"><b class="l">${D.card} · ${pn.tag}</b>${D.items.map((x,i)=>`<div><s id="st${i}">?</s>${i+1} · ${x}</div>`).join("")}</div>
+  <div class="stamps" id="stamps"><button class="sg" id="sg">${D.sign}</button><button class="ny" id="ny">${D.ny}</button></div></div></section>`;
+  sub(D.say);
+  const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,Math.ceil(s))%60).padStart(2,"0")}`;
+  const clk=()=>{$("clk").textContent=fmt(tl);$("clk").classList.toggle("low",tl<=15)};clk();
+  timer=setInterval(()=>{if(!document.body.contains($("clk"))){clearInterval(timer);return}if(decided||hold)return;tl-=1;clk();if(tl<=0){clearInterval(timer);$("stamps").classList.add("ready");sub(D.out.timeUp)}},1000);
+  const flip=()=>{back=!back;sub("");$("inner").classList.toggle("flip",back);$("walk").classList.remove("blink");$("mag").classList.remove("on")};
+  $("walk").onclick=flip;let sx=null;$("scene").onpointerdown=e=>{if(e.target.closest("button"))return;sx=e.clientX};$("scene").onpointerup=e=>{if(sx!==null&&Math.abs(e.clientX-sx)>80)flip();sx=null};
+  const use=k=>{if(decided)return;const sc=$("scene"),mg=$("mag");if(hold&&k!==3){sub(L==="es"?"Primero prueba ✋ Jalar.":"Try ✋ Pull first.");return}
+   if(hold){hold=false;if(co)co.remove();setTimeout(()=>{const s2=v.querySelector(".iw");if(!s2)return;const c2=coach(s2,L==="es"?"✓ ¡Bien! Ahora revisa los otros 5. Luego sella FIRMAR o TODAVÍA NO. ⏱":"✓ Good! Now check the other 5. Then stamp SIGN or NOT YET. ⏱","n",330,190);setTimeout(()=>c2.remove(),4200)},1600)}if(k===4&&!back){sub(D.needBack);$("walk").classList.add("blink");return}
+   if(k!==4&&back)flip();
+   const ok=pn.bad!==k;chk[k]=ok;const st=$("st"+k);st.textContent=ok?"✓":"✗";st.className=ok?"p":"f";
+   v.querySelector(`.tool[data-k="${k}"]`).classList.add("used");
+   const [x,y]=IWT[k];const rx=sc.clientWidth/1060,ry=sc.clientHeight/530;let px=(x-90)*rx,py=(y-40)*ry;px=Math.min(Math.max(px,150),sc.clientWidth-150);py=Math.min(Math.max(py,150),sc.clientHeight-170);
+   mg.classList.remove("on");setTimeout(()=>{if(!$("magc"))return;mg.style.left=px+"px";mg.style.top=py+"px";$("magc").innerHTML=magSVG(k,ok,pn.tag);const lb=$("magl");lb.textContent=(ok?D.pass:D.fail)+" · "+(ok?D.r.p[k]:D.r.f[k]);lb.style.background=ok?"var(--ok)":"var(--bad)";mg.classList.add("on");voice(lb.textContent)},60);
+   if(chk.every(c=>c!==null))$("stamps").classList.add("ready")};
+  v.querySelectorAll(".tool").forEach(b=>{b.onpointerdown=e=>{e.preventDefault();const k=+b.dataset.k;const st=$("stage").getBoundingClientRect(),sc=st.width/1920;const gh=document.createElement("div");gh.className="drag";gh.textContent=D.tools[k][0];$("stage").appendChild(gh);
+   const mv=ev=>{gh.style.left=(ev.clientX-st.left)/sc+"px";gh.style.top=(ev.clientY-st.top)/sc+"px"};mv(e);let moved=0;
+   const up=ev=>{removeEventListener("pointermove",mvw);removeEventListener("pointerup",up);gh.remove();const r=$("scene").getBoundingClientRect();const inScene=ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom;if(inScene||moved<6)use(k)};
+   const mvw=ev=>{moved++;mv(ev)};addEventListener("pointermove",mvw);addEventListener("pointerup",up)}});
+  const decide=sign=>{if(decided)return;decided=true;clearInterval(timer);const n=chk.filter(c=>c!==null).length,O=D.out;let h,p,good=false,cls="bad";
+   if(pn.bad<0){if(sign&&n===6){[h,p]=O.goodSign;good=true;cls="ok"}else if(sign){[h,p]=O.goodSignPart(n)}else{[h,p]=O.goodNo}}
+   else{const it=D.items[pn.bad];if(!sign){if(chk[pn.bad]===false&&n===6){[h,p]=O.badNo(it);good=true;cls="ok"}else if(chk[pn.bad]===false){[h,p]=O.badNo(it);p+=" "+O.goodSignPart(n)[1].split(". ").slice(1).join(". ");good=n===6;cls="ok"}else{[h,p]=O.badNoGuess(it)}}
+    else{[h,p]=O.badSign[pn.bad];p+=` ${O.missed} “${it}.”`}}
+   if(good)score++;
+   const after=()=>{const d=document.createElement("div");d.className="pop "+cls;d.innerHTML=`<div><h3>${h}</h3><p>${p}</p><button class="bigbtn nx blink">${D.cont}</button></div>`;$("stage").appendChild(d);voice(h+". "+p);
+    d.querySelector(".nx").onclick=()=>{d.remove();pi++;if(pi<tot)one();else endRound()}};
+   if(sign&&pn.bad>=0){if(back)flip();const sc=$("scene"),pnl=$("pnf");
+    if(pn.bad===3){const s=document.createElement("div");s.className="splash";s.style.left=((432-90)/1060*sc.clientWidth)+"px";s.style.top=((330-40)/530*sc.clientHeight)+"px";s.style.width=s.style.height="520px";sc.appendChild(s);sc.classList.add("shake");setTimeout(()=>s.style.transform="translate(-50%,-50%) scale(1)",50)}
+    else if(pn.bad===4){pnl.style.transform="rotate(-62deg)";setTimeout(()=>sc.classList.add("shake"),1500)}
+    else{pnl.style.transition="transform 1.2s";pnl.style.transform="rotate(3deg)"}
+    setTimeout(after,2100)}else after()};
+  $("sg").onclick=()=>decide(true);$("ny").onclick=()=>decide(false);
+  if(hold)co=coach(v.querySelector(".iw"),L==="es"?"PRÁCTICA GUIADA: arrastra ✋ Jalar al panel.":"GUIDED PRACTICE: drag ✋ Pull onto the panel.","d",540,560)};
+ const endRound=()=>{const E=D.end,ok=score===tot;if(R===0)S.iw.r1=score;else S.iw.r2=score;S.iw.best=(S.iw.r1||0)+(S.iw.r2||0);
+  const again=R===1&&!ok&&S.tries.iw1<2;const msg=ok?E.ok:(R===1?(again?E.no:E.sorry):"");
+  const d=document.createElement("div");d.className="pop "+(ok?"ok":"bad");d.innerHTML=`<div><h3>${E.h}: ${score} / ${tot} ${E.of}</h3><p>${E.tg}</p>${msg?`<p><b>${msg}</b></p>`:""}<div style="display:flex;gap:16px">${again?`<button class="bigbtn nx" id="ag">${E.again}</button>`:""}<button class="bigbtn nx blink" id="gn">${R===0?E.rules:E.go}</button></div></div>`;$("stage").appendChild(d);voice(msg||E.tg);
+  d.querySelector("#gn").onclick=()=>{d.remove();next()};const a=d.querySelector("#ag");if(a)a.onclick=()=>{d.remove();render()}};
+ one()}
+/* ---------- OBJECTIVE BADGE + INTRO ---------- */
+const PARTS={en:{obj1:"Objective",talk1:"Talk to Kevin",how1:"How to play",cs1:"Play",rules1:"Rules",ex1:"Example",cs2:"Play again",cases1:"Real cases",vid1:"Video",vq:"Real video",branch1:"Real case",aid1:"Job aid",pocket:"Job aid",summary:"Summary",next:"What happens next",recap1:"Recap",done1:"Complete"},es:{obj1:"Objetivo",talk1:"Habla con Kevin",how1:"Cómo jugar",cs1:"Juega",rules1:"Reglas",ex1:"Ejemplo",cs2:"Juega otra vez",cases1:"Casos reales",vid1:"Video",vq:"Video real",branch1:"Caso real",aid1:"Herramienta",pocket:"Herramienta",summary:"Resumen",next:"Lo que sigue",recap1:"Resumen",done1:"Completo"}};
+function objBadge(){const b=$("objb"),g=$("segs");if(!b)return;
+ if(S.scr==="flow"&&S.stop<2){const F=S.flow,k=F[S.fi].replace(/2$/,"1").replace("iw1","cs1").replace(/^iw2$/,"cs2");const key=F[S.fi]==="iw2"?"cs2":F[S.fi]==="iw1"?"cs1":F[S.fi]==="cs2"?"cs2":F[S.fi].replace(/2$/,"1");
+  g.innerHTML=F.map((x,i)=>`<i class="${i<S.fi?"d":i===S.fi?"c":""}"></i>`).join("")+`<span>${L==="es"?"Parte":"Part"} ${S.fi+1}/${F.length} · ${PARTS[L][key]||""}</span>`}else g.innerHTML="";b.textContent=(S.scr==="flow"&&S.stop<2)?(L==="es"?"🎯 ":"🎯 ")+t("stops")[S.stop][1]:""}
+const OI={en:{intro:"Kevin is in his first week on a forming crew. Mistakes made in week one become habits. In this section you practice the moment that matters most: the stop.",em:"AT THE END OF THIS SECTION, YOU WILL BE ABLE TO:",start:"▶ Start",o:[["THE OBJECTIVES","Call the Stop","kevin.jpg","<b>1 ·</b> Given a new hire setting a wall panel, <b>stop</b> every move that breaks a safety rule before the next step begins: 2 of 2 mistakes caught, with no more than 1 false stop.<br><br><b>2 ·</b> After each stop, <b>state</b> the key point and its reason: the right words in 2 of 2 stops."],["OBJECTIVE 2 OF 2","The Inspection Walk","panels.jpg","Check a new hire's panel against the 6 sign-off items, then decide READY or NOT YET."]],
+ path:[["💬","Talk to Kevin"],["🎮","Play the game"],["🎬","Real video"],["🔀","A real case"]],st:"STEP"},
+ es:{intro:"Kevin está en su primera semana en una cuadrilla de cimbra. Los errores de la primera semana se vuelven hábitos. En esta sección practicas el momento más importante: el alto.",em:"AL TERMINAR ESTA SECCIÓN, SERÁS CAPAZ DE:",start:"▶ Empezar",o:[["LOS OBJETIVOS","Di ¡Alto!","kevin.jpg","<b>1 ·</b> Ante un nuevo colocando un panel, <b>detener</b> cada movimiento que rompa una regla de seguridad antes del siguiente paso: 2 de 2 errores detectados, con máximo 1 alto falso.<br><br><b>2 ·</b> Después de cada alto, <b>decir</b> el punto clave y su razón: las palabras correctas en 2 de 2 altos."],["OBJETIVO 2 DE 2","La inspección","panels.jpg","Revisar el panel de un nuevo con los 6 puntos de aprobación y decidir LISTO o TODAVÍA NO."]],
+ path:[["💬","Habla con Kevin"],["🎮","Juega"],["🎬","Video real"],["🔀","Un caso real"]],st:"PASO"}};
+function renderObj(v,i){const D=OI[L],o=D.o[i];
+ v.innerHTML=`<section class="scr oi"><div class="ph" style="background-image:url(img/${o[2]})"></div><div class="tx"><small class="k">${o[0]}</small><h2 class="cond">${o[1]}</h2><p class="intro">${D.intro}</p><div class="aim"><em>${D.em}</em><p>${o[3]}</p></div></div><button class="bigbtn go3 blink" id="go3">${D.start}</button></section>`;
+ say(o[0]+" · "+o[1],o[1]+". "+D.intro+" "+D.em+" "+o[3]);$("go3").onclick=next}
+/* ---------- TALK TO KEVIN (phone dialogue) ---------- */
+const TK={en:{l:"YOUR REPLY",nx:"Next: how to play ▶",
+ talk1:{t:["DAY 1 · 9:05 A.M.","Talk to Kevin first"],k0:"Morning! Today I set my first panel",end:"Let's go! I'm ready.",
+  r:[[["What do you think you'll learn today?","How to set a panel without messing up?",null],["Just do what I do.","…ok.","He'll copy you, but he won't know why. Ask what he expects to learn."]],
+     [["If I see a mistake, I'll stop you and tell you why. OK?","Deal. Stop me anytime.",null],["If you mess up, I'll take over.","Then I'll try to hide my mistakes…","That makes him hide mistakes. Tell him you'll stop him and explain why."]]]},
+ talk2:{t:["DAY 9 · 1:55 P.M.","Talk to Kevin first"],k0:"Is today my sign-off? I'm nervous",end:"I'm ready. Check my panel.",
+  r:[[["I'll check 6 things. If all 6 pass, you're signed off.","Only 6? Plan, tag line, line, clamps, braces, plumb!",null],["Relax, you look ready.","Really? How do you know?","A feeling isn't a sign-off. Tell him exactly how you'll check."]],
+     [["If one fails, it's NOT YET. We fix it and check again.","That's fair. Let's do it.",null],["If one fails, you start over from day 1.","From day 1?","Too harsh. NOT YET means: fix that one item and check again within 2 days."]]]}},
+ es:{l:"TU RESPUESTA",nx:"Siguiente: cómo jugar ▶",
+ talk1:{t:["DÍA 1 · 9:05 A.M.","Primero habla con Kevin"],k0:"¡Buenos días! Hoy coloco mi primer panel",end:"¡Vamos! Estoy listo.",
+  r:[[["¿Qué crees que vas a aprender hoy?","¿A colocar un panel sin regarla?",null],["Nomás haz lo que yo hago.","…ok.","Te va a copiar, pero no sabrá por qué. Pregúntale qué espera aprender."]],
+     [["Si veo un error, te detengo y te digo por qué. ¿Va?","Va. Detenme cuando quieras.",null],["Si la riegas, yo lo hago.","Entonces voy a esconder mis errores…","Así esconde sus errores. Dile que lo vas a detener y le vas a explicar por qué."]]]},
+ talk2:{t:["DÍA 9 · 1:55 P.M.","Primero habla con Kevin"],k0:"¿Hoy es mi aprobación? Estoy nervioso",end:"Estoy listo. Revisa mi panel.",
+  r:[[["Voy a revisar 6 cosas. Si pasan las 6, quedas aprobado.","¿Solo 6? Plano, cuerda guía, línea, grapas, puntales, plomo!",null],["Tranquilo, se ve que ya estás listo.","¿De veras? ¿Cómo sabes?","Una corazonada no es una aprobación. Dile exactamente cómo vas a revisar."]],
+     [["Si una falla, es TODAVÍA NO. Lo corregimos y revisamos otra vez.","Me parece justo. ¡Vamos!",null],["Si una falla, empiezas desde el día 1.","¿Desde el día 1?","Muy duro. TODAVÍA NO significa: corrige ese punto y revisamos otra vez en 2 días."]]]}}};
+function renderTalk(v,k){const B=TK[L],D=B[k];let r=0;const log=[["k",D.k0]];
+ v.innerHTML=`<section class="scr tk"><div class="ph"></div><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="phone"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div class="scrn"><div class="sb"><b>9:05</b><span class="isl"></span><span class="ic">▂▄▆█ <em>▮▮▮▯</em></span></div><div class="hdr"><span class="bk">‹</span><div class="who"><img src="img/kevin.jpg" alt=""><b>Kevin</b><small>Text Message</small></div><span class="vc">📹</span></div><div class="msgs" id="msgs"></div><div class="ib"><span class="pl">+</span><span class="fld">iMessage</span><span class="mic">🎙</span></div></div></div><div class="opts" id="opts"></div></section>`;
+ const draw=typing=>{$("msgs").innerHTML=log.map(m=>`<div class="m ${m[0]}">${m[1]}</div>`).join("")+(typing?`<div class="typing"><i></i><i></i><i></i></div>`:"");$("msgs").scrollTop=9999};
+ const opts=()=>{const o=$("opts");if(r>=D.r.length){o.innerHTML=`<button class="blink" id="tn" style="background:var(--y);color:var(--ink);border-radius:0">${B.nx}</button>`;$("tn").onclick=next;return}
+  const rr=shuffle(D.r[r]);o.innerHTML=`<b class="l">${B.l}</b>${rr.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join("")}`;
+  o.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=rr[+b.dataset.i];log.push(["y",x[0]]);o.innerHTML="";draw(true);
+   setTimeout(()=>{if(!$("msgs"))return;log.push(["k",x[1]]);draw();voice(x[1]);
+    if(x[2]){const h=document.createElement("div");h.className="hint";h.textContent="💡 "+x[2];opts();$("opts").prepend(h);sub(x[2])}
+    else{r++;sub("");if(r>=D.r.length){setTimeout(()=>{if(!$("msgs"))return;draw(true);setTimeout(()=>{if(!$("msgs"))return;log.push(["k",D.end]);draw();voice(D.end);opts()},800)},700)}else opts()}},900)})};
+ draw();sub(D.t[1]);voice(D.k0);opts()}
+/* ---------- HOW TO PLAY (steps + worked example) ---------- */
+const HW={en:{em:"EXAMPLE · WATCH HOW IT WORKS",
+ how1:{t:["HOW TO PLAY","Call the Stop"],steps:[["📏","Read the rule in the yellow bar."],["👀","Read what Kevin does, in the white box."],["🛑","They don't match? Press STOP. Then choose what you say."],["","They match? Press nothing. Let him work."]],tg:"🎯 Target: catch every mistake · ⏱ 7 seconds a move",btn:"▶ Start with a practice move",
+  ex:["Rule: tag line on. Kevin: lifts with no tag line. They don't match.","STOP","Press STOP.","“Stop, Kevin. Tag line on first: a panel can spin into the crew. Lift again.”","RESULT: Kevin fixes it in a minute."]},
+ how2:{t:["HOW TO PLAY","The Inspection Walk"],steps:[["🧰","Drag a tool onto Kevin's panel."],["↻","Press “Walk around” to see the back and the braces."],["📋","Check all 6 items on the sign-off card."],["🖊️","All 6 pass? Stamp SIGN. One fails? Stamp NOT YET."]],tg:"🎯 Target: judge every panel right, with all 6 checked · ⏱ 90 seconds",btn:"▶ Start with a guided panel",
+  ex:["Drag ✋ Pull onto the panel.","The clamp moves: ✗ Clamps tight.","NOT YET","Stamp NOT YET and name the item.","RESULT: Kevin fixes the clamp in 5 minutes. The pour goes clean."]}},
+ es:{em:"EJEMPLO · MIRA CÓMO FUNCIONA",
+ how1:{t:["CÓMO JUGAR","Di ¡Alto!"],steps:[["📏","Lee la regla en la barra amarilla."],["👀","Lee lo que hace Kevin, en el cuadro blanco."],["🛑","¿No coinciden? Presiona ALTO. Luego elige qué le dices."],["","¿Coinciden? No presiones nada. Déjalo trabajar."]],tg:"🎯 Meta: detectar todos los errores · ⏱ 7 segundos por movimiento",btn:"▶ Empieza con un movimiento de práctica",
+  ex:["Regla: cuerda guía puesta. Kevin: levanta sin cuerda guía. No coinciden.","ALTO","Presiona ALTO.","“Alto, Kevin. Primero la cuerda guía: un panel puede girar hacia la cuadrilla. Levanta otra vez.”","RESULTADO: Kevin lo corrige en un minuto."]},
+ how2:{t:["CÓMO JUGAR","La inspección"],steps:[["🧰","Arrastra una herramienta al panel de Kevin."],["↻","Presiona “Rodear” para ver atrás y los puntales."],["📋","Revisa los 6 puntos de la tarjeta de aprobación."],["🖊️","¿Pasan los 6? Sella FIRMAR. ¿Falla uno? Sella TODAVÍA NO."]],tg:"🎯 Meta: juzgar bien cada panel, revisando los 6 · ⏱ 90 segundos",btn:"▶ Empieza con un panel guiado",
+  ex:["Arrastra ✋ Jalar al panel.","La grapa se mueve: ✗ Grapas firmes.","TODAVÍA NO","Sella TODAVÍA NO y nombra el punto.","RESULTADO: Kevin corrige la grapa en 5 minutos. El colado sale limpio."]}}};
+function renderHow(v,k){const B=HW[L],D=B[k],e=D.ex;
+ const exHTML=k==="how1"?`<div><div class="shot" style="background-image:url(img/panels.jpg);background-position:75% 22%"><span style="top:6px;bottom:auto;background:var(--y)">📏 ${L==="es"?"Cuerda guía puesta":"Tag line on"}</span><span>${L==="es"?"Sin cuerda guía":"No tag line"}</span></div><span class="n">1</span><p>${e[0]}</p></div>
+  <div><div class="mini">${e[1]}</div><span class="n">2</span><p>${e[2]}</p></div>
+  <div><span class="n">3</span><p class="bub">${e[3]}</p></div>
+  <div><span class="n">✓</span><p class="ok">${e[4]}</p></div>`
+ :`<div><div class="ic">✋</div><span class="n">1</span><p>${e[0]}</p></div>
+  <div><div class="ic" style="padding:0">${magSVG(3,false,"W-12")}</div><span class="n">2</span><p class="bad">${e[1]}</p></div>
+  <div><div class="mini" style="clip-path:none;background:#fff;color:var(--bad);border:6px solid var(--bad);font-size:30px;transform:rotate(-4deg)">${e[2]}</div><span class="n">3</span><p>${e[3]}</p></div>
+  <div><span class="n">✓</span><p class="ok">${e[4]}</p></div>`;
+ v.innerHTML=`<section class="scr hw"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div>
+ <div class="steps">${D.steps.map((s,i)=>`<div style="animation-delay:${i*.25}s"><b>${i+1}</b><i>${s[0]}</i><span>${s[1]}</span></div>`).join("")}</div><div class="tg">${D.tg}</div>
+ <div class="exm"><em>${B.em}</em><div class="seq">${exHTML}</div></div><button class="bigbtn nxt blink" id="nxt">${D.btn}</button></section>`;
+ say(D.t[0]+" · "+D.t[1],D.t[0]+". "+D.steps.map(s=>s[1]).join(" "));$("nxt").onclick=next}
+function coach(parent,txt,cls,x,y){const c=document.createElement("div");c.className="coach "+(cls||"");c.innerHTML=txt;c.style.left=x+"px";c.style.top=y+"px";parent.appendChild(c);voice(txt);return c}
+/* ---------- REAL CASES (scenarios with feedback) ---------- */
+const CA={en:{k:"REAL CASES",t:"When the job isn't done well",n:(a,b)=>`Case ${a} of ${b}`,q:"What should have happened?",yes:"✓ Yes, excellent. This is right because…",no:"✗ Not quite.",better:"The better move:",nx:"Next case ▶",done:"Next: your job aid ▶",tip:"Read the case. Pick the best answer.",
+ cases1:[["marcus.jpg","HOUSTON · 2:10 P.M.","A new hire sets a panel “close” to the chalk line. Marcus is on the phone and waves him on.",[["Stop him right away: “Land it on the chalk line: 1 cm off at the base is out at the top. Set it again.”",1],["Fix it himself after lunch.",0],["Bring it up at Friday's toolbox talk.",0]],"Stopping it at the moment costs 3 minutes. On the real site, nobody stopped it: the panel was pulled after the pour check, and the crew lost 40 minutes."],
+  ["valentina.jpg","MONTERREY · 7:50 A.M.","A new hire stands under the load during a lift. Valentina yells “Get out of there!” He moves.",[["She should also give the key point and why, then have him do it again: “Never under the load: if the rigging slips, it lands on you.”",1],["Nothing more. He moved, so it worked.",0],["Write him up so he remembers.",0]],"A yell fixes this one lift. The key point and why fix every lift after it. Without them, he was under the load again two days later."],
+  ["chuy.jpg","BOGOTÁ · 10:30 A.M.","A foreman stops every move the new hire makes, “just in case.” The new hire freezes and slows down.",[["Stop only when a move breaks a rule. Let correct work go.",1],["Keep stopping everything. Safety first.",0],["Stop nothing on day 1 so he can relax.",0]],"A stop has power because it's rare and clear. Stopping correct work teaches him to wait instead of think."]],
+ cases2:[["marcus.jpg","HOUSTON · FRIDAY 4:45 P.M.","The crew needs one more sign-off to pour on Monday. Marcus checks 2 of the 6 items. It looks fine, so he signs.",[["Check all 6, or say NOT YET. Monday's pour can wait one day.",1],["Sign now and check the rest on Monday.",0],["Ask the new hire if he's sure, then sign.",0]],"A sign-off on 2 of 6 is a guess. On the real site, a loose clamp opened during Monday's pour: a day of cleanup and a near miss."],
+  ["valentina.jpg","MONTERREY · 3:00 P.M.","A new hire's panel passes 5 of the 6 items, but it's 4 mm out of plumb. The foreman says “close enough” and signs.",[["NOT YET: fix the plumb, check it again after release, then sign.",1],["Sign it. 5 of 6 is good enough.",0],["Sign it and fix the plumb after the pour.",0]],"5 of 6 is always NOT YET. After the pour, plumb can't be fixed; the wall failed inspection and had to be repaired."],
+  ["chuy.jpg","BOGOTÁ · 11:15 A.M.","A liaison tells a new hire “NOT YET” but doesn't say which item failed. The new hire doesn't know what to fix.",[["Name the item, coach it, and check again within 2 days.",1],["Say NOT YET and let him figure it out.",0],["Start his training over from day 1.",0]],"NOT YET only works with a reason. Name the item, show the fix, and set a date to check again."]]},
+ es:{k:"CASOS REALES",t:"Cuando el trabajo no se hace bien",n:(a,b)=>`Caso ${a} de ${b}`,q:"¿Qué debió pasar?",yes:"✓ Sí, excelente. Es correcto porque…",no:"✗ No exactamente.",better:"Lo mejor era:",nx:"Siguiente caso ▶",done:"Siguiente: tu herramienta de trabajo ▶",tip:"Lee el caso. Elige la mejor respuesta.",
+ cases1:[["marcus.jpg","HOUSTON · 2:10 P.M.","Un nuevo coloca un panel “cerca” de la línea de trazo. Marcus está en el teléfono y le hace seña de que siga.",[["Detenerlo en ese momento: “Asiéntalo en la línea de trazo: 1 cm abajo es mucho arriba. Colócalo otra vez.”",1],["Arreglarlo él mismo después de comer.",0],["Comentarlo en la plática de seguridad del viernes.",0]],"Detenerlo en el momento cuesta 3 minutos. En la obra real nadie lo detuvo: quitaron el panel después de la revisión y la cuadrilla perdió 40 minutos."],
+  ["valentina.jpg","MONTERREY · 7:50 A.M.","Un nuevo se para bajo la carga durante un izaje. Valentina le grita “¡Quítate de ahí!” Él se mueve.",[["También debe darle el punto clave y por qué, y que lo haga otra vez: “Nunca bajo la carga: si el aparejo se suelta, te cae encima.”",1],["Nada más. Se movió, ya funcionó.",0],["Levantarle un reporte para que se acuerde.",0]],"Un grito arregla este izaje. El punto clave y el por qué arreglan todos los que siguen. Sin eso, dos días después estaba otra vez bajo la carga."],
+  ["chuy.jpg","BOGOTÁ · 10:30 A.M.","Un mayordomo detiene cada movimiento del nuevo, “por si acaso”. El nuevo se congela y trabaja más lento.",[["Detenerlo solo cuando rompe una regla. Dejar pasar el trabajo bien hecho.",1],["Seguir deteniendo todo. Primero la seguridad.",0],["No detener nada el día 1 para que se relaje.",0]],"Un alto tiene fuerza porque es raro y claro. Detener el trabajo bien hecho le enseña a esperar en vez de pensar."]],
+ cases2:[["marcus.jpg","HOUSTON · VIERNES 4:45 P.M.","La cuadrilla necesita una aprobación más para colar el lunes. Marcus revisa 2 de los 6 puntos. Se ve bien y firma.",[["Revisar los 6, o decir TODAVÍA NO. El colado puede esperar un día.",1],["Firmar ahora y revisar lo demás el lunes.",0],["Preguntarle al nuevo si está seguro y firmar.",0]],"Aprobar con 2 de 6 es adivinar. En la obra real, una grapa floja se abrió en el colado del lunes: un día de limpieza y un casi accidente."],
+  ["valentina.jpg","MONTERREY · 3:00 P.M.","El panel de un nuevo pasa 5 de 6 puntos, pero está 4 mm fuera de plomo. El mayordomo dice “ya casi” y firma.",[["TODAVÍA NO: corregir el plomo, revisarlo otra vez después de soltar y luego firmar.",1],["Firmar. 5 de 6 está bien.",0],["Firmar y corregir el plomo después del colado.",0]],"5 de 6 siempre es TODAVÍA NO. Después del colado el plomo no se arregla; el muro no pasó la inspección y hubo que repararlo."],
+  ["chuy.jpg","BOGOTÁ · 11:15 A.M.","Un enlace le dice a un nuevo “TODAVÍA NO” pero no le dice qué punto falló. El nuevo no sabe qué corregir.",[["Nombrar el punto, enseñarlo y revisar otra vez en 2 días.",1],["Decir TODAVÍA NO y que él lo averigüe.",0],["Empezar su capacitación desde el día 1.",0]],"TODAVÍA NO solo funciona con una razón. Nombra el punto, muestra cómo se corrige y pon fecha para revisar otra vez."]]}};
+function renderCases(v,k){const D=CA[L],C=D[k];let ci=0;
+ const one=()=>{const c=C[ci],opts=shuffle(c[3]);
+  v.innerHTML=`<section class="scr cs2"><div class="ttl"><small>${D.k} · ${D.n(ci+1,C.length)}</small><b class="cond">${D.t}</b></div>
+  <div class="case"><div class="ph" style="background-image:url(img/${c[0]})"></div><div class="tx"><small>${c[1]}</small><p class="sc">${c[2]}</p><b class="q">${D.q}</b><div class="ch" id="ch">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join("")}</div><div id="fb"></div></div></div></section>`;
+  say(D.tip,c[2]+" "+D.q);
+  v.querySelectorAll("#ch button").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i],right=c[3].find(x=>x[1])[0];v.querySelectorAll("#ch button").forEach(x=>{x.disabled=true;const oo=opts[+x.dataset.i];x.className=oo[1]?"r":(x===b?"w":"")});
+   const last=ci===C.length-1;$("fb").innerHTML=`<div class="fbk ${o[1]?"ok":"bad"}"><b>${o[1]?D.yes:D.no}</b>${o[1]?"":`<p><b>${D.better}</b> ${right}</p>`}<p>${c[4]}</p><button class="bigbtn blink" id="cn">${last?D.done:D.nx}</button></div>`;voice((o[1]?D.yes.replace("…","")+" ":D.no+" "+D.better+" "+right+" ")+c[4]);
+   $("cn").onclick=()=>{if(last)next();else{ci++;one()}}})};
+ one()}
+/* ---------- JOB AID ---------- */
+const JA={en:{k:"YOUR JOB AID",t:["The 4-part stop","The sign-off card"],tip:"Keep it in your pocket. It's always in 📎 Resources, ready to print.",front:"FRONT",back:"BACK",flip:"↻ Tap the card to turn it over",nx:"Next: summary ▶",
+ a1:[["✋ 1 · STOP","Hand up. Say his name. Nothing moves."],["🔑 2 · KEY POINT","Name the one thing."],["❓ 3 · WHY","Give the reason."],["🔁 4 · AGAIN","He does it again and says it back."]],a1b:"Stop only when a move breaks a rule. Let correct work go.",
+ a2:[["📋 1","Right panel, clean, release agent on"],["📹 2","Tag line on, nobody under the load"],["👁 3","On the layout line"],["✋ 4","Every clamp pulled by hand"],["🔩 5","Braces anchored before the hook lets go"],["📏 6","Plumb, checked again after release"]],a2b:"6 of 6 = READY. Anything less = NOT YET: name the item, coach it, check again within 2 days."},
+ es:{k:"TU HERRAMIENTA DE TRABAJO",t:["El alto en 4 partes","La tarjeta de aprobación"],tip:"Llévala en el bolsillo. Siempre está en 📎 Recursos, lista para imprimir.",front:"FRENTE",back:"REVERSO",flip:"↻ Presiona el recuadro para voltearlo",nx:"Siguiente: resumen ▶",
+ a1:[["✋ 1 · ALTO","Mano arriba. Di su nombre. Nada se mueve."],["🔑 2 · PUNTO CLAVE","Nombra una sola cosa."],["❓ 3 · POR QUÉ","Da la razón."],["🔁 4 · OTRA VEZ","Lo hace otra vez y te lo repite."]],a1b:"Detén solo cuando un movimiento rompe una regla. Deja pasar el trabajo bien hecho.",
+ a2:[["📋 1","Panel correcto, limpio, con desmoldante"],["📹 2","Cuerda guía puesta, nadie bajo la carga"],["👁 3","En la línea de trazo"],["✋ 4","Cada grapa jalada a mano"],["🔩 5","Puntales anclados antes de soltar el gancho"],["📏 6","A plomo, revisado otra vez después de soltar"]],a2b:"6 de 6 = LISTO. Menos = TODAVÍA NO: nombra el punto, enséñalo y revisa otra vez en 2 días."}};
+function renderAid(v,i){const D=JA[L],rows=i?D.a2:D.a1,b=i?D.a2b:D.a1b;
+ v.innerHTML=`<section class="scr ja"><div class="ttl"><small>${D.k}</small><b class="cond">${D.t[i]}</b></div>
+ <button class="fc pc" id="pc" style="height:${i?520:380}px"><div class="in"><div class="f"><div class="hd"><span>SIERRA FORMING</span><em>${D.front}</em></div><b class="cond">${D.t[i]}</b>${rows.map(r=>`<div class="rw"><strong>${r[0]}</strong><span>${r[1]}</span></div>`).join("")}</div><div class="b"><div class="hd"><span>SIERRA FORMING</span><em>${D.back}</em></div><p>${b}</p></div></div></button>
+ <p class="tp">${D.flip}<br><br>${D.tip}</p><button class="bigbtn nxt blink" id="nxt">${D.nx}</button></section>`;
+ say(D.k+" · "+D.t[i],D.t[i]+". "+rows.map(r=>r[0].replace(/^\S+\s/,"")+": "+r[1]).join(". ")+". "+b);
+ $("pc").onclick=()=>$("pc").classList.toggle("on");$("nxt").onclick=next}
+/* ---------- INTERACTIVE VIDEO: plays, stops at each cue, asks, explains, continues ----------
+   To use a real clip: put it at vid/obj1.mp4 and vid/obj2.mp4, then set each cue's "at" (seconds) below.
+   Until the file exists, a photo version of the same clip plays with the same stops. */
+const VQ={en:{k:"WATCH A REAL CREW",t:["Watch and decide","Watch and inspect"],q:(a,b)=>`QUESTION ${a} OF ${b}`,yes:"✓ Yes, excellent. This is right because…",no:"✗ Not quite.",right:"The right answer:",cont:"▶ Continue the video",nx:"Next: branching scenario ▶",prev:"PREVIEW · photo version until the video is added",tip:"Press play. The video stops at each question.",play:"▶ Play",pause:"❚❚ Pause",done:"Video complete: ",of:"right",
+ c:[{dur:32,scenes:[[0,"yard.jpg","50% 55%","The crew checks panel W-21 against the plan."],[5,"panels.jpg","75% 22%","They rig the panel to the crane."],[10,"panels.jpg","40% 65%","The panel comes down to the chalk line."],[15,"clamp.jpg","45% 45%","Clamping the joint."],[21,"panels.jpg","22% 70%","Bracing the panel."],[27,"panels.jpg","35% 40%","Release, then the plumb check."]],
+   cues:[{at:8,q:"The crew is about to lift. What must be true before the hook goes up?",o:[["Tag line on, and nobody under the load.",1,"Step 2's rule. A swinging panel is the top struck-by risk on a forming crew."],["The panel is plumb.",0,"Plumb comes last, after the panel is set and braced. Before the lift, it's the tag line and the drop zone."],["Both braces are anchored.",0,"Braces go on after the panel is set. Before the lift, it's the tag line and the drop zone."]]},
+    {at:19,q:"A worker sets a clamp and walks to the next one. Stop him, or let him keep going?",o:[["Stop him: pull every clamp by hand before moving on.",1,"Step 4's rule. A clamp that only looks tight can open under concrete pressure."],["Let him go. It looks tight.",0,"“Looks tight” is how clamps open during the pour. Every clamp gets pulled by hand."],["Check the clamps after the pour.",0,"After the pour it's too late: a loose clamp means a blowout."]]},
+    {at:25,q:"The crane is about to release the hook. What do you check first?",o:[["Both braces are anchored.",1,"Step 5's rule. Braces anchored before the hook lets go, or the wind can tip the panel."],["The tag line is still on.",0,"The tag line matters during the lift. Before release, it's the braces."],["The panel tag matches the plan.",0,"That was checked at step 1. Before release, it's the braces."]]}]},
+  {dur:30,scenes:[[0,"panels.jpg","60% 40%","Kevin's finished panel, W-24."],[6,"panels.jpg","40% 66%","The base, next to the chalk line."],[12,"panels.jpg","35% 40%","A level on the panel, after release."],[19,"clamp.jpg","50% 45%","The clamps and the braces."],[25,"panels.jpg","50% 30%","The full panel, ready for the decision."]],
+   cues:[{at:9,q:"You're looking at the base of the panel. Which sign-off item can you check here, and how?",o:[["Item 3: look at the base against the chalk line.",1,"The eye check at the base shows whether the panel landed on the layout line."],["Item 6: put a level on the base.",0,"Plumb is checked with a level on the panel's face, after release. The base shows the layout line."],["Item 4: pull the clamps.",0,"The clamps are at the joints, not the base. The base shows the layout line."]]},
+    {at:17,q:"After release, the level's bubble is off center. Sign or NOT YET?",o:[["NOT YET: plumb. Fix it, check again after release, then sign.",1,"5 of 6 is always NOT YET. Plumb can't be fixed after the pour."],["Sign. 5 of 6 is good enough.",0,"5 of 6 is a NOT YET, every time. The wall would be poured out of plumb."],["Sign, and fix the plumb after the pour.",0,"After the pour, plumb can't be fixed. The wall fails inspection."]]},
+    {at:28,q:"Now all 6 items pass. What do you do?",o:[["Sign READY, and start the 30-day nesting period.",1,"6 of 6 is READY. The nesting check-ins start tomorrow."],["Check everything again tomorrow, just in case.",0,"Holding back a ready new hire costs a day and his confidence. Trust the card."],["Ask the superintendent to decide.",0,"The sign-off is the liaison's decision, made with the card."]]}]}]},
+ es:{k:"MIRA UNA CUADRILLA REAL",t:["Mira y decide","Mira e inspecciona"],q:(a,b)=>`PREGUNTA ${a} DE ${b}`,yes:"✓ Sí, excelente. Es correcto porque…",no:"✗ No exactamente.",right:"La respuesta correcta:",cont:"▶ Seguir el video",nx:"Siguiente: escenario con decisiones ▶",prev:"VISTA PREVIA · versión con fotos hasta agregar el video",tip:"Presiona play. El video se detiene en cada pregunta.",play:"▶ Play",pause:"❚❚ Pausa",done:"Video completo: ",of:"correctas",
+ c:[{dur:32,scenes:[[0,"yard.jpg","50% 55%","La cuadrilla compara el panel W-21 con el plano."],[5,"panels.jpg","75% 22%","Enganchan el panel a la grúa."],[10,"panels.jpg","40% 65%","El panel baja a la línea de trazo."],[15,"clamp.jpg","45% 45%","Poniendo grapas en la junta."],[21,"panels.jpg","22% 70%","Poniendo los puntales."],[27,"panels.jpg","35% 40%","Soltar y revisar el plomo."]],
+   cues:[{at:8,q:"La cuadrilla va a levantar. ¿Qué debe cumplirse antes de subir el gancho?",o:[["Cuerda guía puesta y nadie bajo la carga.",1,"Es la regla del paso 2. Un panel que gira es el mayor riesgo de golpe en una cuadrilla de cimbra."],["El panel está a plomo.",0,"El plomo va al final, después de colocar y apuntalar. Antes del izaje: cuerda guía y zona de caída."],["Los dos puntales están anclados.",0,"Los puntales van después de colocar el panel. Antes del izaje: cuerda guía y zona de caída."]]},
+    {at:19,q:"Un trabajador pone una grapa y se va a la siguiente. ¿Lo detienes o lo dejas seguir?",o:[["Detenerlo: jalar cada grapa a mano antes de seguir.",1,"Es la regla del paso 4. Una grapa que solo se ve firme se puede abrir con el concreto."],["Dejarlo. Se ve firme.",0,"“Se ve firme” es como se abren las grapas en el colado. Cada grapa se jala a mano."],["Revisar las grapas después del colado.",0,"Después del colado es tarde: una grapa floja significa que el panel revienta."]]},
+    {at:25,q:"La grúa va a soltar el gancho. ¿Qué revisas primero?",o:[["Que los dos puntales estén anclados.",1,"Es la regla del paso 5. Puntales anclados antes de soltar, o el viento puede tumbar el panel."],["Que la cuerda guía siga puesta.",0,"La cuerda guía importa en el izaje. Antes de soltar: los puntales."],["Que la etiqueta coincida con el plano.",0,"Eso se revisó en el paso 1. Antes de soltar: los puntales."]]}]},
+  {dur:30,scenes:[[0,"panels.jpg","60% 40%","El panel terminado de Kevin, W-24."],[6,"panels.jpg","40% 66%","La base, junto a la línea de trazo."],[12,"panels.jpg","35% 40%","Un nivel en el panel, después de soltar."],[19,"clamp.jpg","50% 45%","Las grapas y los puntales."],[25,"panels.jpg","50% 30%","El panel completo, listo para decidir."]],
+   cues:[{at:9,q:"Estás viendo la base del panel. ¿Qué punto puedes revisar aquí y cómo?",o:[["Punto 3: mirar la base contra la línea de trazo.",1,"La vista en la base muestra si el panel quedó en la línea de trazo."],["Punto 6: poner un nivel en la base.",0,"El plomo se revisa con el nivel en la cara del panel, después de soltar. La base muestra la línea de trazo."],["Punto 4: jalar las grapas.",0,"Las grapas están en las juntas, no en la base. La base muestra la línea de trazo."]]},
+    {at:17,q:"Después de soltar, la burbuja del nivel no está centrada. ¿Firmar o TODAVÍA NO?",o:[["TODAVÍA NO: plomo. Corregirlo, revisar otra vez después de soltar y luego firmar.",1,"5 de 6 siempre es TODAVÍA NO. El plomo no se arregla después del colado."],["Firmar. 5 de 6 está bien.",0,"5 de 6 es TODAVÍA NO, siempre. El muro se colaría fuera de plomo."],["Firmar y corregir el plomo después del colado.",0,"Después del colado el plomo no se arregla. El muro no pasa la inspección."]]},
+    {at:28,q:"Ahora pasan los 6 puntos. ¿Qué haces?",o:[["Firmar LISTO y empezar el acompañamiento de 30 días.",1,"6 de 6 es LISTO. Las revisiones de acompañamiento empiezan mañana."],["Revisar todo otra vez mañana, por si acaso.",0,"Detener a un nuevo que ya está listo cuesta un día y su confianza. Confía en la tarjeta."],["Pedirle al superintendente que decida.",0,"La aprobación la decide el enlace, con la tarjeta."]]}]}]}};
+function renderVid(v,i){const D=VQ[L],C=D.c[i];let tm=0,playing=false,ci=0,score=0,real=false,timer=0,asking=false;
+ v.innerHTML=`<section class="scr vq"><div class="ttl"><small>${D.k} · ${D.q(1,C.cues.length)}</small><b class="cond">${D.t[i]}</b></div>
+ <div class="frame" id="fr"><div class="ph" id="ph"></div><video id="vv" playsinline preload="metadata"></video><div class="pv" id="pv">${D.prev}</div><div class="cap" id="vcap"></div><button class="pl blink" id="pl">▶</button></div>
+ <div class="bar"><button class="tg" id="tg">${D.play}</button><div class="track" id="trk"><i id="fill"></i>${C.cues.map((c,k)=>`<b id="cu${k}" style="left:${c.at/C.dur*100}%">${k+1}</b>`).join("")}</div><span id="clk2">0:00</span></div>
+ <button class="bigbtn nxt skip" id="nxt">${L==="es"?"Saltar ▶":"Skip ▶"}</button></section>`;
+ say(D.tip);
+ const vv=$("vv"),fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s)%60).padStart(2,"0")}`;
+ vv.src=`vid/obj${i+1}.mp4`;vv.onloadeddata=()=>{real=true;$("ph").style.display="none";$("pv").style.display="none";$("vcap").style.display="none"};vv.onerror=()=>{real=false};
+ const scene=()=>{let s=C.scenes[0];C.scenes.forEach(x=>{if(tm>=x[0])s=x});const ph=$("ph");if(!ph)return;if(ph.dataset.k!==s[3]){ph.dataset.k=s[3];ph.style.transition="none";ph.style.backgroundImage=`url(img/${s[1]})`;ph.style.backgroundPosition=s[2];ph.style.transform="scale(1.15)";void ph.offsetWidth;ph.style.transition="transform 7s linear";ph.style.transform="scale(1.3)";$("vcap").textContent=s[3];if(playing)voice(s[3])}};
+ const upd=()=>{$("fill").style.width=Math.min(100,tm/C.dur*100)+"%";$("clk2").textContent=fmt(tm)+" / "+fmt(C.dur);if(!real)scene()};
+ const setPlay=p=>{playing=p;$("tg").textContent=p?D.pause:D.play;$("pl").style.display=p?"none":"grid";if(real){p?vv.play().catch(()=>{}):vv.pause()}};
+ const ask=()=>{asking=true;setPlay(false);const cu=C.cues[ci],opts=shuffle(cu.o);0&&(D.k)+" · "+D.q(ci+1,C.cues.length);
+  const d=document.createElement("div");d.className="pop";d.innerHTML=`<div><small style="font-size:22px;font-weight:800;letter-spacing:.12em;color:#b07a00">${D.q(ci+1,C.cues.length)}</small><h3 style="margin-top:8px">${cu.q}</h3><div class="ch">${opts.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join("")}</div></div>`;$("stage").appendChild(d);voice(cu.q);
+  d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k],r=cu.o.find(x=>x[1]);if(o[1])score++;$("cu"+ci).className=o[1]?"ok":"bad";
+   d.className="pop "+(o[1]?"ok":"bad");d.firstChild.innerHTML=`<h3>${o[1]?D.yes:D.no}</h3>${o[1]?"":`<p>${o[2]}</p><p><b>${D.right}</b> ${r[0]}</p>`}<p>${r[2]}</p><button class="bigbtn nx blink">${D.cont}</button>`;voice((o[1]?D.yes.replace("…",""):D.no+" "+o[2]+" "+D.right+" "+r[0])+" "+r[2]);
+   d.querySelector(".nx").onclick=()=>{d.remove();ci++;asking=false;setPlay(true)}})};
+ const end=()=>{setPlay(false);clearInterval(timer);$("nxt").style.display="block";$("nxt").classList.remove("skip");$("nxt").textContent=D.nx;$("nxt").classList.add("blink");say(D.done+score+"/"+C.cues.length+" "+D.of)};
+ $("pl").onclick=$("tg").onclick=()=>{if(asking)return;if(tm>=C.dur){end();return}setPlay(!playing)};
+ timer=setInterval(()=>{if(!document.body.contains(vv)){clearInterval(timer);return}if(!playing)return;tm=real?vv.currentTime:tm+.1;
+  if(ci<C.cues.length&&tm>=C.cues[ci].at){tm=C.cues[ci].at;if(real)vv.currentTime=tm;upd();ask();return}
+  if(tm>=C.dur||(real&&vv.ended)){tm=C.dur;upd();end();return}upd()},100);
+ upd();$("nxt").onclick=()=>{clearInterval(timer);try{vv.pause()}catch(e){}try{if(AUD)AUD.pause()}catch(e){}document.querySelectorAll(".pop").forEach(x=>x.remove());next()}}
+/* ---------- BRANCHING SCENARIO ---------- */
+const BRX={en:{k:"BRANCHING SCENARIO",n:"Decision",path:"YOUR PATH",again:"↻ Try another path",go:"Continue ▶",best:"BEST OUTCOME",ok:"OK, BUT…",bad:"RISKY OUTCOME",tip:"Choose what you do. Each choice changes what happens next.",
+ b1:{t:"Day 3 · A windy morning",start:"n1",
+  n1:["panels.jpg","DAY 3 · 10:15 A.M.","Kevin is setting panel W-18. The wind is picking up. He signals the crane to release the hook. Only ONE brace is anchored.",[["Hand up: “Stop, Kevin.”","n2a"],["Shout “Careful with that!” and keep working.","n2b"],["Run over and anchor the brace yourself.","n2c"]]],
+  n2a:["kevin.jpg","10:16 A.M.","Kevin freezes. The hook is still on. What do you say?",[["“Braces anchored before the hook lets go. Wind can tip it. Anchor the second one, then release.”","n3a"],["“You almost killed someone!”","n3b"]]],
+  n3a:["panels.jpg","10:40 A.M.","He anchors it, releases, and says the reason back. Now he's setting the next panel.",[["Watch. Say nothing if he does it right.","e1"],["Stop him again at every brace, just to be sure.","e2"]]],
+  n3b:["kevin.jpg","10:17 A.M.","Kevin goes pale and stops talking. What now?",[["Calm down: “Sorry. Here's why: wind can tip an unbraced panel. Anchor the second one, then release.”","e3"],["Leave it. He got the message.","e4"]]],
+  n2b:["panels.jpg","10:16 A.M.","Kevin says “OK!” and the hook is released. In a gust, the panel leans.",[["Now stop him and coach the key point and why.","e5"],["Let it go. It's still standing.","e6"]]],
+  n2c:["clamp.jpg","10:17 A.M.","You anchor the brace. Kevin watches from 3 meters away.",[["Tell him: “Next time, anchor both first.”","e7"],["Hand him the wrench: “You do it. Both braces, then the hook. Why? Wind.”","e8"]]],
+  e1:["best","He anchors both braces before every release. On Day 9, sign-off item 5 passes the first time.","You stopped once, clearly, with the key point and why. Then you let correct work go."],
+  e2:["ok","He does it right, but now he waits for you before every move. He's slower, and trust takes longer.","Stop only when a move breaks a rule."],
+  e3:["ok","He fixes it and learns the reason, but he's nervous around you for a few days.","Stop safely and calmly. A yell gets attention, not learning."],
+  e4:["bad","He's afraid of you, so he hides his mistakes. Day 7: the hook is released early again while you're not looking. Near miss.","Fear makes people hide mistakes. Give the key point and why."],
+  e5:["ok","Nobody is hurt, but the crew re-sets the panel: 30 minutes lost.","Stopping one step earlier would have saved it."],
+  e6:["bad","That afternoon a gust tips the panel onto the rebar. Incident report, half a day lost.","A “careful!” is not a stop. Stop the move that breaks the rule."],
+  e7:["ok","He heard a rule, but he didn't do it himself. He'll need another stop later.","Let him do it again himself and say it back."],
+  e8:["best","He anchors the brace himself and says the why back. Good recovery.","Taking over teaches nothing. Handing the job back does."]},
+ b2:{t:"Day 9 · Friday, 4:45 P.M.",start:"n1",
+  n1:["marcus.jpg","FRIDAY · 4:45 P.M.","The superintendent: “I need Kevin signed off today so we can pour Monday.” There are 15 minutes left in the shift.",[["Do the full 6-item check now.","n2a"],["Check the 3 items you worry about most.","n2b"],["Sign now. Kevin has been good all week.","e1"]]],
+  n2a:["clamp.jpg","4:52 P.M.","Item 4: one clamp moves when you pull it. The other 5 items pass.",[["“NOT YET: clamps. Fix it, and I'll check again Monday at 7 a.m.”","n3a"],["Tighten it yourself and sign.","e2"]]],
+  n2b:["panels.jpg","4:50 P.M.","You check the plan, the tag line and plumb. All 3 pass. You haven't pulled the clamps or checked the braces.",[["Sign. 3 of 3 looks great.","e1"],["Check the other 3 before signing.","n2a"]]],
+  n3a:["marcus.jpg","4:55 P.M.","The superintendent is annoyed: “You're holding up my pour.”",[["“It's one item and a 10-minute recheck Monday at 7. The pour stays on schedule.”","e3"],["“Fine, I'll sign. It's just one clamp.”","e4"]]],
+  e1:["bad","Monday: a clamp Kevin set on Friday opens during the pour. Blowout, a day of cleanup, a near miss. Your signature is on the card.","A sign-off on less than 6 of 6 is a guess."],
+  e2:["ok","The panel is fine, but Kevin never fixed it himself. The next week his clamp is loose again.","NOT YET means he fixes it, then you check again."],
+  e3:["best","Monday 7:10 a.m.: 6 of 6, signed. The pour starts on time and goes clean.","You checked all 6, named the item, and set a date to check again."],
+  e4:["bad","Kevin learns that the card bends under pressure. So does the rest of the crew.","The sign-off only means something if it's the same every time."]}},
+ es:{k:"ESCENARIO CON DECISIONES",n:"Decisión",path:"TU CAMINO",again:"↻ Prueba otro camino",go:"Seguir ▶",best:"MEJOR RESULTADO",ok:"BIEN, PERO…",bad:"RESULTADO RIESGOSO",tip:"Elige qué haces. Cada decisión cambia lo que pasa después.",
+ b1:{t:"Día 3 · Una mañana con viento",start:"n1",
+  n1:["panels.jpg","DÍA 3 · 10:15 A.M.","Kevin coloca el panel W-18. El viento está aumentando. Le pide a la grúa soltar el gancho. Solo UN puntal está anclado.",[["Mano arriba: “Alto, Kevin.”","n2a"],["Gritar “¡Cuidado con eso!” y seguir trabajando.","n2b"],["Correr y anclar el puntal tú mismo.","n2c"]]],
+  n2a:["kevin.jpg","10:16 A.M.","Kevin se congela. El gancho sigue puesto. ¿Qué le dices?",[["“Puntales anclados antes de soltar el gancho. El viento lo puede tumbar. Ancla el segundo y luego suelta.”","n3a"],["“¡Casi matas a alguien!”","n3b"]]],
+  n3a:["panels.jpg","10:40 A.M.","Lo ancla, suelta y te repite la razón. Ahora coloca el siguiente panel.",[["Observar. No decir nada si lo hace bien.","e1"],["Detenerlo otra vez en cada puntal, por si acaso.","e2"]]],
+  n3b:["kevin.jpg","10:17 A.M.","Kevin se pone pálido y deja de hablar. ¿Y ahora?",[["Calmarte: “Perdón. La razón: el viento puede tumbar un panel sin puntales. Ancla el segundo y luego suelta.”","e3"],["Dejarlo así. Ya entendió.","e4"]]],
+  n2b:["panels.jpg","10:16 A.M.","Kevin dice “¡OK!” y sueltan el gancho. Con una ráfaga, el panel se inclina.",[["Ahora detenerlo y enseñarle el punto clave y por qué.","e5"],["Dejarlo. Sigue de pie.","e6"]]],
+  n2c:["clamp.jpg","10:17 A.M.","Anclas el puntal. Kevin mira desde 3 metros.",[["Decirle: “La próxima vez, ancla los dos primero.”","e7"],["Darle la llave: “Hazlo tú. Los dos puntales, luego el gancho. ¿Por qué? El viento.”","e8"]]],
+  e1:["best","Ancla los dos puntales antes de cada liberación. El día 9, el punto 5 pasa a la primera.","Detuviste una vez, claro, con el punto clave y el por qué. Luego dejaste pasar el trabajo bien hecho."],
+  e2:["ok","Lo hace bien, pero ahora te espera antes de cada movimiento. Es más lento y la confianza tarda.","Detén solo cuando un movimiento rompe una regla."],
+  e3:["ok","Lo corrige y aprende la razón, pero anda nervioso contigo unos días.","Detén con seguridad y con calma. Un grito llama la atención, no enseña."],
+  e4:["bad","Te tiene miedo, así que esconde sus errores. Día 7: vuelve a soltar el gancho antes de tiempo cuando no miras. Casi accidente.","El miedo hace que la gente esconda errores. Da el punto clave y el por qué."],
+  e5:["ok","Nadie sale herido, pero la cuadrilla vuelve a colocar el panel: 30 minutos perdidos.","Detenerlo un paso antes lo habría evitado."],
+  e6:["bad","En la tarde una ráfaga tumba el panel sobre la varilla. Reporte de incidente, medio día perdido.","Un “¡cuidado!” no es un alto. Detén el movimiento que rompe la regla."],
+  e7:["ok","Escuchó una regla, pero no lo hizo él. Va a necesitar otro alto.","Que lo haga otra vez él mismo y te lo repita."],
+  e8:["best","Ancla el puntal él mismo y te repite el por qué. Buena corrección.","Quitarle el trabajo no enseña. Devolvérselo, sí."]},
+ b2:{t:"Día 9 · Viernes, 4:45 P.M.",start:"n1",
+  n1:["marcus.jpg","VIERNES · 4:45 P.M.","El superintendente: “Necesito a Kevin aprobado hoy para colar el lunes.” Quedan 15 minutos del turno.",[["Hacer ahora la revisión completa de 6 puntos.","n2a"],["Revisar los 3 puntos que más te preocupan.","n2b"],["Firmar ya. Kevin trabajó bien toda la semana.","e1"]]],
+  n2a:["clamp.jpg","4:52 P.M.","Punto 4: una grapa se mueve al jalarla. Los otros 5 pasan.",[["“TODAVÍA NO: grapas. Corrígelo y reviso otra vez el lunes a las 7.”","n3a"],["Apretarla tú mismo y firmar.","e2"]]],
+  n2b:["panels.jpg","4:50 P.M.","Revisas el plano, la cuerda guía y el plomo. Los 3 pasan. No jalaste las grapas ni revisaste los puntales.",[["Firmar. 3 de 3 se ve muy bien.","e1"],["Revisar los otros 3 antes de firmar.","n2a"]]],
+  n3a:["marcus.jpg","4:55 P.M.","El superintendente está molesto: “Me estás atrasando el colado.”",[["“Es un solo punto y 10 minutos de revisión el lunes a las 7. El colado sigue a tiempo.”","e3"],["“Está bien, firmo. Es solo una grapa.”","e4"]]],
+  e1:["bad","Lunes: una grapa que Kevin puso el viernes se abre en el colado. El panel revienta, un día de limpieza, un casi accidente. Tu firma está en la tarjeta.","Aprobar con menos de 6 de 6 es adivinar."],
+  e2:["ok","El panel queda bien, pero Kevin nunca lo corrigió él. La semana siguiente su grapa está floja otra vez.","TODAVÍA NO significa que él lo corrige y luego revisas otra vez."],
+  e3:["best","Lunes 7:10 a.m.: 6 de 6, aprobado. El colado empieza a tiempo y sale limpio.","Revisaste los 6, nombraste el punto y pusiste fecha para revisar."],
+  e4:["bad","Kevin aprende que la tarjeta se dobla bajo presión. Y el resto de la cuadrilla también.","La aprobación solo vale si es igual siempre."]}}};
+function renderBranch(v,i){const B=BRX[L],D=B[i?"b2":"b1"];let id=D.start;const path=[];
+ const show=()=>{const n=D[id];
+  if(n[0]==="best"||n[0]==="ok"||n[0]==="bad"){const lab=B[n[0]],col=n[0]==="best"?"var(--ok)":n[0]==="ok"?"var(--y)":"var(--bad)";
+   v.innerHTML=`<section class="scr bx"><div class="ttl"><small>${B.k} · ${D.t}</small><b class="cond">${lab}</b></div><div class="end" style="border-top-color:${col}"><p class="o">${n[1]}</p><p class="w">💡 ${n[2]}</p><b class="l">${B.path}</b><ol>${path.map(x=>`<li>${x}</li>`).join("")}</ol><div class="bb"><button class="bigbtn" id="ag" style="background:#fff;border:4px solid #e6dccb">${B.again}</button><button class="bigbtn blink" id="gn">${B.go}</button></div></div></section>`;
+   say(lab,lab+". "+n[1]+" "+n[2]);$("ag").onclick=()=>renderBranch(v,i);$("gn").onclick=next;return}
+  v.innerHTML=`<section class="scr bx"><div class="ttl"><small>${B.k} · ${D.t} · ${B.n} ${path.length+1}</small><b class="cond">${D.t}</b></div><div class="scn"><div class="ph" style="background-image:url(img/${n[0]})"></div><div class="tx"><small>${n[1]}</small><p>${n[2]}</p><div class="ch">${n[3].map((c,k)=>`<button data-k="${k}">${c[0]}</button>`).join("")}</div></div></div></section>`;
+  say(B.tip,n[2]);v.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{const c=n[3][+b.dataset.k];path.push(c[0]);id=c[1];show()})};
+ show()}
+/* ---------- OBJECTIVE COMPLETE ---------- */
+const DN0={en:{c:n=>`OBJECTIVE ${n} COMPLETE`,nx:["Next: Objective 2 · The Inspection Walk","Next: what happens after this course"],go:["▶ Start Objective 2","▶ See what's next"],tl:"Back to the timeline"},
+ es:{c:n=>`OBJETIVO ${n} COMPLETO`,nx:["Siguiente: Objetivo 2 · La inspección","Siguiente: lo que pasa después del curso"],go:["▶ Empezar Objetivo 2","▶ Ver lo que sigue"],tl:"Volver a la línea de tiempo"}};
+const DN={en:{h:"COURSE COMPLETE",p:"Coach on the Floor",n:"Next: live practice, coaching on site, sign-off, then the 30-day nesting period.",a:"↻ Play again"},es:{h:"CURSO COMPLETO",p:"Enseñar en la obra",n:"Sigue: práctica en vivo, asesoría en la obra, aprobación y 30 días de acompañamiento.",a:"↻ Jugar otra vez"}};
+function renderDone(v,i){const D=DN[L];
+ v.innerHTML=`<section class="scr dn"><div class="big"><div class="ck">✓</div><b class="cond">${D.h}</b><p>${D.p}</p></div><div class="nx2"><small>${D.n}</small><button class="bigbtn blink" id="g2">${D.a}</button></div></section>`;
+ say(D.h,D.h+". "+D.n);$("g2").onclick=()=>{S.cs={};S.tries={};S.scr="wl";render()}}
+function renderDoneOld(v,i){const D=DN0[L];
+ v.innerHTML=`<section class="scr dn"><div class="big"><div class="ck">✓</div><b class="cond">${D.c(i+1)}</b><p>${t("stops")[i][1]}</p></div><div class="nx2"><small>${D.nx[i]}</small><button class="bigbtn blink" id="g2">${D.go[i]}</button><button class="bigbtn" id="tl2" style="background:#fff;border:4px solid #e6dccb">${D.tl}</button></div></section>`;
+ say(D.c(i+1),D.c(i+1)+". "+D.nx[i]);S.done.add(i);
+ $("g2").onclick=()=>{S.at=i+1;startStop(i+1)};$("tl2").onclick=()=>{S.at=i+1;S.scr="tl";render()}}
+const QC=["#f5b400","#2b7cf6","#f07a1a","#2e9e6b","#8a5cf6"];
+/* ---------- REAL VIDEO: blinking ? on the video, question, timer, feedback ---------- */
+const VQ2={en:{k:"WATCH REAL CREWS",t:"Spot it on the video",clip:(a,b)=>`VIDEO ${a} OF ${b}`,how:["▶ Press play","❓ Click the blinking ? on the video","⏱ Answer before the timer ends"],play:"▶ Play",snd:["🔊 Site sound on","🔇 Site sound off"],q:"QUESTION",yes:"✓ Yes, correct! Good for you.",because:"This is right because",no:"✗ Not quite.",why:"Why that's not it:",right:"The right answer:",time:"⏱ Time's up.",cont:"▶ Continue the video",nextv:"▶ Next video",done:"Next: a real case ▶",res:"Videos done",of:"right",tap:"Click the ?",
+ v:[{src:"vid/site1.mp4",cap:"Video 1 · A cloudy morning: setting wall forms",cues:[
+   {at:4,x:46,y:64,is:"Uncapped rebar where people crouch",q:"Look at the front of the shot. What's the risk, and what should the leader say?",o:[["Uncapped rebar where people crouch: “Cap the rebar ends before anyone works near them.”",1,"A trip onto an uncapped bar can impale someone. Caps take two minutes."],["Nothing. Everyone has a hard hat and a vest.",0,"Hard hats and vests are on, but the bars in front are uncapped. PPE doesn't protect against falling onto a bar."],["The shoring is too tall. Take it down.",0,"The shoring holds up the work. The risk is the uncapped bars right where people crouch."]]},
+   {at:11,x:42,y:52,is:"",q:"This worker is crouched inside the shoring, hard hat and vest on. Should the leader stop him?",o:[["No. He's working the right way. Let him work.",1,"A stop has power because it's rare and clear. Stopping correct work slows the crew and shakes confidence."],["Yes. Stop anyone who crouches.",0,"Crouching isn't breaking a rule. He has his hard hat and vest on and is doing the job right."],["Yes. Tell him to go faster.",0,"Rushing causes mistakes. Nothing here breaks a rule, so the leader lets him work."]]}]},
+  {src:"vid/site2.mp4",cap:"Video 2 · A sunny afternoon: the pour",cues:[
+   {at:2,x:82,y:38,is:"People with no job standing in the pour zone",q:"Look at the people standing in the back. What should the leader do?",o:[["Clear the deck: only the pour crew stays in the pour zone.",1,"People with no job there add risk. The hose can whip, and they get in the crew's way."],["Nothing. More people means more help.",0,"They aren't helping. They're standing in a pour zone with no task and no protection."],["Ask them to grab the hose too.",0,"Untrained hands on a moving pump hose make it more dangerous, not less."]]},
+   {at:5,x:70,y:80,is:"The pour started: forms must be signed off before this",q:"The concrete is going in. What had to be signed off before this moment?",o:[["The forms and rebar: every clamp pulled, braces anchored, plumb checked again.",1,"Once the pour starts, a loose clamp or a missing brace can't be fixed. It becomes a blowout."],["Nothing. You check after the pour.",0,"After the pour it's too late to fix a loose clamp or brace."],["Only that the concrete truck arrived.",0,"The truck is logistics. The sign-off is about the forms being safe to fill."]]},
+   {at:9,x:60,y:16,is:"Cloths on heads instead of hard hats, and no vests",q:"Several workers have cloths on their heads, not hard hats, and no vests. What should the leader do?",o:[["Stop the crew: hard hats and vests on before anyone steps on the deck.",1,"A cloth doesn't protect from a falling tool or a swinging hose. A hard hat and vest are the minimum on any deck."],["Nothing. A cloth protects from the sun.",0,"Shade and water handle the sun. Only a hard hat protects the head from impact."],["Wait until the pour is done.",0,"The risk is happening now, while the hose is moving. Stop it now."]]},
+   {at:13,x:50,y:48,is:"Bare hands on the hose and in wet concrete",q:"The crew handles the hose and wet concrete with bare hands. What's missing?",o:[["Waterproof gloves: wet concrete burns skin, and the rope can cut hands.",1,"The cement in wet concrete causes chemical burns. Gloves protect the skin."],["Nothing. Bare hands grip better.",0,"Grip isn't worth a chemical burn. Gloves with a good grip exist for this job."],["Long sleeves only.",0,"Sleeves don't protect hands. The hands touch the concrete and the rope."]]}
+]}]},
+ es:{k:"MIRA CUADRILLAS REALES",t:"Encuéntralo en el video",clip:(a,b)=>`VIDEO ${a} DE ${b}`,how:["▶ Presiona play","❓ Haz clic en el ? que parpadea en el video","⏱ Responde antes de que se acabe el tiempo"],play:"▶ Play",snd:["🔊 Sonido de obra sí","🔇 Sonido de obra no"],q:"PREGUNTA",yes:"✓ ¡Sí, correcto! Muy bien.",because:"Es correcto porque",no:"✗ No exactamente.",why:"Por qué no es esa:",right:"La respuesta correcta:",time:"⏱ Se acabó el tiempo.",cont:"▶ Seguir el video",nextv:"▶ Siguiente video",done:"Siguiente: un caso real ▶",res:"Videos terminados",of:"correctas",tap:"Haz clic en el ?",
+ v:[{src:"vid/site1.mp4",cap:"Video 1 · Una mañana nublada: colocando cimbra de muro",cues:[
+   {at:4,x:46,y:64,is:"Varilla sin tapón donde la gente se agacha",q:"Mira el frente de la toma. ¿Cuál es el riesgo y qué debe decir el líder?",o:[["Varilla sin tapón donde la gente se agacha: “Pongan tapones en las varillas antes de trabajar cerca.”",1,"Un tropiezo sobre una varilla sin tapón puede empalar a alguien. Los tapones toman dos minutos."],["Nada. Todos traen casco y chaleco.",0,"Traen casco y chaleco, pero las varillas del frente no tienen tapón. El equipo no protege de caer sobre una varilla."],["El apuntalamiento es muy alto. Hay que quitarlo.",0,"El apuntalamiento sostiene el trabajo. El riesgo son las varillas sin tapón donde la gente se agacha."]]},
+   {at:11,x:42,y:52,is:"",q:"Este trabajador está agachado dentro del apuntalamiento, con casco y chaleco. ¿El líder debe detenerlo?",o:[["No. Está trabajando bien. Hay que dejarlo trabajar.",1,"Un alto tiene fuerza porque es raro y claro. Detener el trabajo bien hecho frena a la cuadrilla y le quita confianza."],["Sí. Hay que detener a cualquiera que se agache.",0,"Agacharse no rompe ninguna regla. Trae casco y chaleco y hace bien el trabajo."],["Sí. Hay que decirle que vaya más rápido.",0,"Apurar causa errores. Aquí nada rompe una regla, así que el líder lo deja trabajar."]]}]},
+  {src:"vid/site2.mp4",cap:"Video 2 · Una tarde soleada: el colado",cues:[
+   {at:2,x:82,y:38,is:"Gente sin tarea parada en la zona del colado",q:"Mira a la gente parada al fondo. ¿Qué debe hacer el líder?",o:[["Despejar la losa: solo la cuadrilla del colado se queda en la zona.",1,"La gente sin tarea ahí agrega riesgo. La manguera puede dar latigazos y estorban a la cuadrilla."],["Nada. Más gente es más ayuda.",0,"No están ayudando. Están parados en la zona del colado sin tarea y sin protección."],["Pedirles que también agarren la manguera.",0,"Manos sin capacitación en una manguera en movimiento la hacen más peligrosa."]]},
+   {at:5,x:70,y:80,is:"Empezó el colado: la cimbra se debe aprobar antes",q:"El concreto está entrando. ¿Qué se tenía que aprobar antes de este momento?",o:[["La cimbra y la varilla: cada grapa jalada, puntales anclados, plomo revisado otra vez.",1,"Una vez que empieza el colado, una grapa floja o un puntal faltante ya no se arreglan. El panel revienta."],["Nada. Se revisa después del colado.",0,"Después del colado ya es tarde para arreglar una grapa o un puntal."],["Solo que llegó el camión de concreto.",0,"El camión es logística. La aprobación es que la cimbra esté segura para llenarla."]]},
+   {at:9,x:60,y:16,is:"Trapos en la cabeza en vez de casco, y sin chaleco",q:"Varios trabajadores traen trapos en la cabeza, no casco, y no traen chaleco. ¿Qué debe hacer el líder?",o:[["Detener a la cuadrilla: casco y chaleco antes de subir a la losa.",1,"Un trapo no protege de una herramienta que cae ni de la manguera. Casco y chaleco son lo mínimo en cualquier losa."],["Nada. El trapo protege del sol.",0,"Para el sol hay sombra y agua. Solo el casco protege la cabeza de un golpe."],["Esperar a que termine el colado.",0,"El riesgo está pasando ahora, mientras la manguera se mueve. Hay que detenerlo ahora."]]},
+   {at:13,x:50,y:48,is:"Manos sin guantes en la manguera y el concreto",q:"La cuadrilla maneja la manguera y el concreto fresco sin guantes. ¿Qué falta?",o:[["Guantes impermeables: el concreto fresco quema la piel y la cuerda puede cortar.",1,"El cemento del concreto fresco causa quemaduras químicas. Los guantes protegen la piel."],["Nada. Sin guantes se agarra mejor.",0,"El agarre no vale una quemadura química. Hay guantes con buen agarre para este trabajo."],["Solo manga larga.",0,"La manga no protege las manos. Las manos tocan el concreto y la cuerda."]]}
+]}]}};
+
+function renderVQ(v){const D=VQ2[L];let vi=0,score=0,total=0;D.v.forEach(x=>total+=x.cues.length);
+ const load=()=>{const V=D.v[vi];let ci=0,asking=false,armed=false,timer=0;$("sub").textContent="";
+  v.innerHTML=`<section class="scr vq2"><div class="frame" id="fr"><video id="vv" playsinline preload="auto" src="${V.src}"></video><button class="qm" id="qm">?</button><div class="vcap">${V.cap}</div><button class="pl blink" id="pl">▶</button><div class="shade"></div></div>
+  <div class="bar"><button class="tg" id="sndb">${D.snd[SITE_SND?0:1]}</button><div class="track" id="trk"><i id="fill"></i>${V.cues.map((c,k)=>`<b id="cu${k}" style="left:${c.at/16*100}%;border-color:${QC[k%QC.length]}">${k+1}</b>`).join("")}</div><button class="tg skipv" id="skv">${L==="es"?(vi<D.v.length-1?"Siguiente video ▶":"Ver resultados ▶"):(vi<D.v.length-1?"Next video ▶":"See results ▶")}</button></div>
+  <div class="howv">${D.how.map((h,k)=>`<span><b>${k+1}</b>${h}</span>`).join("")}</div><div class="ttl"><small>${D.k} · ${D.clip(vi+1,D.v.length)}</small><b class="cond">${D.t}</b></div></section>`;
+  const vv=$("vv"),qm=$("qm");vv.muted=!SITE_SND;
+  vv.onloadedmetadata=()=>{V.cues.forEach((c,k)=>{const b=$("cu"+k);if(b)b.style.left=(c.at/vv.duration*100)+"%"})};
+  $("sndb").onclick=()=>$("ssb").onclick();
+  $("pl").onclick=()=>{if(asking||armed)return;$("pl").style.display="none";vv.play().catch(()=>{})};
+  vv.onpause=()=>{if(!asking&&!armed&&!vv.ended)$("pl").style.display="grid"};
+  timer=setInterval(()=>{if(!document.body.contains(vv)){clearInterval(timer);return}
+   $("fill").style.width=(vv.duration?vv.currentTime/vv.duration*100:0)+"%";
+   if(!armed&&ci<V.cues.length&&vv.currentTime>=V.cues[ci].at){armed=true;vv.pause();$("pl").style.display="none";const c=V.cues[ci];qm.style.left=c.x+"%";qm.style.top=c.y+"%";qm.style.background=QC[ci%QC.length];qm.style.color=ci%QC.length===0?"var(--ink)":"#fff";qm.classList.add("on");$("sub").textContent=""}},100);
+  qm.onclick=()=>{if(!armed||asking||!qm.classList.contains("on"))return;asking=true;qm.classList.remove("on");ask(V.cues[ci])};
+  vv.onended=()=>{clearInterval(timer);if(vi<D.v.length-1){vi++;load()}else results()};
+  $("skv").onclick=()=>{clearInterval(timer);try{vv.pause()}catch(e){}try{if(AUD)AUD.pause()}catch(e){}document.querySelectorAll(".pop").forEach(x=>x.remove());if(vi<D.v.length-1){vi++;load()}else results()};
+  const ask=c=>{const opts=shuffle(c.o),r=c.o.find(x=>x[1]);let left=20,tm=0;
+   const d=document.createElement("div");d.className="pop";
+   d.innerHTML=`<div><h3>❓ ${D.q} ${ci+1} · ${D.clip(vi+1,D.v.length)}</h3><div class="pb"><div class="qt"><p class="qq">${c.q}</p><span class="clock" id="qclk">0:20</span></div><div class="ch">${opts.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join("")}</div></div></div>`;
+   $("stage").appendChild(d);$("sub").textContent="";voice(c.q);
+   const fin=o=>{clearInterval(tm);const ok=o&&o[1];if(ok)score++;$("cu"+ci).className=ok?"ok":"bad";d.className="pop "+(ok?"ok":"bad");
+    d.firstChild.innerHTML=`<h3>${ok?D.yes:(o?D.no:D.time)}</h3><div class="pb">${ok?`<p><b>${D.because}:</b> ${r[2]}</p>`:`${o?`<p><b>${D.why}</b> ${o[2]}</p>`:""}<p class="ra"><b>${D.right}</b> ${r[0]}</p><p>${r[2]}</p>`}<button class="bigbtn nx blink">${D.cont}</button></div>`;
+    d.querySelector(".nx").onclick=()=>{d.remove();ci++;asking=false;armed=false;vv.play().catch(()=>{})}};
+   d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>fin(opts[+b.dataset.k]));
+   tm=setInterval(()=>{if(!document.body.contains(d)){clearInterval(tm);return}left--;const k=$("qclk");if(k){k.textContent="0:"+String(Math.max(0,left)).padStart(2,"0");k.classList.toggle("low",left<=5)}if(left<=0)fin(null)},1000)};
+ };
+ const results=()=>{const iss=[];D.v.forEach(x=>x.cues.forEach(c=>{if(c.is)iss.push(c.is)}));const d=document.createElement("div");d.className="pop res";d.innerHTML=`<div><h3>${D.res}</h3><div class="pb"><p class="big">${score} / ${total} ${D.of}</p><b class="isl">${L==="es"?"PROBLEMAS DE SEGURIDAD EN ESTOS VIDEOS":"SAFETY ISSUES ON THESE VIDEOS"}</b><ol class="iss">${iss.map(x=>`<li>${x}</li>`).join("")}</ol><button class="bigbtn nx blink">${D.done}</button></div></div>`;$("stage").appendChild(d);d.querySelector(".nx").onclick=()=>{d.remove();next()}};
+ load()}
+/* ---------- LINE ICONS ---------- */
+const IC={
+ hand:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 34V14a4 4 0 0 1 8 0v16"/><path d="M30 28V10a4 4 0 0 1 8 0v20"/><path d="M38 28V14a4 4 0 0 1 8 0v18"/><path d="M46 30v-6a4 4 0 0 1 8 0v14c0 12-8 20-20 20h-2c-8 0-12-4-16-10l-7-11a4 4 0 0 1 6-5l5 6"/></svg>',
+ key:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="40" r="11"/><path d="M28 32 52 8"/><path d="m44 16 6 6"/><path d="m38 22 5 5"/></svg>',
+ why:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M25 25a7 7 0 1 1 10 6c-2 1-3 3-3 5v2"/><circle cx="32" cy="46" r="1.5" fill="currentColor"/></svg>',
+ again:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 26A20 20 0 0 0 14 22"/><path d="M14 10v12h12"/><path d="M14 38a20 20 0 0 0 36 4"/><path d="M50 54V42H38"/></svg>'};
+/* ---------- SUMMARY (clean, numbered, no phone) ---------- */
+const SM={en:{k:"SUMMARY",t:"What you learned",score:(a,b)=>`Game score: ${a} of ${b} mistakes caught`,l1:"The 4-part stop",steps:[["hand","Stop"],["key","Key point"],["why","Why"],["again","Again"]],l2:"Why it matters",why:"Most rework and near misses start with one mistake nobody stopped. A clear stop fixes it in minutes, and the new hire learns the reason.",l3:"You are now able to",able:["Stop a move that breaks a safety rule, before the next step.","State the key point and its reason."],nx:"Next ▶"},
+ es:{k:"RESUMEN",t:"Lo que aprendiste",score:(a,b)=>`Puntaje del juego: ${a} de ${b} errores detectados`,l1:"El alto en 4 partes",steps:[["hand","Alto"],["key","Punto clave"],["why","Por qué"],["again","Otra vez"]],l2:"Por qué importa",why:"Casi todo el retrabajo y los casi accidentes empiezan con un error que nadie detuvo. Un alto claro lo corrige en minutos, y el nuevo aprende la razón.",l3:"Ahora eres capaz de",able:["Detener un movimiento que rompe una regla de seguridad, antes del siguiente paso.","Decir el punto clave y su razón."],nx:"Siguiente ▶"}};
+function renderSummary(v){const D=SM[L];
+ v.innerHTML=`<section class="scr sm"><div class="ph"></div><div class="tx"><small class="k">${D.k}</small><h2 class="cond">${D.t}</h2><span class="sc">${D.score(S.cs.best||0,2)}</span>
+ <div class="blk"><b class="l">${D.l1}</b><div class="four">${D.steps.map((x,i)=>`<div><i>${IC[x[0]]}</i><span>${i+1} · ${x[1]}</span></div>`).join("")}</div></div>
+ <div class="blk"><b class="l">${D.l2}</b><p>${D.why}</p></div>
+ <div class="blk ok"><b class="l">${D.l3}</b><ol>${D.able.map(a=>`<li>${a}</li>`).join("")}</ol></div></div>
+ <button class="bigbtn nxt blink" id="nxt">${D.nx}</button></section>`;
+ say(D.t,D.t+". "+D.why);$("nxt").onclick=next}
+/* ---------- POCKET CARD (job aid) ---------- */
+const PC={en:{k:"YOUR JOB AID",t:"The pocket card",brand:"SIERRA FORMING · FRONTLINE LEADER",title:"The 4-Part Stop",rows:[["hand","Stop","Hand up. Say his name. Nothing moves."],["key","Key point","Name the one thing that matters."],["why","Why","Give the reason in one sentence."],["again","Again","He does it again and says it back."]],foot:"Stop only when a move breaks a rule. Let correct work go.",tip:"Print it from Resources and keep it in your vest pocket.",nx:"Next: summary ▶"},
+ es:{k:"TU HERRAMIENTA",t:"La tarjeta de bolsillo",brand:"SIERRA FORMING · MANDO DE PRIMERA LÍNEA",title:"El alto en 4 partes",rows:[["hand","Alto","Mano arriba. Di su nombre. Nada se mueve."],["key","Punto clave","Nombra la única cosa que importa."],["why","Por qué","Da la razón en una frase."],["again","Otra vez","Lo hace otra vez y te lo repite."]],foot:"Detén solo cuando un movimiento rompe una regla. Deja pasar el trabajo bien hecho.",tip:"Imprímela desde Recursos y llévala en el chaleco.",nx:"Siguiente: resumen ▶"}};
+function renderPocket(v){const D=PC[L];
+ v.innerHTML=`<section class="scr pk"><div class="ttl"><small>${D.k}</small><b class="cond">${D.t}</b></div>
+ <div class="card"><div class="hd"><span>${D.brand}</span></div><h3 class="cond">${D.title}</h3><div class="rows">${D.rows.map((r,i)=>`<div class="r"><i>${IC[r[0]]}</i><b>${i+1}</b><div><strong>${r[1]}</strong><span>${r[2]}</span></div></div>`).join("")}</div><div class="ft">${D.foot}</div></div>
+ <p class="tp">${D.tip}</p><button class="bigbtn nxt blink" id="nxt">${D.nx}</button></section>`;
+ say(D.t,D.title+". "+D.rows.map(r=>r[1]+": "+r[2]).join(" ")+" "+D.foot);$("nxt").onclick=next}
+/* ---------- WHAT HAPPENS NEXT (program + nesting period) ---------- */
+const NX={en:{k:"AFTER THIS COURSE",t:"What happens next",tip:"Tap each step to open it.",nx:"Finish ▶",
+ c:[["1","Live practice","WEEK 1 · 2 HOURS, VIRTUAL","Role-play the stop with other leaders, using real cases from your branch."],
+    ["2","Coach on site","WEEK 2 · YOUR CREW","Use the pocket card with your own new hire. Your branch sponsor watches one session."],
+    ["3","Sign-off","DAY 9","Check the 6 sign-off items. READY only at 6 of 6. Otherwise NOT YET, with a reason."],
+    ["4","Nesting period","30 DAYS AFTER SIGN-OFF","Check in every shift on days 1–5, daily on days 6–15, twice a week on days 16–30. Review together on day 30."]]},
+ es:{k:"DESPUÉS DE ESTE CURSO",t:"Lo que sigue",tip:"Presiona cada paso para abrirlo.",nx:"Terminar ▶",
+ c:[["1","Práctica en vivo","SEMANA 1 · 2 HORAS, VIRTUAL","Practica el alto con otros líderes, con casos reales de tu sucursal."],
+    ["2","Asesoría en la obra","SEMANA 2 · TU CUADRILLA","Usa la tarjeta de bolsillo con tu nuevo. Tu patrocinador de sucursal observa una sesión."],
+    ["3","Aprobación","DÍA 9","Revisa los 6 puntos de aprobación. LISTO solo con 6 de 6. Si no, TODAVÍA NO, con una razón."],
+    ["4","Acompañamiento","30 DÍAS DESPUÉS DE APROBAR","Revisa en cada turno los días 1–5, diario los días 6–15, dos veces por semana los días 16–30. Revisión juntos el día 30."]]}};
+const NXI=['<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="34" rx="4"/><path d="M22 56h20M32 44v12"/><circle cx="24" cy="24" r="5"/><circle cx="40" cy="24" r="5"/><path d="M16 38c1-5 4-7 8-7s7 2 8 7M32 38c1-5 4-7 8-7s7 2 8 7"/></svg>',IC.hand,'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="36" height="46" rx="5"/><path d="M24 10V6h16v4"/><path d="m21 27 4 4 7-7"/><path d="M36 28h8"/><path d="m21 42 4 4 7-7"/><path d="M36 43h8"/></svg>','<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="44" rx="6"/><path d="M8 26h48M20 6v12M44 6v12"/><path d="M18 36h6M30 36h6M42 36h4M18 46h6M30 46h6"/></svg>'];
+function renderNext(v){const D=NX[L];
+ v.innerHTML=`<section class="scr nxs"><div class="ttl"><small>${D.k}</small><b class="cond">${D.t}</b></div><div class="road"></div>
+ <div class="row">${D.c.map((c,i)=>`<button class="fc"><div class="in"><div class="f"><span class="n">${c[0]}</span><i>${NXI[i]}</i><b class="cond">${c[1]}</b><small>${c[2]}</small></div><div class="b"><span class="bi">${NXI[i]}</span><em>${c[1]}</em><div class="bt">${c[3]}</div></div></div></button>`).join("")}</div>
+ <div class="tip">${D.tip}</div><button class="bigbtn nxt" id="nxt">${D.nx}</button></section>`;
+ say(D.t,D.t+". "+D.tip);flipCards(v,()=>$("nxt").classList.add("blink"));$("nxt").onclick=next}
+/* ---------- FINISH ---------- */
+const FN={en:{t:["DAY 9 · 4:00 P.M.","What happens next"],tip:"Tap each step to open it.",cards:[["💻","Live Session 1","WEEK 1 · 2.5 H","Practice showing each step with its key point and why."],["🏗️","Floor practice","WEEK 2 · ON SITE","Teach your real new hire with the pocket card."],["🎭","Live Session 2","WEEK 2 · 2.5 H","Real case scenarios from the branches: live stops and sign-offs."],["🏅","Certification","WEEK 3 · 20 MIN","Teach one step, make one stop, judge one sign-off."],["🐣","Kevin's nesting","30 DAYS AFTER SIGN-OFF","Check-ins every shift, then daily, then twice a week. Review on day 30."]],ty:"Thank you for keeping Kevin safe.",tp:"You can call the stop and sign only at 6 of 6. See you in Live Session 1.",again:"↻ Play again"},
+ es:{t:["DÍA 9 · 4:00 P.M.","Lo que sigue"],tip:"Presiona cada paso para abrirlo.",cards:[["💻","Sesión en vivo 1","SEMANA 1 · 2.5 H","Practica cómo mostrar cada paso con su punto clave y por qué."],["🏗️","Práctica en obra","SEMANA 2 · EN OBRA","Enseña a tu nuevo trabajador real con la tarjeta de bolsillo."],["🎭","Sesión en vivo 2","SEMANA 2 · 2.5 H","Casos reales de las sucursales: altos en vivo y aprobaciones."],["🏅","Certificación","SEMANA 3 · 20 MIN","Enseña un paso, haz un alto, juzga una aprobación."],["🐣","Acompañamiento de Kevin","30 DÍAS DESPUÉS DE APROBAR","Revisiones cada turno, luego diarias, luego dos por semana. Revisión el día 30."]],ty:"Gracias por cuidar a Kevin.",tp:"Ya sabes decir ¡alto! y firmar solo con 6 de 6. Nos vemos en la sesión en vivo 1.",again:"↻ Jugar otra vez"}};
+function renderFinish(v){const D=FN[L];
+ v.innerHTML=`<section class="scr fn"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="row">${D.cards.map(c=>`<button class="fc"><div class="in"><div class="f"><i>${c[0]}</i><b class="cond">${c[1]}</b></div><div class="b"><span class="bi">${c[0]}</span><em>${c[2]}</em><div class="bt">${c[3]}</div></div></div></button>`).join("")}</div>
+ <div class="ty"><img src="img/kevin.jpg" alt=""><div><b class="cond">${D.ty}</b><p>${D.tp}</p></div><button class="bigbtn" id="ag">${D.again}</button></div></section>`;
+ sub(D.t[1]+". "+D.tip);flipCards(v);$("ag").onclick=()=>{S.done.clear();S.cs={};S.iw={};S.tries={};S.at=0;S.scr="wl";render()}}
+/* ---------- kept from the first prototype (not on the main path) ---------- */
+/* ---------- STOP 1: TEXT KEVIN ---------- */
+const TX={en:{t:["DAY 1 · 7:05 A.M.","Text Kevin before the shift"],k0:"Hi! It's Kevin. I start today",l:"YOUR REPLY",
+ r:[[["Be at the yard at 7. Bring gloves.","Ok.","He'll show up. But you still know nothing about him."],["Welcome! What have you built before?","Slabs and footings. Never wall panels.",null]],
+    [["Don't worry, it's easy.","…ok","Easy for you. Find out what worries him."],["What worries you most about today?","The crane. Those panels are heavy.",null]]],
+ st:["STEP 1","PREPARE","Find out what he knows. Put him at ease."]},
+ es:{t:["DÍA 1 · 7:05 A.M.","Escríbele a Kevin antes del turno"],k0:"¡Hola! Soy Kevin. Hoy empiezo",l:"TU RESPUESTA",
+ r:[[["Llega al patio a las 7. Trae guantes.","Ok.","Va a llegar. Pero todavía no sabes nada de él."],["¡Bienvenido! ¿Qué has construido antes?","Losas y zapatas. Nunca paneles de muro.",null]],
+    [["No te preocupes, es fácil.","…ok","Fácil para ti. Averigua qué le preocupa."],["¿Qué es lo que más te preocupa de hoy?","La grúa. Esos paneles pesan mucho.",null]]],
+ st:["PASO 1","PREPARAR","Averigua qué sabe. Que esté tranquilo."]}};
+const TS={r:0,log:[]};
+function renderText(v){const D=TX[L];TS.r=0;TS.log=[["k",D.k0]];
+ v.innerHTML=`<section class="scr tk"><div class="ph"></div><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div>
+ <div class="phone"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div class="scrn"><div class="sb"><b>9:05</b><span class="isl"></span><span class="ic">▂▄▆█ <em>▮▮▮▯</em></span></div><div class="hdr"><span class="bk">‹</span><div class="who"><img src="img/kevin.jpg" alt=""><b>Kevin</b><small>Text Message</small></div><span class="vc">📹</span></div><div class="msgs" id="msgs"></div><div class="ib"><span class="pl">+</span><span class="fld">iMessage</span><span class="mic">🎙</span></div></div></div><div class="opts" id="opts"></div></section>`;
+ sub(D.t[1]);draw();
+ function draw(){$("msgs").innerHTML=TS.log.map(m=>`<div class="m ${m[0]}">${m[1]}</div>`).join("");$("msgs").scrollTop=9999;
+  const o=$("opts");if(TS.r>=2){o.innerHTML="";return}const rr=D.r[TS.r];o.innerHTML=`<b class="l">${D.l}</b>${rr.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join("")}`;
+  o.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=rr[+b.dataset.i];TS.log.push(["y",x[0]]);o.innerHTML="";draw0();setTimeout(()=>{TS.log.push(["k",x[1]]);
+   if(x[2]){draw();const h=document.createElement("div");h.className="hint";h.textContent="💡 "+x[2];$("opts").prepend(h);sub(x[2])}else{TS.r++;sub("");draw();if(TS.r>=2)setTimeout(()=>stamp(D.st[0],D.st[1],D.st[2],()=>finish(0)),900)}},1100)})}
+ function draw0(){$("msgs").innerHTML=TS.log.map(m=>`<div class="m ${m[0]}">${m[1]}</div>`).join("")+`<div class="typing"><i></i><i></i><i></i></div>`;$("msgs").scrollTop=9999}}
+/* ---------- STOP 2: CLAW ---------- */
+const CL={en:{t:["DAY 1 · 7:40 A.M.","Grab the 6 steps, in order"],l:"YOUR SEQUENCE",g:"GRAB",steps:["Check plan & panel","Rig & lift","Set on the line","Clamp","Brace","Plumb & release"],dec:["Work fast","Eyeball the plumb","Skip the tag line"],
+ decoy:"Decoy! That's not a step.",wrong:n=>`Not yet: that's step ${n}.`,good:"✓ Step",st:["THE TASK","6 STEPS","Know them cold before you teach them."]},
+ es:{t:["DÍA 1 · 7:40 A.M.","Atrapa los 6 pasos, en orden"],l:"TU SECUENCIA",g:"ATRAPAR",steps:["Revisar plano y panel","Enganchar y levantar","Colocar en la línea","Grapas","Puntales","Aplomar y soltar"],dec:["Trabaja rápido","Plomo a ojo","Sin cuerda guía"],
+ decoy:"¡Trampa! Eso no es un paso.",wrong:n=>`Todavía no: ese es el paso ${n}.`,good:"✓ Paso",st:["LA TAREA","6 PASOS","Sábelos de memoria antes de enseñarlos."]}};
+function renderClaw(v){const D=CL[L];const W=1160,cols=["#f5b400","#ff8a3d","#5cc8ff","#7bd88f","#ff6fa8","#b39dff","#ffd166","#9be7e0","#f0a6ff"];
+ let items=[...D.steps.map((s,i)=>({s,i})),...D.dec.map(s=>({s,i:-1}))].sort(()=>Math.random()-.5);let next=0,cx=80,dir=1,busy=false,raf=0;
+ v.innerHTML=`<section class="scr cl"><div class="ttl"><small>${D.t[0]}</small><b class="cond">${D.t[1]}</b></div><div class="box" id="box"><div class="rail"></div><div class="claw" id="claw"><div class="cable" id="cab" style="height:40px"></div>
+ <svg class="head" id="head" viewBox="0 0 100 60" style="top:40px"><rect x="35" y="0" width="30" height="18" fill="#1b1d1f"/><path id="lg" d="M38 16 L14 52 M62 16 L86 52" stroke="#1b1d1f" stroke-width="9" stroke-linecap="round"/></svg></div>
+ ${items.map((it,k)=>`<div class="cap" id="cp${k}" style="left:${70+k*(W-140)/(items.length-1)}px;background:${cols[k%cols.length]}">${it.s}</div>`).join("")}</div>
+ <div class="msg" id="msg"></div><div class="seq"><b class="l">${D.l}</b>${D.steps.map((s,i)=>`<div id="sq${i}"><i>${i+1}</i>?</div>`).join("")}</div><button class="grab" id="grab">${D.g} ▼</button></section>`;
+ sub(D.t[1]);
+ const claw=$("claw"),cab=$("cab"),head=$("head"),box=$("box");
+ const loop=()=>{if(!document.body.contains(claw))return;if(!busy){cx+=dir*5;if(cx>W-60||cx<60)dir*=-1;claw.style.left=cx+"px"}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ const msg=(s,c)=>{$("msg").innerHTML=`<span style="color:${c}">${s}</span>`;setTimeout(()=>{const m=$("msg");if(m)m.innerHTML=""},1800)};
+ const anim=(from,to,ms,f)=>new Promise(r=>{const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/ms);f(from+(to-from)*k);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)});
+ const grab=async()=>{if(busy)return;busy=true;const bh=box.clientHeight;let best=-1,bd=1e9;items.forEach((it,k)=>{const el=$("cp"+k);if(!el||el.dataset.gone)return;const d=Math.abs(parseFloat(el.style.left)-cx);if(d<bd){bd=d;best=k}});
+  const depth=bh-40-190-40;await anim(40,depth,650,h=>{cab.style.height=h+"px";head.style.top=h+"px"});
+  if(best<0||bd>62){await anim(depth,40,500,h=>{cab.style.height=h+"px";head.style.top=h+"px"});busy=false;msg("…","#555");return}
+  const el=$("cp"+best),it=items[best];el.classList.add("held");const base=bh-20-170;
+  await anim(depth,40,650,h=>{cab.style.height=h+"px";head.style.top=h+"px";el.style.bottom=(bh-h-60-170)+"px"});
+  if(it.i===next){$("sq"+next).className="ok";$("sq"+next).innerHTML=`<i>${next+1}</i>${it.s}`;el.style.opacity=0;el.dataset.gone=1;msg(D.good+" "+(next+1),"#2e9e6b");voice(it.s);next++;
+   if(next===6){cancelAnimationFrame(raf);setTimeout(()=>stamp(D.st[0],D.st[1],D.st[2],()=>finish(1)),700)}}
+  else{await anim(parseFloat(el.style.bottom),20,420,b=>el.style.bottom=b+"px");el.classList.remove("held");el.classList.add("bad");setTimeout(()=>el.classList.remove("bad"),500);const s=it.i<0?D.decoy:D.wrong(it.i+1);msg(s,"#d24b2e");voice(s)}
+  busy=false};
+ $("grab").onclick=grab;document.onkeydown=e=>{if(S.scr==="claw"&&(e.code==="Space"||e.code==="ArrowDown")){e.preventDefault();grab()}}}
+
+/* ---------- frame ---------- */
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`translate(-50%,-50%) scale(${k})`}addEventListener("resize",fit);fit();
+const ring=document.createElement("div");ring.className="ring";document.body.appendChild(ring);addEventListener("pointermove",e=>{ring.style.left=e.clientX+"px";ring.style.top=e.clientY+"px"});
+render();
+</script></body></html>

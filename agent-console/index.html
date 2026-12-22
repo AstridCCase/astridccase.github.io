@@ -1,0 +1,314 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Agent Console</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1422;color:#e9f0f7;font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:10px 14px;max-width:1180px;margin:0 auto;height:100vh;height:100dvh}
+@media (max-width:820px){html,body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.call{height:70vh}}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#0f1b2d;border-bottom:4px solid #d9620b;padding:8px 16px}
+.brand{font-weight:900;letter-spacing:.12em;font-size:14px;color:#9fe3dc}
+.brand b{color:#fff}
+.live{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.dot{width:12px;height:12px;background:#ff4d4d;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.st{background:#13233a;border-top:5px solid #2b3d57;padding:6px 10px;font-size:13px;color:#8ea3bd;transition:.4s}
+.st b{display:block;font-size:15px;color:#c7d4e3}
+.st.on{border-top-color:#127878;background:#123236;color:#d7efec}.st.on b{color:#fff}
+.st.hot{border-top-color:#ffd23f;background:#3a3315;color:#fff3c4}.st.hot b{color:#ffd23f}
+.st.done{border-top-color:#127878;color:#9fb9b9}
+.call{background:#0f1b2d;border:1px solid #22344f;display:flex;flex-direction:column;min-height:0}
+.cust{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#13233a;border-bottom:1px solid #22344f;flex:0 0 auto}
+.av{width:44px;height:44px;background:#d9620b;color:#fff;font-weight:900;font-size:19px;display:grid;place-items:center}
+.cust .n{font-weight:800;font-size:17px}.cust .s{font-size:13px;color:#9fb0c6}
+.log{flex:1 1 auto;min-height:0;padding:14px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scroll-padding-bottom:18px}
+.msg{max-width:84%;padding:10px 14px;font-size:16px;line-height:1.45;opacity:0;transform:translateY(8px);animation:in .4s forwards;flex:0 0 auto}
+@keyframes in{to{opacity:1;transform:none}}
+.msg.c{background:#22344f;align-self:flex-start;border-left:4px solid #d9620b}
+.msg.a{background:#127878;align-self:flex-end;border-right:4px solid #9fe3dc}
+.msg.n{align-self:center;background:transparent;color:#ffd23f;font-size:14px;font-weight:800;letter-spacing:.1em;text-align:center;max-width:100%}
+.who{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;opacity:.8;margin-bottom:2px}
+.choices{padding:10px 16px 12px;border-top:1px solid #22344f;background:#0d1828;flex:0 0 auto}
+.q{font-weight:800;color:#ffd23f;font-size:15px;letter-spacing:.06em;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;background:#16263d;color:#fff;border:2px solid #2b3d57;font:inherit;font-size:15px;cursor:pointer}
+.opt:hover,.opt:focus-visible{border-color:#ffd23f;outline:none}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.card{background:#0f1b2d;border:1px solid #22344f;padding:12px 16px}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.14em;color:#9fb0c6;margin-bottom:6px}
+.big{font-size:30px;font-weight:900;line-height:1.1}
+.big.g{color:#4ade80}.big.r{color:#ff7a59}.big.y{color:#ffd23f}
+.sub{font-size:13px;color:#9fb0c6;margin-top:4px}
+.bar{height:14px;background:#1d2d45;margin-top:8px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#127878;transition:width 1s}
+.bar .goal{position:absolute;top:-4px;bottom:-4px;width:3px;background:#ffd23f}
+.trust i{background:#4ade80}
+.flash{animation:fl .9s}
+@keyframes fl{30%{background:#3a3315}}
+.end{position:fixed;inset:0;background:rgba(5,10,18,.86);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.endbox{background:#fff;color:#0f1b2d;max-width:640px;width:100%;border-top:10px solid var(--c);padding:20px 24px;max-height:calc(100vh - 32px);overflow:auto}
+.endbox .k{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--c)}
+.endbox h2{margin:4px 0 8px;font-size:24px}
+.endbox p{font-size:16px;line-height:1.5;margin:8px 0}
+.best{background:#e8f6ee;border-left:6px solid #0f7a3a;padding:10px 14px;margin:10px 0;font-size:16px;line-height:1.45}
+.best b{color:#0f7a3a}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.nums div{background:#f1f5f9;padding:10px;text-align:center;font-size:13px;color:#3d4b5c}
+.nums b{display:block;font-size:22px;color:#0f1b2d}
+.endbox button{background:#0f1b2d;color:#fff;border:0;padding:12px 18px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;margin-top:6px}
+.start{position:fixed;inset:0;background:#0b1422;display:grid;place-items:center;padding:16px;z-index:6}
+.startbox{max-width:640px;text-align:left}
+.startbox .k{color:#9fe3dc;font-weight:900;letter-spacing:.16em;font-size:14px}
+.startbox h1{font-size:clamp(28px,4vw,40px);margin:6px 0 10px}
+.startbox p{font-size:18px;line-height:1.5;color:#cfdbe8}
+.startbox .money{background:#13233a;border-left:6px solid #ffd23f;padding:12px 16px;margin:14px 0;font-size:17px}
+.startbox .money b{color:#ffd23f}
+.startbox button{background:#ffd23f;color:#0f1b2d;border:0;padding:14px 22px;font:inherit;font-weight:900;font-size:18px;cursor:pointer}
+[hidden]{display:none!important}
+<style>
+.rev{max-width:700px;width:100%}
+.rev table{width:100%;border-collapse:collapse;margin:14px 0;font-size:16px}
+.rev td{padding:10px 12px;border-bottom:1px solid #22344f;color:#e9f0f7}
+.rev td.ok{color:#4ade80;font-weight:900}.rev td.part{color:#ffd23f;font-weight:900}.rev td.no{color:#ff7a59;font-weight:900}
+.pz{background:#13233a;color:#fff;border:2px solid #9fe3dc;font:inherit;font-weight:900;font-size:14px;letter-spacing:.08em;padding:6px 14px;cursor:pointer}
+.pz:hover,.pz:focus-visible{border-color:#ffd23f;outline:none}
+.pz.on{background:#ffd23f;color:#0f1b2d;border-color:#ffd23f}
+.paused .dot{animation:none;opacity:.3}
+.pausedNote{align-self:center;background:#ffd23f;color:#0f1b2d;font-weight:900;font-size:14px;letter-spacing:.1em;padding:6px 14px}
+.coach{display:inline-block;background:#127878;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1em;padding:4px 10px;margin-bottom:8px}
+</style>
+<div class="start" id="start"><div class="startbox" id="startbox"></div></div>
+
+<div class="app">
+<div class="top"><div class="brand"><b>KEYSTONE</b> AGENT CONSOLE · <span id="callno">CALL 1 OF 3</span></div><div class="live"><button id="pause" class="pz" aria-pressed="false">⏸ PAUSE</button><span class="dot" id="dot"></span><span id="timer">00:00</span></div></div>
+<div class="steps" id="steps">
+<div class="st"><b>1 Greet</b>Name, warm</div><div class="st"><b>2 Confirm</b>Account number</div><div class="st"><b>3 Status</b>Clear, honest</div>
+<div class="st"><b>4 Discover</b>Ask, then paraphrase</div><div class="st"><b>5 Offer</b>One service that fits</div><div class="st"><b>6 Close</b>Next step</div>
+</div>
+<div class="call">
+<div class="cust"><div class="av" id="av">RD</div><div><div class="n" id="cn"></div><div class="s" id="cs"></div></div></div>
+<div class="log" id="log" aria-live="polite"></div>
+<div class="choices" id="choices" hidden></div>
+</div>
+<div class="side">
+<div class="card"><div class="lbl">ACCOUNT VALUE</div><div class="big y" id="acct"></div><div class="sub" id="order"></div></div>
+<div class="card" id="revCard"><div class="lbl">ADD-ON REVENUE THIS CALL</div><div class="big g" id="rev">$0</div></div>
+<div class="card" id="riskCard"><div class="lbl">ACCOUNT VALUE AT RISK</div><div class="big r" id="risk">$0</div><div class="sub" id="riskTxt">No known risk yet.</div></div>
+<div class="card"><div class="lbl">CUSTOMER TRUST</div><div class="bar trust"><i id="trust" style="width:60%"></i></div></div>
+<div class="card"><div class="lbl">TEAM ADD-ON RATE · GOAL 16%</div><div class="big" id="rate" style="font-size:24px">8.0%</div><div class="bar"><i id="rateBar" style="width:40%"></i><span class="goal" style="left:80%"></span></div></div>
+</div>
+</div>
+
+<div class="end" id="end" hidden><div class="endbox" id="endbox"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const log=$('log'),ch=$('choices');
+let t0,tick,rev=0,risk=0,trust=60,lastLen=0,who='ROSA',cur=0,rate=8.0;
+const results=[];
+const steps=[...document.querySelectorAll('.st')];
+function setVar(n,v){try{const p=window.parent&&window.parent.GetPlayer&&window.parent.GetPlayer();if(p)p.SetVar(n,v)}catch(e){}}
+function down(){log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight})}
+function step(n,hot){steps.forEach((s,i)=>{s.classList.remove('on','hot');if(i<n)s.classList.add('done');});const s=steps[n];if(s){s.classList.remove('done');s.classList.add(hot&&CALLS[cur].coach!=='off'?'hot':'on');}}
+function say(w,text,d){const wait=Math.max(d||0,lastLen?Math.max(1300,lastLen*32):(d||600));lastLen=text.replace(/<[^>]+>/g,'').length;return new Promise(r=>pwait(()=>{const m=document.createElement('div');m.className='msg '+w;m.innerHTML=(w==='n'?'':'<span class="who">'+(w==='c'?who:'YOU')+'</span>')+text;log.appendChild(m);down();setTimeout(down,420);r();},wait));}
+function money(el,v){$(el).textContent='$'+v.toLocaleString();$(el).parentNode.classList.remove('flash');void $(el).parentNode.offsetWidth;$(el).parentNode.classList.add('flash');}
+function setRisk(v,txt){risk=v;money('risk',v);if(txt)$('riskTxt').textContent=txt;}
+function setRev(v){rev=v;money('rev',v);}
+function setTrust(v){trust=Math.max(5,Math.min(100,v));$('trust').style.width=trust+'%';}
+function setRate(v){$('rate').textContent=v.toFixed(1)+'%';$('rateBar').style.width=Math.min(100,v/20*100)+'%';}
+function ask(q,opts){ch.innerHTML='<div class="q">'+q+'</div>';opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];b.onclick=()=>{ch.hidden=true;lastLen=0;down();o[1]();};ch.appendChild(b);});ch.hidden=false;down();ch.querySelector('button').focus();}
+let paused=false,secs=0;
+function pwait(fn,ms){let left=ms||0;const iv=setInterval(()=>{if(paused)return;left-=50;if(left<=0){clearInterval(iv);fn();}},50);}
+const later=(fn,ms)=>pwait(fn,ms||1500);
+function setPause(v){paused=v;const b=$('pause');b.textContent=v?'▶ RESUME':'⏸ PAUSE';b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);document.body.classList.toggle('paused',v);
+ const n=document.getElementById('pnote');if(v&&!n){const d=document.createElement('div');d.id='pnote';d.className='pausedNote';d.textContent='PAUSED · press RESUME when you are ready';log.appendChild(d);down();}else if(!v&&n){n.remove();}}
+$('pause').onclick=()=>setPause(!paused);
+
+/* tier: best | part | miss */
+function end(c,k,h,body,nums,tier){
+ clearInterval(tick);step(6);const C=CALLS[cur];
+ const gain=tier==='best'?2.7:tier==='part'?1.2:0;rate+=gain;setRate(rate);
+ results[cur]={name:C.short,tier,rev:rev};
+ setVar('Call'+(cur+1)+'Done',true);setVar('Call'+(cur+1)+'Best',tier==='best');
+ const last=cur===CALLS.length-1;
+ const e=$('endbox');e.style.setProperty('--c',c);
+ e.innerHTML='<div class="k">'+k+'</div><h2>'+h+'</h2>'+body+(tier==='best'?'':'<div class="best"><b>The best move:</b> '+C.best+'</div>')+
+ '<div class="nums"><div><b>'+nums[0]+'</b>add-on revenue</div><div><b>'+nums[1]+'</b>account at risk</div><div><b>'+nums[2]+'</b>customer trust</div></div>'+
+ '<button id="next">'+(last?'See your quarter-end review ▸':'Continue to call '+(cur+2)+' ▸')+'</button>';
+ $('end').hidden=false;
+ $('next').onclick=()=>{$('end').hidden=true;if(last){review();}else{cur++;intro();}};
+ $('next').focus();}
+
+function load(){const C=CALLS[cur];who=C.who;
+ $('callno').textContent='CALL '+(cur+1)+' OF '+CALLS.length;
+ $('av').textContent=C.init;$('cn').textContent=C.name;$('cs').textContent=C.sub;
+ $('acct').innerHTML=C.acct+'<span style="font-size:16px;color:#9fb0c6"> / year</span>';$('order').textContent=C.order;
+ rev=0;risk=0;$('rev').textContent='$0';$('risk').textContent='$0';$('riskTxt').textContent='No known risk yet.';setTrust(60);
+ log.innerHTML='';ch.hidden=true;ch.innerHTML='';lastLen=0;steps.forEach(s=>s.classList.remove('on','hot','done'));$('timer').textContent='00:00';}
+
+function intro(){load();const C=CALLS[cur];
+ $('startbox').innerHTML='<div class="k">KEYSTONE FREIGHT · CUSTOMER CARE · CALL '+(cur+1)+' OF '+CALLS.length+'</div>'+
+ '<h1>'+C.title+'</h1><span class="coach">'+C.coachTxt+'</span><p>'+C.brief+'</p><div class="money">'+C.money+'</div><button id="go">Take the call ▶</button>';
+ $('start').hidden=false;$('go').focus();
+ $('go').onclick=()=>{$('start').hidden=true;secs=0;setPause(false);clearInterval(tick);tick=setInterval(()=>{if(paused)return;secs++;const s=secs;$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);C.run();};}
+
+function review(){
+ const met=rate>=16;
+ const rows=results.map((r,i)=>'<tr><td>Call '+(i+1)+' · '+r.name+'</td><td class="'+(r.tier==='best'?'ok':r.tier==='part'?'part':'no')+'">'+(r.tier==='best'?'✓ Best move':r.tier==='part'?'◐ Partly':'✗ Missed')+'</td><td>$'+r.rev.toLocaleString()+'</td></tr>').join('');
+ const total=results.reduce((a,r)=>a+r.rev,0);
+ $('startbox').className='startbox rev';
+ $('startbox').innerHTML='<div class="k">QUARTER-END REVIEW</div><h1>Team add-on rate: '+rate.toFixed(1)+'%</h1>'+
+ '<p>'+(met?'You hit the 16% goal. ':'The goal is 16%. ')+'Add-on revenue across your three calls: <b style="color:#ffd23f">$'+total.toLocaleString()+'</b>.</p>'+
+ '<table>'+rows+'</table>'+
+ '<div class="money"><b>The pattern that worked on every call:</b> one open question, paraphrase what you heard, then ONE offer that fits.</div>'+
+ '<p><b style="color:#9fe3dc">Take it to the floor:</b> on your next status call, listen for one hint and ask about it. Keep the Add-On Services job aid open.</p>';
+ $('start').hidden=false;setVar('CourseComplete',true);setVar('FinalRate',Number(rate.toFixed(1)));}
+
+/* ---------- CALL 1 · Rosa Delmar ---------- */
+const call1={short:'Delmar Furniture',who:'ROSA',init:'RD',name:'Rosa Delmar · Delmar Furniture',sub:'Custom furniture maker · Account since 2019 · Shipment KF-40218',
+ acct:'$180,000',order:'This order: $40,000 custom hotel headboards',coach:'full',coachTxt:'COACHING: FULL',
+ title:'Your line is open.',brief:'You\'re a senior care agent. Every status call is a chance to hear what the customer really needs. You get one try on each call, then feedback, then the next call.',
+ money:'Keystone\'s goal: add-ons on status calls from <b>8% to 16%</b> in six months. That\'s about <b>$171,000 more a month</b>, and fewer lost accounts.',
+ best:'ask one open question, <i>“What’s riding on this shipment for you?”</i>, then paraphrase her worry and offer <b>Cargo Insurance at full value</b> ($340). Her words, “if one headboard arrives chipped, I lose them,” point to protection.',
+ run:async()=>{
+ step(0);await say('a','Good morning, Keystone Freight. I\'m Jordan. Who do I have the pleasure of helping today?',300);
+ step(1);await say('c','Hi, Rosa Delmar. I need to know where my shipment is. It\'s a $40,000 custom order for a hotel.');
+ await say('a','Of course, Mrs. Delmar. Could I have your account number, or the shipment number?');
+ await say('c','It\'s KF-40218.');
+ await say('a','Thank you. I have it right here.');
+ step(2);await say('a','It left Columbus this morning and arrives Thursday by noon.');
+ await say('c','Okay. Thursday. Good.');
+ step(3,true);
+ ask('STEP 4 · Rosa sounds tense. What do you say?',[
+  ['“Great! Is there anything else I can help you with today?”',async()=>{await say('a','Great! Is there anything else I can help you with today?',200);await say('c','No. Thanks.');step(5);
+   await say('n','TWO WEEKS LATER',1200);setRisk(180000,'Two headboards arrived chipped. Not insured at full value.');setTrust(20);
+   await say('c','Two headboards arrived chipped. The hotel canceled the rest of the contract. Why didn\'t anyone tell me about coverage?',1000);
+   later(()=>end('#b42318','CONSEQUENCE','The call was polite. The account is gone.','<p>Rosa gave you a hint ("for a hotel," a tense voice), but the call ended before you found out what it meant. A $6,400 damage claim, a canceled hotel contract and a $180,000 account at risk.</p>',['$0','$180,000','Low'],'miss'),1600);}],
+  ['“While I have you: we offer cargo insurance, delivery alerts, expedited shipping and a compliance desk.”',async()=>{await say('a','While I have you: we offer cargo insurance, delivery alerts, expedited shipping and a compliance desk.',200);setTrust(35);
+   await say('c','I called about my shipment, not a sales pitch. Just get it there.');step(5);
+   later(()=>end('#d9620b','CONSEQUENCE','You offered everything. She bought nothing.','<p>Listing every service before you know the need sounds like a script. Rosa stopped listening, and the one service she needed got lost in the list.</p>',['$0','Unknown','Dropping'],'miss'),1600);}],
+  ['“It sounds like a big order. What\'s riding on this shipment for you?”',async()=>{await say('a','It sounds like a big order. What\'s riding on this shipment for you?',200);setTrust(72);
+   await say('c','Honestly? Everything. It\'s the first order for a hotel group. If one headboard arrives chipped, I lose them.');
+   setRisk(180000,'Hint heard: damage = lost hotel client.');
+   await say('a','Just to make sure I understand: if a single piece arrives damaged, you could lose the hotel. Is that right?');
+   await say('c','Exactly. That\'s my biggest worry.');
+   step(4,true);
+   ask('STEP 5 · You heard the hint. Which ONE service do you offer?',[
+    ['Expedited Delivery: “I can move it up to Tuesday for $210.”',async()=>{await say('a','I can move it up to Tuesday for $210.',200);
+     await say('c','Faster doesn\'t help me if it shows up broken.');setRev(210);setTrust(55);
+     step(5);later(()=>end('#d9620b','CONSEQUENCE','A sale, but not her need.','<p>You earned $210, but Rosa\'s worry was damage, not speed. The shipment is still uninsured at full value, and you\'ve used your one offer on this call.</p>',['$210','$180,000','Medium'],'part'));}],
+    ['Cargo Insurance at full value: “For $340, the whole $40,000 is covered, so a damaged piece is never your loss.”',async()=>{await say('a','For $340, the whole $40,000 is covered at full value. If anything arrives damaged, it\'s replaced, not your loss.',200);
+     await say('c','Yes. Do that. That\'s exactly what I was worried about.');setRev(340);setRisk(0,'Protected: full-value coverage.');setTrust(92);
+     step(5);await say('a','Done. You\'ll get the coverage confirmation by email in five minutes. Thank you, Ms. Delmar.');
+     later(()=>end('#0f7a3a','RESULT','One question. One fitting offer. Account protected.','<p>Rosa told you what was really at stake, and you offered the one service that removed her worry. When a headboard did arrive scratched two weeks later, the replacement was covered and the hotel never knew.</p><p><b>Why it worked:</b> the open question (step 4) turned a status call into the reason she stays with Keystone.</p>',['$340','$0','High'],'best'),1400);}],
+    ['Delivery Alerts: “We can text you and the hotel at every stop.”',async()=>{await say('a','We can text you and the hotel at every stop.',200);
+     await say('c','That\'s nice, but it doesn\'t fix anything if a piece is damaged.');setRev(45);setTrust(55);
+     step(5);later(()=>end('#d9620b','CONSEQUENCE','Helpful, but it misses the risk.','<p>Alerts keep Rosa informed, but they don\'t protect her $40,000 order. The real risk, damage, is still on the table.</p>',['$45','$180,000','Medium'],'part'));}]]);
+  }]]);
+ }};
+
+/* ---------- CALL 2 · Northline Brewery ---------- */
+function seized(title,body,tier){return async()=>{step(5);await say('n','NEXT WEEK',1200);setRisk(28000,'New Jersey held the load: label permit missing.');setTrust(25);
+ await say('c','New Jersey held two pallets at the distributor. Our label approval wasn\'t filed there. Nobody at Keystone said a word.',1000);
+ later(()=>end('#b42318','CONSEQUENCE',title,body,['$0','$28,000','Low'],tier||'miss'),1600);};}
+const call2={short:'Northline Brewery',who:'BEN',init:'BO',name:'Ben Okafor · Northline Brewery',sub:'Craft brewery · Account since 2021 · Shipment KF-51907',
+ acct:'$96,000',order:'This order: 600 cases, $28,000, into 3 new states',coach:'light',coachTxt:'COACHING: LIGHTER',
+ title:'Line 2: Northline Brewery.',brief:'Ben\'s brewery is shipping beer outside Michigan for the first time. Listen for the hint. This call has a trade-off: he will push on price.',
+ money:'Keystone\'s margin matters too. A discount is revenue the company never gets back.',
+ best:'ask <i>“What worries you about it?”</i>, paraphrase that state paperwork could hold the load, offer the <b>Compliance Desk</b> ($450), and when he pushes on price, compare it to a $28,000 held load instead of cutting it.',
+ run:async()=>{
+ step(0);await say('a','Good afternoon, Keystone Freight, this is Jordan. Who am I speaking with?',300);
+ step(1);await say('c','Ben Okafor, Northline Brewery. Checking on shipment KF-51907.');
+ await say('a','Thanks, Mr. Okafor. I have it right here.');
+ step(2);await say('a','It\'s in Pittsburgh now. Ohio is delivered. Pennsylvania and New Jersey are tomorrow.');
+ await say('c','Good. First time we\'ve sold outside Michigan, so... fingers crossed.');
+ step(3,true);
+ ask('STEP 4 · What do you say?',[
+  ['“Great, you\'re all set. Anything else I can help with today?”',async()=>{await say('a','Great, you\'re all set. Anything else I can help with today?',200);await say('c','Nope. Thanks.');
+   seized('Polite call. Held load.','<p>Ben said “first time” and “fingers crossed.” That was the hint. Every state has its own beer label and permit rules, and one missing form stopped his load.</p>')();}],
+  ['“Since you\'re growing: we have insurance, alerts, expedited shipping and a compliance desk.”',async()=>{await say('a','Since you\'re growing: we have insurance, alerts, expedited shipping and a compliance desk.',200);setTrust(35);
+   await say('c','I don\'t have time for a list. Just deliver it.');step(5);
+   later(()=>end('#d9620b','CONSEQUENCE','You offered everything. He heard a list.','<p>The service he needed was in your list, but you never asked what worried him, so he had no reason to pick it.</p>',['$0','Unknown','Dropping'],'miss'),1600);}],
+  ['“First time out of state is a big step. What worries you about it?”',async()=>{await say('a','First time out of state is a big step. What worries you about it?',200);setTrust(72);
+   await say('c','Honestly? The paperwork. Every state has its own rules for beer labels and permits. If one state says no, my beer sits in a warehouse.');
+   setRisk(28000,'Hint heard: state rules could hold the load.');
+   await say('a','So the real risk isn\'t the trucking. It\'s a state holding the beer over paperwork. Is that right?');
+   await say('c','That\'s it exactly.');
+   step(4,true);
+   ask('STEP 5 · Which ONE service do you offer?',[
+    ['Expedited Delivery: “I can get New Jersey there tonight for $280.”',async()=>{await say('a','I can get New Jersey there tonight for $280.',200);
+     await say('c','Faster doesn\'t help if they won\'t accept it.');setRev(280);setTrust(55);
+     step(5);later(()=>end('#d9620b','CONSEQUENCE','A sale, but not his need.','<p>Speed can\'t fix a missing permit. You earned $280, but the load is still at risk in New Jersey.</p>',['$280','$28,000','Medium'],'part'));}],
+    ['Compliance Desk: “For $450, our team checks every state\'s permits and labels before the trucks roll.”',async()=>{await say('a','For $450, our compliance team checks every state\'s permits and labels before the trucks roll.',200);
+     await say('c','Four hundred fifty? For paperwork? That\'s steep. Can you do half?');setTrust(68);
+     ask('TRADE-OFF · Ben wants half off. What do you do?',[
+      ['“Sure, I\'ll do it for $225 to keep you happy.”',async()=>{await say('a','Sure, I\'ll do it for $225 to keep you happy.',200);
+       await say('c','Deal.');setRev(225);setRisk(0,'Protected, at half price.');setTrust(78);step(5);
+       later(()=>end('#d9620b','CONSEQUENCE','Right service. Half the margin.','<p>The load is protected, but Keystone earns $225 instead of $450, and Ben will expect half off next time. He pushed on price because he hadn\'t seen the value yet.</p>',['$225','$0','Good'],'part'));}],
+      ['“That\'s fair. Let me know if you change your mind.”',async()=>{await say('a','That\'s fair. Let me know if you change your mind.',200);await say('c','Will do.');
+       seized('You found the need, then let it walk away.','<p>You heard the risk and offered the right service, then dropped it at the first push on price.</p>')();}],
+      ['“I hear you. One held load costs you $28,000 and a new distributor. $450 checks all three states before the trucks leave.”',async()=>{await say('a','I hear you. One held load costs you $28,000 and a new distributor. $450 checks all three states before the trucks leave.',200);
+       await say('c','When you put it that way, $450 is cheap. Do it.');setRev(450);setRisk(0,'Protected: permits checked in all 3 states.');setTrust(90);
+       step(5);await say('a','Done. Our compliance team will call you within the hour.');
+       later(()=>end('#0f7a3a','RESULT','One question. One offer. Full price.','<p>Ben\'s worry was the paperwork. When he pushed on price, you tied the cost to his own risk instead of cutting it. New Jersey accepted the load, and Keystone kept its margin.</p><p><b>Why it worked:</b> value in the customer\'s own words beats a discount.</p>',['$450','$0','High'],'best'),1400);}]]);}],
+    ['Cargo Insurance: “For $300, the load is covered if anything happens.”',async()=>{await say('a','For $300, the load is covered if anything happens.',200);
+     await say('c','Does insurance cover a permit problem? I don\'t think so.');setRev(0);setTrust(50);
+     step(5);later(()=>end('#d9620b','CONSEQUENCE','Right idea, wrong risk.','<p>Cargo Insurance covers damage, not a state holding beer over paperwork. Ben said no, and his real risk is still open.</p>',['$0','$28,000','Medium'],'miss'));}]]);
+  }]]);
+ }};
+
+/* ---------- CALL 3 · Vantis Tech (no coaching) ---------- */
+function storm(title,body,tier){return async()=>{step(5);await say('n','FRIDAY, 4 P.M.',1200);setRisk(600000,'Storm delay: 300 laptops arrive Tuesday.');setTrust(15);
+ await say('c','A storm stopped the truck. Three hundred new hires start Monday with no laptops. My VP is asking why we use Keystone.',1000);
+ later(()=>end('#b42318','CONSEQUENCE',title,body,['$0','$600,000','Low'],tier||'miss'),1600);};}
+const call3={short:'Vantis Tech',who:'PRIYA',init:'PN',name:'Priya Nair · Vantis Tech',sub:'IT operations lead · Account since 2018 · Shipment KF-62344',
+ acct:'$600,000',order:'This order: 300 laptops, $360,000',coach:'off',coachTxt:'COACHING: OFF',
+ title:'Line 3: Vantis Tech.',brief:'Your biggest account. Priya is in a hurry and will tell you “no thanks.” No step hints on this call. You\'re on your own.',
+ money:'A $600,000 account. One missed need here costs more than a year of add-ons.',
+ best:'respect her two minutes with one question: <i>“If Friday slipped to Monday, what would that mean for you?”</i> Then offer <b>Expedited Delivery</b> with a guaranteed Thursday ($620), and when she says “no thanks,” repeat her own risk: 300 new hires on Monday.',
+ run:async()=>{
+ step(0);await say('a','Good morning, Keystone Freight, this is Jordan. Who am I speaking with?',300);
+ step(1);await say('c','Priya Nair, Vantis Tech. I\'ve got two minutes. Where are my laptops? KF-62344.');
+ step(2);await say('a','They\'re in Memphis and arrive Friday by 5 p.m.');
+ await say('c','Friday. Fine. And please, no offers today. I don\'t have time.');
+ step(3);
+ ask('Your move.',[
+  ['“Understood. Thanks for calling, Ms. Nair.”',async()=>{await say('a','Understood. Thanks for calling, Ms. Nair.',200);await say('c','Thanks.');
+   storm('You respected her time and missed her risk.','<p>“No offers” isn\'t “no need.” One quick question would have found that 300 people start on Monday.</p>')();}],
+  ['“It\'ll only take a minute: we have insurance, alerts, expedited shipping...”',async()=>{await say('a','It\'ll only take a minute: we have insurance, alerts, expedited shipping...',200);setTrust(25);
+   await say('c','I said no offers. I\'ll call back if I need something.');step(5);
+   later(()=>end('#d9620b','CONSEQUENCE','You ignored what she asked.','<p>She set a limit and you broke it. Trust dropped, and she hung up before you learned anything.</p>',['$0','Unknown','Low'],'miss'),1600);}],
+  ['“I\'ll be quick. If Friday slipped to Monday, what would that mean for you?”',async()=>{await say('a','I\'ll be quick. If Friday slipped to Monday, what would that mean for you?',200);setTrust(70);
+   await say('c','A disaster. Three hundred new hires start Monday at 8 a.m. No laptops, no work.');
+   setRisk(600000,'Hint heard: 300 new hires on Monday.');
+   await say('a','So Friday isn\'t just a date. It\'s 300 people ready to work on Monday morning. Right?');
+   await say('c','Right.');
+   step(4);
+   ask('Your move.',[
+    ['Delivery Alerts: “We\'ll text you at every stop for $45.”',async()=>{await say('a','We\'ll text you at every stop for $45.',200);
+     await say('c','Knowing it\'s late won\'t put laptops on desks.');setRev(45);setTrust(50);
+     storm('Informed, but not protected.','<p>Alerts told Priya the truck was stuck. They didn\'t get 300 laptops to Monday.</p>','part')();}],
+    ['Expedited Delivery: “For $620, we guarantee Thursday arrival, a full day of buffer.”',async()=>{await say('a','For $620, we guarantee Thursday arrival. That gives you a full day of buffer.',200);
+     await say('c','No thanks. We\'ve never had a late delivery.');setTrust(62);
+     ask('She said “no thanks.” Your move.',[
+      ['“Okay, no problem.”',async()=>{await say('a','Okay, no problem.',200);
+       storm('You heard the need, then let it go.','<p>You found the risk, then folded at the first “no thanks.” A “no” to an offer is often a “no” to the price, not to the need.</p>')();}],
+      ['“Honestly, weather delays happen all the time this season. You really should.”',async()=>{await say('a','Honestly, weather delays happen all the time this season. You really should.',200);setTrust(30);
+       await say('c','Now I\'m annoyed. No.');
+       storm('Pressure made her dig in.','<p>Arguing turned the offer into a sales pitch. Use her words, not yours.</p>')();}],
+      ['“Fair. You said 300 people start Monday at 8. For $620, a Friday storm can\'t change that.”',async()=>{await say('a','Fair. You said 300 people start Monday at 8. For $620, a Friday storm can\'t change that.',200);
+       await say('c','...Okay. You\'re right. Do it.');setRev(620);setRisk(0,'Protected: guaranteed Thursday.');setTrust(92);
+       step(5);await say('a','Done. Thursday by noon, guaranteed. I\'ll email the confirmation now.');
+       await say('n','FRIDAY, 4 P.M.',1200);
+       await say('c','A storm closed I-40 today. The laptops have been here since Thursday. Thank you.',1000);
+       later(()=>end('#0f7a3a','RESULT','Her words. Her risk. One offer.','<p>When she said “no thanks,” you didn\'t argue and you didn\'t fold. You repeated her own risk back to her. Friday\'s storm hit, and the laptops were already on 300 desks.</p><p><b>Why it worked:</b> one question found the real deadline, and her own words answered the objection.</p>',['$620','$0','High'],'best'),1400);}]]);}],
+    ['Cargo Insurance: “For $1,800, all $360,000 is covered.”',async()=>{await say('a','For $1,800, all $360,000 is covered.',200);
+     await say('c','Insurance doesn\'t get laptops on desks Monday. No.');setTrust(50);
+     storm('An expensive answer to the wrong risk.','<p>Priya\'s risk was time, not damage. She said no, and the Monday deadline was still unprotected.</p>')();}]]);
+  }]]);
+ }};
+
+const CALLS=[call1,call2,call3];
+intro();
+</script>
+
+</body></html>

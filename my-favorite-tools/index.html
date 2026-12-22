@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>My Favorite Tools</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}:root{color-scheme:light}body{margin:0;font-family:"Open Sans",Arial,sans-serif;background:#f4f8fb;color:#0f1b2d}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hd{background:#0f1b2d;color:#fff;padding:26px 26px;border-bottom:6px solid #d9620b}
+.hd small{color:#ffd23f;font-weight:700;letter-spacing:2px;font-size:15px}.hd h1{margin:6px 0 4px;font-size:clamp(28px,4vw,38px)}.hd p{margin:0;font-size:19px;color:#e6eef5}
+h2{font-size:24px;margin:30px 0 12px;border-left:8px solid #d9620b;padding-left:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.c{all:unset;box-sizing:border-box;display:block;cursor:pointer;perspective:1000px;aspect-ratio:1/1}
+.c:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+.in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.c.on .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:20px;display:flex;flex-direction:column}
+.f{color:#fff;justify-content:space-between}
+.f small{color:#ffd23f;font-weight:700;letter-spacing:2px;font-size:13px}.f b{font-size:27px;line-height:1.15}
+.f i{font-style:normal;font-size:13px;letter-spacing:1.5px;opacity:.85}
+.b{transform:rotateY(180deg);background:#fff;border:3px solid #0f1b2d;font-size:16px;line-height:1.45;justify-content:center;gap:8px}
+.b b{font-size:12px;letter-spacing:1.5px;color:#d9620b}
+.b p{margin:0}
+
+.tip{margin:14px 0 0;font-size:17px;color:#33465f}
+.end{background:#0f1b2d;color:#fff;border-left:10px solid #ffd23f;padding:22px 24px;margin-top:30px}.end strong{color:#ffd23f;font-size:24px}
+@media (prefers-reduced-motion:reduce){.in{transition:none}}
+</style><div class="wrap">
+<div class="hd"><small>MY TOOLKIT</small><h1>My favorite tools</h1><p>Tap a card to flip it. One card opens at a time.</p></div>
+<div id="out"></div>
+<p style="font-size:14px;color:#4b6380;margin-top:18px">By Astrid Case · astridcase.wordpress.com</p><div class="end"><strong>Tools change. The method doesn't.</strong><p style="font-size:19px;margin:8px 0 0">Every tool here serves one process: find the gap, design for practice, measure what changed.</p></div>
+</div>
+<script>
+const D=[["Building courses",[
+["#127878","MOST PRACTICAL","Rise 360","Articulate's web-based course builder. Courses work on any phone.","I build fast and add my own code blocks for simulations Rise can't do."],
+["#1b4f7f","ARTICULATE 360","Storyline 360","Articulate's tool for fully custom interactions.","Branching, variables and triggers let learners make real decisions and see real consequences."],
+["#0f1b2d","ARTICULATE 360","Review 360","Articulate's review and feedback space.","One link, and every SME comment lands on the exact slide. No email chains."],
+["#5b3fa0","AI COURSE BUILDER","Mindsmith","An AI-assisted course authoring tool.","Fast first drafts and structure, so I spend my time on practice and feedback."]]],
+["Media, voice and 360°",[
+["#d9620b","VIDEO","My phone","Short videos filmed on site.","Real places and real people feel true to learners. No studio needed."],
+["#b42318","VOICE","ElevenLabs","AI text-to-speech with natural voices.","One voice per character, so scenarios sound like a real conversation."],
+["#0f7a3a","360° WORLDS","Skybox AI","Creates 360° environments from a text description.","Learners can look around a workplace before they make a decision there."],
+["#1b4f7f","AI PARTNER","Claude","An AI assistant for drafts, code and ideas.","It speeds up building. I always check the content, and every design decision is mine."]]],
+["Platforms and projects",[
+["#127878","LMS","Moodle · Blackboard","Learning management systems for course delivery.","I've delivered courses in Blackboard at Boise State. Clean structure keeps learners on track."],
+["#0f1b2d","LMS","Cornerstone","A corporate learning and tracking platform.","It tracks completions, so managers can see who still needs to practice."],
+["#5b3fa0","AGILE","Jira","A tool for sprints and backlogs.","Every course task is visible: who owns it, what's next, what's blocked."],
+["#1b4f7f","ENTERPRISE","Lotus Notes","A team collaboration platform.","Shared documents and threads kept the whole team on the same page."]]],
+["What I love doing",[
+["#ffd23f","PROCESS","Needs assessment","Finding why performance breaks down before building anything.","Most problems aren't training problems. Finding the real cause saves time and money."],
+["#2fc3d8","DESIGN","Mind maps","Mapping from the business goal to what people must do.","It keeps every activity tied to a measurable result, so nothing is filler."],
+["#127878","PRACTICE","Scenarios","Realistic decisions with realistic consequences.","People learn by deciding, not by reading. Mistakes are safe here, not on the job."],
+["#d9620b","PROOF","Portfolios","Showing the work and the thinking behind it.","A good sample shows the problem, the decisions and the result."]]]];
+document.getElementById("out").innerHTML=D.map(([h,cards])=>`<h2>${h}</h2><div class="g">${cards.map(([bg,l,n,w,y])=>`<button class="c" aria-label="${n}: tap to flip"><div class="in"><div class="f" style="background:${bg};${bg==="#ffd23f"||bg==="#2fc3d8"?"color:#0f1b2d":""}"><small style="${bg==="#ffd23f"?"color:#0f1b2d":""}">${l}</small><b>${n}</b><i>🔁 TAP TO FLIP</i></div><div class="b"><b>WHAT IT IS</b><p>${w}</p><b>WHY I LOVE IT</b><p>${y}</p></div></div></button>`).join("")}</div>`).join("");
+const C=document.querySelectorAll(".c");C.forEach(c=>c.onclick=()=>{const was=c.classList.contains("on");C.forEach(x=>x.classList.remove("on"));if(!was)c.classList.add("on")});
+</script>
+
+</body></html>

@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read the Curve: Solar PV String Diagnostics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--navy:#1b4861;--green:#039c4c;--green2:#e3f4ea;--gold:#eac938;--gold2:#fbf3cf;--blue:#2082b2;--blue2:#e2f0f8;--ink:#26343b;--soft:#5c6b73;--gray:#f4f5f6;--line:#e2e6e9;--bad:#c8401e;--bad2:#fbe9e3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "Open Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance;color:var(--navy);font-weight:600}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#fff;z-index:30}
+.strip{height:6px;background:var(--green)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top .t{font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);letter-spacing:.02em;text-transform:uppercase}
+.top .pb{flex:1;max-width:380px;height:8px;background:var(--gray);border-radius:4px;overflow:hidden}
+.top .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .3s}
+.top .pc{font-size:13px;color:var(--soft);white-space:nowrap}
+.tb{border:0;background:var(--gray);border-radius:4px;padding:7px 12px;font-weight:700;font-size:14px;color:var(--navy)}
+.tb.menu{display:none}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
+nav{background:#fff;border-right:1px solid var(--line);position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto;padding:18px 12px}
+nav .lbl{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--soft);padding:0 10px 10px}
+nav button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:4px;font-size:15px;color:var(--ink)}
+nav button:hover{background:var(--gray)}
+nav button .n{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--gray);color:var(--navy)}
+nav button.done .n{background:var(--green);color:#fff}
+nav button.on{background:var(--green2);font-weight:700}
+nav button.on .n{background:var(--navy);color:#fff}
+@media(max-width:920px){.layout{grid-template-columns:1fr}nav{position:fixed;left:0;top:57px;width:280px;z-index:15;transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.15)}nav.open{transform:none}.tb.menu{display:inline-block}}
+main{padding-bottom:60px;background:#fff}
+/* cover (SEI band style: text left, photo right) */
+.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:linear-gradient(110deg,var(--navy) 0%,#14606e 45%,var(--green) 100%);color:#fff;min-height:260px}
+@media(max-width:760px){.cover{grid-template-columns:1fr}}
+.cover .tx{padding-block:34px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:24px;display:flex;flex-direction:column;justify-content:center}
+.cover .k{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.cover h1{color:#fff;font-size:clamp(34px,4.6vw,52px);text-transform:uppercase;margin-top:8px;font-weight:700}
+.cover p{color:#dbe9ee;margin:10px 0 0;max-width:46ch}
+.cover .ph{background-size:cover;background-position:center;min-height:220px}
+.sec{padding-block:34px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.sec.g{background:var(--gray)}
+.w{max-width:980px;margin:0 auto}
+.sec h2{font-size:clamp(28px,3.4vw,38px);text-transform:uppercase;font-weight:700;text-align:center}
+.sec .sub{text-align:center;color:var(--soft);margin:6px auto 22px;max-width:64ch}
+.sec h3{font-size:24px}
+.lead{font-size:18.5px}
+.intro{display:flex;gap:14px;align-items:flex-start;background:var(--blue2);border-radius:6px;padding:16px 18px}
+.intro b{font-family:Oswald,sans-serif;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;font-size:14px;display:block}
+.sum{background:var(--green2);border-left:6px solid var(--green);border-radius:0 6px 6px 0;padding:16px 18px}
+.sum b{font-family:Oswald,sans-serif;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.05em;font-size:14px;display:block}
+/* icon circle like SEI */
+.ci{width:58px;height:58px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 12px}
+.ci svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.cards,.cards.c3{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(27,72,97,.10);padding:24px 22px;text-align:center}
+.card h3{color:var(--green);font-size:24px;margin-bottom:8px}
+.card p,.card li{text-align:left;font-size:16px}
+.card ol{text-align:left;margin:0;padding-left:20px}.card li{margin-bottom:8px}
+.merrill{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-radius:6px;overflow:hidden}
+@media(max-width:700px){.merrill{grid-template-columns:1fr}}
+.merrill div{padding:14px 12px;color:#fff;text-align:center;font-size:15px}
+.merrill b{display:block;font-family:Oswald,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+.merrill div:nth-child(1){background:#1b4861}.merrill div:nth-child(2){background:#1a5d73}.merrill div:nth-child(3){background:#177a6a}.merrill div:nth-child(4){background:#0c8c57}.merrill div:nth-child(5){background:#039c4c}
+.btn{background:var(--gold);color:var(--navy);border:0;border-radius:3px;padding:13px 26px;font-family:Oswald,sans-serif;font-weight:600;font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.btn:hover{filter:brightness(.96)}
+.btn.gr{background:var(--green);color:#fff}
+.btn.ol{background:#fff;box-shadow:inset 0 0 0 2px var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.navrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:980px;margin:26px auto 0;padding-inline:20px}
+.credit{font-size:12px;color:var(--soft);margin-top:6px}
+/* timeline */
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl li{position:relative;padding:0 0 18px 54px}
+.tl li::before{content:"";position:absolute;left:19px;top:34px;bottom:0;width:3px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Oswald,sans-serif;font-size:18px}
+.tl li.here .dot{background:var(--gold);color:var(--navy);box-shadow:0 0 0 6px var(--gold2)}
+.tl b{display:block;font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);font-weight:600}
+.tl li.here b::after{content:" ← this course";color:#b08f00;font-size:15px}
+.tl.es li.here b::after{content:" ← este curso"}
+.phase{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-size:18px;margin:6px 0 12px}
+.callout{background:var(--gold2);border-radius:6px;padding:14px 16px;font-size:16px}
+/* circuit + widgets */
+.wid{background:#fff;border-radius:8px;box-shadow:0 2px 12px rgba(27,72,97,.12);padding:20px}
+.wid svg{width:100%;height:auto;display:block}
+.state{margin-top:12px;padding:12px 14px;border-radius:6px;font-weight:600}
+.state.on{background:var(--green2);color:#0b6b37}.state.off{background:var(--bad2);color:#9b2f14}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--navy)}
+.seg button{border:0;background:#fff;padding:9px 16px;font-weight:700;color:var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.read div{background:var(--gray);border-radius:6px;padding:10px;text-align:center}
+.read b{display:block;font-family:Oswald,sans-serif;font-size:30px;color:var(--navy);font-weight:600}
+.read span{font-size:13px;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--green)}
+.flow{stroke-dasharray:4 14;animation:fl .8s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-18}}
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool{background:#fff;border:0;border-radius:6px;box-shadow:0 2px 10px rgba(27,72,97,.10);padding:18px 12px 14px;text-align:center;border-top:4px solid transparent}
+.tool:hover{border-top-color:var(--gold)}
+.tool.on{border-top-color:var(--green);background:var(--green2)}
+.tool.seen .ck{opacity:1}
+.tool .ck{opacity:0;color:var(--green);font-weight:700;font-size:13px}
+.tool svg{width:64px;height:64px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool b{display:block;font-family:Oswald,sans-serif;font-size:18px;color:var(--navy);font-weight:600;margin-top:6px;line-height:1.15}
+.detail{margin-top:18px;background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(27,72,97,.14);overflow:hidden;animation:zoom .2s}
+.detail .hd{background:var(--navy);color:#fff;padding:12px 18px;font-family:Oswald,sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:12px}
+.detail .hd svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.detail .bd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px}
+@media(max-width:700px){.detail .bd{grid-template-columns:1fr}}
+.detail h4{font-family:Oswald,sans-serif;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.04em;font-size:15px;margin:0 0 4px}
+.detail ol{margin:0;padding-left:20px}.detail li{margin-bottom:6px;font-size:16px}
+.detail .spec{background:var(--blue2);border-radius:6px;padding:10px 12px;font-size:15.5px;margin-bottom:10px}
+.detail .bad{background:var(--bad2);border-radius:6px;padding:10px 12px;font-size:15.5px}
+/* gear */
+.gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.gear{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.gear{grid-template-columns:1fr}}
+.gi{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(27,72,97,.10);overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.gi .ic{padding:16px 0 6px}
+.gi .ic svg{width:56px;height:56px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gi b{font-family:Oswald,sans-serif;font-size:19px;color:var(--navy);font-weight:600}
+.gi p{font-size:14.5px;margin:4px 14px}
+.gi .r{font-size:12.5px;color:var(--blue);font-weight:700;margin:2px 10px 10px}
+.gi .no{margin-top:auto;background:var(--bad2);color:#9b2f14;font-size:14px;padding:8px 10px}
+/* clamp diagrams */
+.dg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.dg3{grid-template-columns:1fr}}
+.dgc{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(27,72,97,.10);overflow:hidden}
+.dgc .tag{padding:8px 12px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;font-size:16px}
+.dgc .tag.ok{background:var(--green)}.dgc .tag.no{background:var(--bad)}
+.dgc p{font-size:15px;margin:8px 12px 12px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin-top:12px;padding:0;list-style:none}
+@media(max-width:600px){.parts{grid-template-columns:1fr}}
+.parts li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px}
+.parts i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:6px;padding:12px 14px;box-shadow:0 1px 6px rgba(27,72,97,.08)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;display:grid;place-items:center}
+/* labeled graphic */
+.lg{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+.lg img{width:100%;display:block}
+.mk{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:pul 1.4s infinite;padding:0}
+.mk.seen{animation:none;opacity:.9}
+@keyframes pul{0%{box-shadow:0 0 0 0 rgba(255,255,255,.85)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.tip{position:absolute;z-index:3;background:#fff;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:14px 16px;font-size:15.5px;line-height:1.5;animation:zoom .2s;border-top:5px solid var(--green)}
+.tip b.t{display:block;font-family:Oswald,sans-serif;font-size:19px;color:var(--navy);font-weight:600;margin-bottom:2px}
+.tip .rule{display:block;margin-top:8px;font-size:13.5px;color:var(--blue);font-weight:700}
+.tip .x{position:absolute;right:8px;top:4px;border:0;background:none;font-size:22px;color:var(--soft)}
+.cnt{font-size:14px;color:var(--soft);margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips span{background:var(--gold2);color:#6e5a00;border-radius:3px;padding:3px 10px;font-size:13.5px;font-weight:700}
+.chips em{font-style:normal;font-weight:700;color:var(--navy);font-size:13.5px;padding:3px 0}
+.verd{margin-top:14px;padding:14px 16px;border-radius:6px}
+.verd.ok{background:var(--green2)}.verd.no{background:var(--bad2)}
+.verd b{display:block;font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.verd.ok b{color:var(--green)}.verd.no b{color:var(--bad)}
+.half{max-width:460px;margin:0 auto}
+/* hunt */
+.howto{background:var(--gold2);border-radius:6px;padding:16px 18px}
+.howto h3{font-size:20px;text-transform:uppercase}
+.howto ol{margin:6px 0 0;padding-left:22px}
+.hunt{position:relative;border-radius:8px;overflow:hidden;cursor:crosshair;user-select:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.hunt img{width:100%;display:block;pointer-events:none}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;z-index:2}
+.hud span{background:rgba(27,72,97,.9);color:#fff;border-radius:3px;padding:6px 10px;font-weight:700;font-size:14px}
+.ring{position:absolute;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;border:4px solid;pointer-events:none;animation:zoom .25s}
+.miss{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:rgba(200,64,30,.75);pointer-events:none;animation:fade 1s forwards}
+.guide{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(234,201,56,.35);border:3px dashed var(--gold);animation:pul 1.1s infinite;pointer-events:none}
+@keyframes fade{to{opacity:0}}
+.found{display:grid;gap:8px;margin-top:12px}
+.found div{display:flex;gap:10px;align-items:center;font-size:15.5px;background:#fff;border-radius:6px;padding:8px 12px;box-shadow:0 1px 6px rgba(27,72,97,.08)}
+.found i{width:14px;height:14px;border-radius:50%;flex:none}
+.found em{margin-left:auto;font-style:normal;font-size:13px;color:var(--blue);font-weight:700}
+/* meter */
+.meterwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:680px){.meterwrap{grid-template-columns:1fr}}
+.meter{background:#f2b705;border-radius:18px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.2);max-width:220px;margin:0 auto}
+.meter .lcd{background:#cfe0c3;border-radius:6px;padding:12px 10px;font-family:"Courier New",monospace;font-weight:700;font-size:34px;color:#1c2a14;text-align:right;letter-spacing:.02em;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.meter .lcd small{display:block;font-size:12px;text-align:left;font-family:"Open Sans",sans-serif}
+.meter .dial{width:80px;height:80px;border-radius:50%;background:#2b2b2b;margin:14px auto 6px;position:relative;box-shadow:0 3px 0 #000}
+.meter .dial::after{content:"";position:absolute;left:50%;top:8px;width:6px;height:30px;background:#f2b705;transform:translateX(-50%) rotate(-30deg);transform-origin:50% 32px;border-radius:3px}
+.meter .lab{text-align:center;font-size:12px;font-weight:700;color:#2b2b2b}
+.meter .jacks{display:flex;justify-content:space-around;margin-top:8px}
+.meter .jacks i{width:18px;height:18px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 4px #444}
+.meter .jacks i.r{box-shadow:inset 0 0 0 4px #c8401e}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:520px){.opts4{grid-template-columns:1fr}}
+.opts4 button{border:2px solid var(--line);background:#fff;border-radius:6px;padding:12px;font-weight:700;font-size:15.5px;color:var(--navy);text-align:left}
+.opts4 button:hover{border-color:var(--green)}
+.calc{font-family:"Courier New",monospace;background:var(--navy);color:#e6f2f7;border-radius:6px;padding:14px 16px;font-size:16px;white-space:pre;overflow-x:auto}
+/* quiz */
+.qz{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(27,72,97,.10);padding:18px;margin-bottom:16px;border-left:5px solid var(--green)}
+.qz .n{font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.06em;color:var(--green)}
+.qz p{font-weight:700;margin:4px 0 10px}
+.qz label{display:flex;gap:10px;align-items:flex-start;background:var(--gray);border-radius:4px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:16px}
+.qz label:has(input:checked){background:var(--blue2);box-shadow:inset 0 0 0 2px var(--blue)}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-radius:6px;padding:18px;background:linear-gradient(110deg,var(--navy),var(--green));color:#fff;margin-bottom:16px}
+.score .big{font-family:Oswald,sans-serif;font-size:52px;font-weight:700;color:var(--gold)}
+/* checklist */
+.chk{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(27,72,97,.12);max-width:680px;margin:0 auto}
+.chk .hd{background:var(--green);color:#fff;padding:12px 18px;font-family:Oswald,sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.05em}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-bottom:1px solid var(--line);font-size:16.5px;cursor:pointer}
+.chk label:last-child{border-bottom:0}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--green)}
+.chk small{display:block;color:var(--blue);font-weight:700;font-size:13px}
+.disc{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:26px}
+/* feedback layer */
+.dim{position:fixed;inset:0;background:rgba(15,30,40,.6);display:grid;place-items:center;z-index:40;padding:16px}
+.pop{background:#fff;max-width:560px;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:zoom .22s ease-out}
+@keyframes zoom{from{transform:scale(.86);opacity:0}}
+.pop .bh{padding:12px 18px;color:#fff;font-family:Oswald,sans-serif;font-size:21px;letter-spacing:.02em;background:var(--navy)}
+.pop.ok .bh{background:var(--green)}.pop.bad .bh{background:var(--bad)}
+.pop .bd{padding:16px 18px 4px;font-size:16.5px}
+.pop .bd p{margin:0 0 10px}
+.pop .opts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.pop .opts button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:4px;padding:10px 12px;font-size:16px}
+.pop .opts button:hover{border-color:var(--green)}
+.pop .ft{padding:8px 18px 18px;text-align:right}
+.rule2{font-size:13.5px;color:var(--blue);font-weight:700}
+
+/* ===== v3 components ===== */
+.frame-h{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.frame-h .tagk{font-family:Oswald,sans-serif;font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--navy);border-radius:3px;padding:3px 10px}
+.frame-h .tagk.ex{background:var(--green)}.frame-h .tagk.nx{background:var(--bad)}.frame-h .tagk.pr{background:var(--blue)}.frame-h .tagk.ck{background:#b08f00}.frame-h .tagk.sm{background:var(--green)}
+.road{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px 0 0}
+.road span{font-family:Oswald,sans-serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:#fff;color:var(--soft);box-shadow:0 1px 4px rgba(27,72,97,.12)}
+.road span.on{background:var(--gold);color:var(--navy)}
+.road span.dn{background:var(--green);color:#fff}
+/* flip / swivel cards */
+.flips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.flips.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flips.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.flips.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.flips.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flips,.flips.f3,.flips.f4{grid-template-columns:1fr}}
+.flip{border:0;padding:0;background:none;perspective:1200px;text-align:center;min-height:var(--fh,260px)}
+.flip .in{position:relative;width:100%;height:100%;min-height:var(--fh,260px);transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:8px}
+.flip .fr{background:#fff;box-shadow:0 3px 14px rgba(27,72,97,.12);border-top:6px solid var(--green)}
+.flip .fr .tap{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center}
+.flip .fr .tap::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);animation:bl 1.3s infinite}
+@keyframes bl{50%{opacity:.2}}
+.flip .bk{transform:rotateY(180deg);background:linear-gradient(140deg,var(--navy),#16616f 60%,var(--green));color:#fff;justify-content:flex-start;padding-top:22px;text-align:center}
+.flip .bk .ci{background:var(--gold);margin:0 auto 6px}
+.flip .bk .ci svg{stroke:var(--navy)}
+.flip .bk h3{color:#fff;font-size:21px;text-transform:uppercase}
+.flip .bk p,.flip .bk li{color:#e6f0f3;font-size:15px;text-align:left;margin:0}
+.flip .bk ol,.flip .bk ul{margin:4px 0 0;padding-left:20px;text-align:left}
+.flip .bk li{margin-bottom:5px}
+.flip .bk .gold{color:var(--gold);font-weight:700}
+.flip h3{font-size:22px}
+.flip .big{font-family:Oswald,sans-serif;font-size:46px;color:var(--gold);font-weight:700;line-height:1}
+.flip .fr .ci{margin-bottom:4px}
+.flip .fr svg.tl{width:64px;height:64px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flip .bk svg.tl{width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* wipe reveal */
+.wipe{position:relative;overflow:hidden;border-radius:8px;margin-top:14px;min-height:96px}
+.wipe .under{padding:16px 18px;border-radius:8px}
+.wipe.ok .under{background:var(--green2)}.wipe.no .under{background:var(--bad2)}
+.wipe .under b{display:block;font-family:Oswald,sans-serif;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.wipe.ok .under b{color:var(--green)}.wipe.no .under b{color:var(--bad)}
+.wipe .cov{position:absolute;inset:0;border:0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:Oswald,sans-serif;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:#fff;transition:transform .7s cubic-bezier(.6,0,.2,1)}
+.wipe.ok .cov{background:repeating-linear-gradient(135deg,var(--green) 0 18px,#08a457 18px 36px)}
+.wipe.no .cov{background:repeating-linear-gradient(135deg,var(--bad) 0 18px,#d44b27 18px 36px)}
+.wipe .cov::after{content:"→";font-size:24px;animation:nudge 1s infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.wipe.open .cov{transform:translateX(102%)}
+/* step reveal */
+.reveal{display:grid;gap:10px}
+.reveal .rs{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:6px;padding:12px 14px;box-shadow:0 1px 6px rgba(27,72,97,.08);animation:slidein .45s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateX(-24px)}}
+.reveal .rs i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+.reveal .rs.here i{background:var(--gold);color:var(--navy)}
+/* order game */
+.ord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.ord{grid-template-columns:1fr}}
+.ord .pool,.ord .slots{display:flex;flex-direction:column;gap:8px}
+.ord .it{border:2px solid var(--line);background:#fff;border-radius:6px;padding:11px 12px;text-align:left;font-size:15.5px;font-weight:600;color:var(--navy)}
+.ord .it:hover{border-color:var(--green)}
+.ord .it.used{opacity:.3;pointer-events:none}
+.ord .it.hint{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold2);animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 8px var(--gold2)}}
+.ord .sl{display:flex;gap:10px;align-items:center;min-height:50px;border:2px dashed #c7d2d9;border-radius:6px;padding:8px 12px;font-size:15.5px;background:#fff}
+.ord .sl i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:13px}
+.ord .sl.f{border-style:solid;border-color:var(--blue);background:var(--blue2)}
+.ord .sl.ok{border-color:var(--green);background:var(--green2)}.ord .sl.er{border-color:var(--bad);background:var(--bad2)}
+/* match */
+.matchq{background:#fff;border-radius:8px;box-shadow:0 3px 14px rgba(27,72,97,.12);padding:20px;text-align:center}
+.matchq .task{font-family:Oswald,sans-serif;font-size:24px;color:var(--navy);margin:6px 0 16px;animation:slidein .4s}
+.matchq .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.matchq .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.matchq .grid button{border:2px solid var(--line);background:#fff;border-radius:6px;padding:10px 6px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.matchq .grid button:hover{border-color:var(--green);background:var(--green2)}
+.matchq .grid svg{width:40px;height:40px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 4px}
+/* targets */
+.target{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.target .goal{font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);background:var(--gold2);border-radius:6px;padding:8px 14px}
+.target .goal.done{background:var(--green2);color:var(--green)}
+/* carousel */
+.car{position:relative}
+.car .cnav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.car .dots{display:flex;gap:6px}
+.car .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.car .dots i.on{background:var(--green)}
+.slide{animation:slidein .45s ease-out}
+/* check */
+.ckq{background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(27,72,97,.10);padding:18px;margin-bottom:14px;border-left:6px solid var(--gold)}
+.ckq p{font-weight:700;margin:0 0 10px}
+.ckq .ops{display:grid;gap:8px}
+.ckq .ops button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:6px;padding:10px 12px;font-size:16px}
+.ckq .ops button:hover{border-color:var(--green)}
+.ckq.done{border-left-color:var(--green);opacity:.85}
+.ckq .ans{margin-top:8px;font-weight:700;color:var(--green)}
+.locked{text-align:center;color:var(--soft);font-size:15px;padding:12px;border:2px dashed var(--line);border-radius:8px}
+/* compare (competitive) */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:8px;overflow:hidden;box-shadow:0 3px 14px rgba(27,72,97,.12);margin-top:18px}
+.vs > div{padding:16px 18px}
+.vs .a{background:#eef0f2}.vs .b{background:#fff}
+.vs h3{font-size:19px;text-transform:uppercase;margin-bottom:8px}
+.vs .a h3{color:var(--soft)}
+.vs ul{margin:0;padding-left:18px}.vs li{margin-bottom:6px;font-size:15.5px}
+.vs .a li{color:var(--soft)}
+@media(max-width:600px){.vs{grid-template-columns:1fr}}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.map{grid-template-columns:1fr}}
+.map button{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:#fff;border-radius:6px;padding:12px 14px;box-shadow:0 1px 6px rgba(27,72,97,.10)}
+.map button:hover{box-shadow:0 0 0 2px var(--green)}
+.map i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+.map b{display:block;font-family:Oswald,sans-serif;font-size:18px;color:var(--navy);font-weight:600}
+.map span{font-size:14px;color:var(--soft)}
+
+/* ===== simulations ===== */
+.simbox{background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(27,72,97,.16);overflow:hidden}
+.simbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--navy);color:#fff}
+.simbar .seg{box-shadow:inset 0 0 0 2px #fff}
+.simbar .seg button{background:transparent;color:#fff}
+.simbar .seg button.on{background:var(--gold);color:var(--navy)}
+.simbar .ctr{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.simbar .ctr span{background:rgba(255,255,255,.12);border-radius:4px;padding:6px 10px;font-weight:700;font-size:14px}
+.simbar .ctr b{font-family:Oswald,sans-serif;font-size:18px;color:var(--gold);margin-left:4px}
+.simbar .ctr .cost b{color:#ff9d7d}
+.stage{position:relative;overflow:hidden;background:#000}
+.stage img{width:100%;display:block;transition:filter .6s}
+.stage.dark img{filter:saturate(.6) brightness(.8)}
+.scrub{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--gray)}
+.scrub .play{width:46px;height:46px;border-radius:50%;border:0;background:var(--gold);color:var(--navy);font-size:20px;font-weight:700;flex:none}
+.scrub input{flex:1}
+.scrub .mo{font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);min-width:110px;text-align:right}
+.ticks{display:flex;justify-content:space-between;padding:0 14px 10px 72px;background:var(--gray);font-size:12px;color:var(--soft)}
+.ticks i{font-style:normal;position:relative}
+.ticks i.ev::before{content:"";position:absolute;left:50%;top:-14px;width:10px;height:10px;border-radius:50%;background:var(--bad);transform:translateX(-50%)}
+.ticks i.ev.okv::before{background:var(--green)}
+.evlabel{position:absolute;left:12px;top:12px;max-width:60%;background:rgba(27,72,97,.92);color:#fff;border-radius:6px;padding:10px 12px;font-size:15px;font-weight:600;animation:slidein .4s;z-index:4}
+.evlabel.bad{background:rgba(200,64,30,.95)}.evlabel.good{background:rgba(3,156,76,.95)}
+/* falling wrench */
+.wrench{position:absolute;width:96px;height:96px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:translate(-50%,-50%);animation:fall 1.1s cubic-bezier(.5,0,.9,.6) forwards;z-index:3}
+.wrench svg{width:100%;height:100%;stroke:#eef2f4;stroke-width:7;stroke-linecap:round;fill:none}
+@keyframes fall{0%{transform:translate(-50%,-420%) rotate(0)}85%{transform:translate(-50%,-50%) rotate(540deg)}100%{transform:translate(-50%,-50%) rotate(560deg)}}
+.boom{position:absolute;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,80,.95),rgba(255,120,40,.6) 40%,rgba(255,120,40,0) 70%);animation:boom .7s .95s both;z-index:2}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+/* wind */
+.wind{position:absolute;inset:0;pointer-events:none;z-index:2}
+.wind i{position:absolute;left:-30%;height:4px;width:28%;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));animation:gust 1.4s linear infinite}
+@keyframes gust{to{left:110%}}
+/* sparks */
+.spark{position:absolute;transform:translate(-50%,-50%);width:90px;height:90px;z-index:3}
+.spark i{position:absolute;left:50%;top:50%;width:4px;height:18px;background:#ffd23f;border-radius:2px;transform-origin:50% 0;animation:spk .45s infinite}
+@keyframes spk{0%{opacity:1;height:4px}100%{opacity:0;height:34px}}
+.spark::after{content:"";position:absolute;inset:25%;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe46b 35%,rgba(255,140,0,0) 70%);animation:flick .15s infinite alternate}
+@keyframes flick{from{opacity:.4;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+.smoke{position:absolute;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(90,90,90,.7),rgba(90,90,90,0) 70%);animation:smoke 2.2s infinite;z-index:2}
+@keyframes smoke{0%{transform:translate(-50%,-50%) scale(.5);opacity:.9}100%{transform:translate(-50%,-260%) scale(2.2);opacity:0}}
+/* insets */
+.inset{position:absolute;right:12px;bottom:12px;width:min(260px,42%);background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;z-index:4;animation:zoom .3s}
+.inset .ih{padding:6px 10px;font-family:Oswald,sans-serif;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--navy)}
+.inset .ih.bad{background:var(--bad)}.inset .ih.good{background:var(--green)}
+.inset svg{display:block;width:100%;height:auto}
+.inset .lift{animation:lift 1.6s ease-in forwards;transform-origin:320px 90px}
+@keyframes lift{0%{transform:rotate(0)}100%{transform:rotate(-24deg) translate(10px,-40px)}}
+.inv{position:absolute;right:12px;top:12px;width:150px;border-radius:8px;background:#e9edf0;border:3px solid #9aa6ae;padding:8px;z-index:4;font-family:"Courier New",monospace;font-weight:700;font-size:12px;text-align:center;animation:zoom .3s}
+.inv .scr{background:#1c2a14;color:#9ff2b6;border-radius:4px;padding:8px 4px;min-height:38px}
+.inv.bad .scr{background:#3a0d05;color:#ff8a6b;animation:blink .6s infinite}
+@keyframes blink{50%{opacity:.4}}
+.inv .lbl2{font-family:Oswald,sans-serif;font-size:13px;color:var(--navy);margin-top:4px}
+.badge{position:absolute;transform:translate(-50%,-50%);background:var(--green);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;animation:pop2 .5s;z-index:4;white-space:nowrap}
+@keyframes pop2{0%{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1)}}
+.qmark{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:5px solid #fff;background:var(--gold);color:var(--navy);font-family:Oswald,sans-serif;font-size:38px;font-weight:700;display:grid;place-items:center;animation:pul 1s infinite;z-index:5;cursor:pointer}
+/* wiring sim */
+.wire{background:#eef6fb}
+.wire svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.wire .mod{cursor:pointer}
+.wire .mod rect.body{fill:#1f3f5f;stroke:#aab6c0;stroke-width:3;transition:fill .3s}
+.wire .mod.rev rect.body{fill:#5b2a4a}
+.wire .mod.hot rect.body{fill:#b33a1a;animation:hot .5s infinite alternate}
+@keyframes hot{to{fill:#ff6a2b}}
+.wire .mod .flipg{transition:transform .5s;transform-box:fill-box;transform-origin:center}
+.wire .jack{fill:#fff;stroke:#1b4861;stroke-width:3}
+.wire .plug{cursor:grab}
+.wire .plug circle{fill:var(--gold);stroke:#1b4861;stroke-width:3}
+.wire .plug.mated circle{fill:var(--green)}
+.wire .plug.loose circle{animation:wob 1s infinite}
+@keyframes wob{50%{r:13}}
+.wire .w{fill:none;stroke:#1b4861;stroke-width:4;stroke-linecap:round}
+.wire .w.pos{stroke:#c8401e}
+.wire.live .w.flow,.wire.live .hr{stroke:#ffd000;stroke-dasharray:8 10;animation:fl .5s linear infinite}
+.wire .house rect.win{fill:#c7d2d9;transition:fill .4s}
+.wire.live .house rect.win{fill:#ffd23f}
+.wire .lever{cursor:grab}
+.wiregrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:0;align-items:start}.wiregrid .wire{border-radius:0 0 0 10px}
+@media(max-width:760px){.wiregrid{grid-template-columns:1fr}}
+.wirepanel{padding:14px;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.goal2{background:var(--gold2);border-radius:6px;padding:10px 12px;font-size:15px;font-weight:600}
+.checklist2{list-style:none;margin:0;padding:0;font-size:14.5px}
+.checklist2 li{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.checklist2 li::before{content:"○";color:var(--soft);font-weight:700}
+.checklist2 li.ok::before{content:"✓";color:var(--green)}
+.outcome{font-family:"Open Sans",sans-serif;border-radius:6px;padding:12px;font-size:15px;font-weight:600;animation:zoom .3s}
+.outcome.good{background:var(--green2);color:#0b6b37}.outcome.bad{background:var(--bad2);color:#9b2f14}.outcome.warn{background:var(--gold2);color:#6e5a00}
+.outcome>b:first-child{display:block;font-family:Oswald,sans-serif;font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.mini{font-size:13px;color:var(--soft)}
+/* race */
+.race{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 6px 20px rgba(27,72,97,.14)}
+.race .rl{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:10px;align-items:center;margin-bottom:8px;font-weight:700}
+.race .rb{height:18px;background:var(--gray);border-radius:9px;overflow:hidden}
+.race .rb i{display:block;height:100%;border-radius:9px;transition:width .1s linear}
+.race b{font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);text-align:right}
+/* ===== color and pop ===== */
+.strip{height:6px;background:linear-gradient(90deg,var(--green),var(--blue) 50%,var(--gold))}
+.cover{position:relative;background:radial-gradient(circle at 92% -10%,rgba(234,201,56,.55),rgba(234,201,56,0) 42%),linear-gradient(115deg,#123a52 0%,#1b4861 30%,#2082b2 65%,#039c4c 100%)}
+.cover h1{text-shadow:0 3px 18px rgba(0,0,0,.25)}
+.cover .k{display:inline-block;background:rgba(234,201,56,.16);border:1px solid rgba(234,201,56,.6);border-radius:999px;padding:4px 12px;width:max-content;max-width:100%}
+.sec.g{background:linear-gradient(180deg,#eef7fb 0%,#f2faf5 100%)}
+.sec h2{position:relative;padding-bottom:12px}
+.sec h2::after{content:"";position:absolute;left:50%;bottom:0;width:84px;height:5px;border-radius:3px;transform:translateX(-50%);background:linear-gradient(90deg,var(--green),var(--blue),var(--gold))}
+.btn{border-radius:6px;box-shadow:0 4px 0 #b99a14,0 8px 18px rgba(234,201,56,.35);transition:transform .12s,box-shadow .12s;background:linear-gradient(180deg,#f3d955,#eac938)}
+.btn:hover{transform:translateY(-2px);filter:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b99a14}
+.btn.gr{background:linear-gradient(180deg,#14b45f,#039c4c);box-shadow:0 4px 0 #02703a,0 8px 18px rgba(3,156,76,.3)}
+.btn.ol{background:#fff;box-shadow:inset 0 0 0 2px var(--navy),0 4px 12px rgba(27,72,97,.12)}
+.flips .flip:nth-child(4n+1) .fr{border-top-color:var(--green)}
+.flips .flip:nth-child(4n+2) .fr{border-top-color:var(--blue)}
+.flips .flip:nth-child(4n+3) .fr{border-top-color:var(--gold)}
+.flips .flip:nth-child(4n+4) .fr{border-top-color:var(--bad)}
+.flip .fr{border-top-width:8px;transition:transform .2s,box-shadow .2s}
+.flip:hover .fr{transform:translateY(-4px);box-shadow:0 12px 28px rgba(27,72,97,.2)}
+.flips .flip:nth-child(4n+2) .bk{background:linear-gradient(140deg,#1b4861,#2082b2)}
+.flips .flip:nth-child(4n+3) .bk{background:linear-gradient(140deg,#1b4861,#14606e 50%,#b08f00)}
+.flips .flip:nth-child(4n+4) .bk{background:linear-gradient(140deg,#1b4861,#7a2f3a 60%,#c8401e)}
+.road span{font-weight:600}
+.road span.on{background:linear-gradient(90deg,#f3d955,#eac938);animation:pulse2 1.6s infinite}
+.road span.dn{background:linear-gradient(90deg,var(--green),#14b45f)}
+.frame-h .tagk{font-size:15px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.ckq{border-left-width:8px}
+.ckq .ops button:hover{background:var(--blue2);border-color:var(--blue)}
+.howto{background:linear-gradient(120deg,#fff6cf,#fffbe8);border:2px solid #f3e08a}
+.callout{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;box-shadow:0 8px 20px rgba(27,72,97,.25)}
+.callout b{color:var(--gold);font-family:Oswald,sans-serif;font-size:20px;letter-spacing:.04em}
+.sum{background:linear-gradient(120deg,var(--green2),#eaf6fb)}
+.vs .b{background:linear-gradient(160deg,#fff,#eaf7f0)}
+.vs .b h3{color:var(--green)}
+.hunt{box-shadow:0 10px 28px rgba(27,72,97,.28)}
+.chk .hd{background:linear-gradient(90deg,var(--green),var(--blue))}
+.szgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+@media(max-width:760px){.szgrid{grid-template-columns:1fr}}
+.szviz{background:#fff}.szviz svg{display:block;width:100%;height:auto}
+.gauge{padding:10px 14px 14px}
+.gauge .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-weight:700}
+.gauge .gl span:nth-child(2){margin-left:20%}
+.gauge .gb{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#e3f4ea,#039c4c 50%,#eac938 80%);overflow:hidden}
+.gauge .gb i{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(200,64,30,.55) 0 8px,rgba(200,64,30,.3) 8px 16px)}
+.gauge .gb b{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:var(--navy);border-radius:3px;box-shadow:0 0 0 2px #fff}
+.gauge .gv{font-family:Oswald,sans-serif;font-size:30px;text-align:center;color:var(--navy);margin-top:4px}
+.gauge .gv.red,.szcalc .red{color:var(--bad)}.gauge .gv.ok{color:var(--green)}
+.szn{display:block;font-weight:700}.szn input{width:100%;accent-color:var(--green)}
+.szcalc{display:grid;gap:8px;font-size:14px}.szcalc>div{background:var(--blue2);border-radius:6px;padding:8px 10px}.szcalc small{display:block;font-weight:700;color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.bloom{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#6a4b00;background:var(--gold2);border:1px solid #e8d27a;border-radius:999px;padding:2px 10px;letter-spacing:.03em}
+
+.slstage svg{display:block;width:100%;height:auto}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,0)}}
+.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.opgrid button{border:2px solid var(--line);background:#fff;border-radius:6px;padding:8px;font-size:13.5px;font-weight:600;color:var(--navy);text-align:center}
+.opgrid button.on{border-color:var(--green);background:var(--green2)}
+.opgrid button:disabled{opacity:.6;cursor:default}
+.tg{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px}.tg input{width:20px;height:20px;accent-color:var(--green)}
+.dlgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:start}
+@media(max-width:760px){.dlgrid{grid-template-columns:1fr}}
+.steps{display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;font-weight:600;font-size:14.5px;color:var(--navy)}
+.steps button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gray);font-size:12px;flex:none}
+.steps button.ok{border-color:var(--green);background:var(--green2)}.steps button.ok i{background:var(--green);color:#fff}
+.steps button.nxt{border-color:var(--gold);animation:pulse2 1.4s infinite}
+.steps button:disabled{cursor:default}
+.flash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0,#bfe6ff 30%,rgba(120,180,255,0) 70%);animation:flick .12s infinite alternate}
+.flowl{animation:fl .5s linear infinite;stroke:#ffd000!important}
+.board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:linear-gradient(120deg,var(--navy),var(--blue));border-radius:10px;padding:16px;margin-top:12px}
+.board .bn{width:100%;text-align:center;font-family:Oswald,sans-serif;color:var(--gold);font-size:18px;letter-spacing:.06em}
+.board span{background:rgba(255,255,255,.14);color:#fff;border-radius:6px;padding:8px 12px;font-weight:700;font-size:15px}
+.sn2{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pst{position:relative;overflow:hidden;background:#0d1b24;aspect-ratio:4/3.4}
+.pst.tall{aspect-ratio:4/3.6}
+.pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:none;will-change:transform}
+.pov{position:absolute;inset:0;pointer-events:none}
+.ptag{position:absolute;max-width:62%;background:rgba(255,255,255,.94);color:var(--navy);border-radius:6px;padding:6px 10px;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3);border-left:5px solid var(--blue);animation:zoom .3s}
+.ptag.dark{border-left-color:var(--navy)}.ptag.good{border-left-color:var(--green);background:#effaf3}.ptag.bad{border-left-color:var(--bad);background:#fff1ec}.ptag.warn{border-left-color:var(--gold);background:#fffbe8}
+.ptag b{font-weight:800}
+.bigread{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.bigread span{background:rgba(27,72,97,.92);color:var(--gold);font-family:Oswald,sans-serif;font-size:30px;border-radius:6px;padding:2px 12px;min-width:120px;text-align:right}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font-family:Oswald,sans-serif;font-size:clamp(26px,5vw,44px);text-transform:uppercase;color:#fff;padding:8px 22px;border-radius:8px;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop2 .4s;z-index:5;white-space:nowrap}
+.stamp.good{background:rgba(3,156,76,.92)}.stamp.bad{background:rgba(200,64,30,.94)}
+.impact{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(200,64,30,.55) 45%,rgba(200,64,30,0) 80%);animation:imp .9s forwards;z-index:4}
+@keyframes imp{0%{opacity:1}100%{opacity:.25}}
+.sunbar{position:relative;height:44px;background:linear-gradient(90deg,#1b2a44 0%,#f3b27a 8%,#8fd0f5 25%,#8fd0f5 75%,#f3b27a 90%,#1b2a44 100%);overflow:hidden}
+.sunbar i{position:absolute;left:var(--sx);top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#ffd23f;box-shadow:0 0 18px 6px rgba(255,210,63,.7)}
+.sunbar i.moon{background:#e8eef5;box-shadow:0 0 10px 2px rgba(232,238,245,.6)}
+.sunbar span{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.9);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;color:var(--navy)}
+.meterov{position:absolute;right:14px;bottom:14px;background:#f2b705;border-radius:12px;padding:10px;box-shadow:0 8px 20px rgba(0,0,0,.4);font-family:"Courier New",monospace;font-weight:700;font-size:30px;color:#1c2a14;min-width:150px;text-align:right}
+.meterov small{display:block;font-size:11px;text-align:left;font-family:"Open Sans",sans-serif}
+.meterov::before{content:"";position:absolute;inset:10px 10px auto 10px;height:52px;background:#cfe0c3;border-radius:5px;z-index:-1}
+.locktag{position:absolute;left:4%;top:40%;background:#c8401e;color:#fff;font-weight:800;font-size:12px;padding:6px 8px;border-radius:4px;border:3px solid #fff;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.flowbar{position:absolute;left:1.5%;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,#ffd000 0 12px,rgba(255,208,0,0) 12px 24px);animation:flowv .5s linear infinite;box-shadow:0 0 12px rgba(255,208,0,.8)}
+@keyframes flowv{to{background-position:0 24px}}
+.arcfx{position:absolute;width:160px;height:160px;margin:-80px 0 0 -80px}
+.arcfx .flash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0,#bfe6ff 30%,rgba(120,180,255,0) 70%);animation:flick .1s infinite alternate}
+.shockfx{position:absolute;inset:0;box-shadow:inset 0 0 80px 30px rgba(200,64,30,.8);animation:blink .4s infinite}
+.opgrid.one{grid-template-columns:1fr}
+button.tagk{border:0;cursor:pointer;color:#fff;font-family:Oswald,sans-serif}
+button.tagk:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.flips.f5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.flips.f5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.flips.f5{grid-template-columns:1fr}}
+.flips.f5 .flip:nth-child(5n+5) .fr{border-top-color:var(--navy)}
+.cpath{display:flex;align-items:stretch;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.cpath>div{flex:1 1 200px;background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 3px 14px rgba(27,72,97,.12);border-top:6px solid var(--blue)}
+.cpath>div.here{border-top-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 8px 20px rgba(27,72,97,.18)}
+.cpath i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;margin-bottom:6px}
+.cpath b{display:block;font-family:Oswald,sans-serif;font-size:19px;color:var(--navy)}.cpath span{font-size:14.5px;color:var(--soft)}
+.cpath em{align-self:center;font-style:normal;font-size:26px;color:var(--blue);font-weight:700}
+@media(max-width:700px){.cpath em{display:none}}
+.ivplot{display:block;width:100%;height:auto;background:#fff}
+.reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;background:var(--gray)}
+@media(max-width:520px){.reads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.reads span{background:#fff;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+.reads b{display:block;font-family:Oswald,sans-serif;font-size:21px;color:var(--navy);text-transform:none;letter-spacing:0}
+.reads em{font-style:normal;color:var(--green);font-size:12px}.reads em.off{color:var(--bad)}
+.reads span.low b{color:var(--bad)}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+@media(max-width:820px){.labgrid{grid-template-columns:1fr}}
+.mission{background:linear-gradient(120deg,#fff6cf,#fffbe8);border:2px solid #f3e08a;border-radius:8px;padding:12px}
+.mission .mn{font-family:Oswald,sans-serif;color:#8a6d00;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.mission p{margin:4px 0 8px}
+.opts3{display:grid;gap:6px}
+.opts3 button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:6px;padding:8px 10px;font-size:14.5px;font-weight:600;color:var(--navy)}
+.opts3 button:hover:not(:disabled){border-color:var(--blue);background:var(--blue2)}
+.opts3 button.ok{border-color:var(--green);background:var(--green2)}.opts3 button.no{border-color:var(--bad);background:var(--bad2)}
+.mission .outcome{margin-top:8px}.mission .btn{margin-top:8px;width:100%}
+.sliders{display:grid;gap:8px;margin-top:6px}.sliders.locked2{opacity:.45}
+.szn input:disabled{cursor:not-allowed}
+.repcard{position:relative;background:#fff;padding:16px;border-bottom:1px solid var(--line)}
+.repcard .rh{font-family:Oswald,sans-serif;font-size:18px;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rgrid span{background:var(--blue2);border-radius:6px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase}
+.rgrid b{display:block;font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);text-transform:none}
+.bignum{font-family:Oswald,sans-serif;font-size:46px;text-align:center;margin:12px 0 4px;color:var(--navy)}
+.bignum.ok{color:var(--green)}.bignum.bad{color:var(--bad)}
+.bignum small{font-size:22px;color:var(--soft);margin-left:6px}
+.pgauge{padding:0 4px}
+.pgb{position:relative;height:20px;border-radius:10px;overflow:hidden;background:var(--gray)}
+.pgb i{position:absolute;top:0;bottom:0}.pgb i.fail{left:0;background:repeating-linear-gradient(45deg,rgba(200,64,30,.45) 0 8px,rgba(200,64,30,.25) 8px 16px)}.pgb i.pass{right:0;background:linear-gradient(90deg,#14b45f,#039c4c)}
+.pgb b{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;background:var(--navy);border-radius:3px;box-shadow:0 0 0 2px #fff;transition:left .3s}
+.pgl{display:flex;font-size:12px;font-weight:700;color:var(--soft);margin-top:4px}
+.math{margin-top:10px;background:var(--gray);border-radius:6px;padding:10px 12px;font-size:15px;min-height:20px}
+.math:empty{display:none}
+.stamp2{position:absolute;right:16px;top:14px;font-family:Oswald,sans-serif;font-size:28px;color:#fff;padding:4px 16px;border-radius:6px;border:3px solid #fff;transform:rotate(6deg);box-shadow:0 6px 16px rgba(0,0,0,.25);animation:pop2 .4s}
+.stamp2.good{background:var(--green)}.stamp2.bad{background:var(--bad)}
+.cnd{padding:8px 12px;background:var(--navy);color:#fff;font-weight:700;font-size:14px}
+.ghostcurve{position:absolute;left:4%;top:16%;width:56%;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:zoom .4s;border:3px solid var(--bad)}
+.qplot{max-width:560px;margin:8px auto 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.jahint{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--gold2);border:2px solid #f3e08a;border-radius:8px;padding:12px 14px;margin:12px auto;max-width:760px;font-weight:700;color:var(--navy)}
+.jahint .btn{padding:9px 16px;font-size:15px}
+.tb.ja{background:var(--gold);color:var(--navy)}
+.jag h4{font-family:Oswald,sans-serif;color:var(--navy);font-size:18px;text-transform:uppercase;margin:10px 0 4px}
+.jag ul{margin:0;padding-left:20px}.jag li{margin-bottom:4px;font-size:15.5px}
+[data-r]{scroll-margin-top:70px}.road button:hover{background:var(--blue2);color:var(--navy)}
+button.tagk{border:0;cursor:pointer;color:#fff;font-family:Oswald,sans-serif}
+.wirepanel .btn{width:100%}
+html,body{height:100%}body{margin:0;background:#dfe7ec;overflow:hidden}
+#app2{display:flex;flex-direction:column;height:100vh}
+.pbar{display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-left,0px));background:#123a52;color:#fff;flex:none}
+.pbar .t2{font-family:Oswald,sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.pbar .sn{font-size:13px;opacity:.85;border-left:1px solid rgba(255,255,255,.3);padding-left:12px}
+.pbar .sp{flex:1}
+.pbar button{border:0;border-radius:6px;padding:7px 12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.pbar button.ja2{background:var(--gold);color:var(--navy)}
+.prog{height:5px;background:#0d2c3f;flex:none}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue),var(--gold));transition:width .4s}
+#stwrap{position:relative;flex:1;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;font-size:18px}
+.road2{display:flex;gap:6px;justify-content:center;padding:6px;background:#eef3f6;flex:none}
+.road2 button{border:0;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;background:#fff;color:var(--navy);cursor:pointer}
+.road2 button.on{background:var(--gold)}.road2 button.dn{background:var(--green);color:#fff}
+.nbar{display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-left,0px));background:#fff;border-top:1px solid #d5dde2;flex:none}
+.nbar .cnt{font-weight:700;color:var(--soft)}.nbar .lk{flex:1;text-align:center;color:var(--bad);font-weight:700;font-size:14px}
+.nbar button{min-width:120px}
+.scr{position:absolute;inset:0;padding:34px 56px;box-sizing:border-box;display:flex;flex-direction:column;animation:fade .45s}
+@keyframes fade{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.scr.center{align-items:center;justify-content:center;text-align:center}
+.scr h1{font-family:Oswald,sans-serif;font-size:72px;line-height:1;text-transform:uppercase;margin:6px 0 12px;color:#fff}
+.scr h2{font-family:Oswald,sans-serif;font-size:40px;text-transform:uppercase;color:var(--navy);margin:2px 0 6px}
+.kick{font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}.kick.lt{color:var(--gold)}
+.sh{margin-bottom:12px}.lead{font-size:21px;line-height:1.45;color:#22343e;max-width:900px}.lead.sm{font-size:17px;margin:0}
+.btn.big{font-size:22px;padding:16px 34px}
+.titlescr{background-size:cover;background-position:center;justify-content:flex-end;padding:56px 70px 40px;color:#fff}
+.titlescr p{font-size:22px;max-width:700px;margin:0 0 22px}
+.titlescr .btn{align-self:flex-start}
+.tlinks{display:flex;gap:10px;align-items:center;margin-top:34px;flex-wrap:wrap}
+.tlinks button{background:none;border:0;color:#fff;font-family:"Open Sans",sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.45)}
+.tlinks button:hover{border-bottom-color:var(--gold);color:var(--gold)}.tlinks i{color:rgba(255,255,255,.6);font-style:normal}
+.hero2{background-size:cover;background-position:center;justify-content:center;color:#fff}
+.po2{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin-top:10px}
+.po2>div{background:rgba(255,255,255,.12);border-left:6px solid var(--gold);border-radius:8px;padding:16px 18px;font-size:19px;line-height:1.45;animation:zoom .5s both}
+.po2>div:nth-child(2){border-left-color:var(--green);animation-delay:.25s}
+.po2 b{display:block;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-size:17px;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start;flex:1;min-height:0}
+.one1{max-width:900px}
+.howbox{display:flex;gap:14px;align-items:baseline;background:linear-gradient(120deg,#fff6cf,#fffbe8);border:2px solid #f3e08a;border-radius:8px;padding:8px 14px;margin-bottom:10px;font-size:15.5px}
+.howbox b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8a6d00;white-space:nowrap}
+.howbox ol{display:flex;gap:22px;margin:0;padding-left:18px;flex-wrap:wrap}.howbox li{padding-left:2px}
+.two .howbox,.howfloat .howbox{display:block}.two .howbox ol,.howfloat .howbox ol{display:block;margin-top:6px}.two .howbox li,.howfloat .howbox li{margin-bottom:6px}
+.simwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.simwrap>div:last-child{flex:1;min-height:0}
+.noseg .seg{display:none}
+#stage .ivplot{max-height:400px;width:auto;max-width:100%;margin:0 auto}
+#stage .simbox{box-shadow:0 4px 18px rgba(27,72,97,.14)}
+#stage .labgrid{grid-template-columns:minmax(0,1fr) 360px}
+#stage .wirepanel{max-height:520px;overflow:auto}
+#ev .labgrid>div:first-child{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0;align-items:start}
+#ev .ivplot{max-height:340px}
+#ev .repcard .bignum{font-size:38px}
+#cr .ivplot{max-height:300px}
+.plotrow{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;flex:1;min-height:0}
+.plotbox{background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(27,72,97,.14);overflow:hidden}
+.plotbox.sm .ivplot{max-height:330px}
+.side{display:flex;flex-direction:column;gap:10px}
+/* colored, popping readouts */
+.reads.pop4 span{animation:chip .5s both;border-top:5px solid}
+.reads.pop4 span:nth-child(2){animation-delay:.08s}.reads.pop4 span:nth-child(3){animation-delay:.16s}.reads.pop4 span:nth-child(4){animation-delay:.24s}
+@keyframes chip{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.reads .c1,.c1{--c:#2082b2}.reads .c2,.c2{--c:#039c4c}.reads .c3,.c3{--c:#e0a800}.reads .c4,.c4{--c:#7b4bb0}
+.reads.pop4 span{border-top-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.reads.pop4 span b{color:var(--c)}
+.reads.pop4 span.low{--c:#c8401e;animation:chip .5s both,pulse2 1.4s infinite}
+.plotpop{animation:ppop .45s}
+@keyframes ppop{0%{transform:scale(.97);filter:drop-shadow(0 0 0 rgba(32,130,178,0))}60%{transform:scale(1.01);filter:drop-shadow(0 0 12px rgba(32,130,178,.5))}100%{transform:none}}
+.bumped{animation:ppop .45s}
+/* key idea hotspots */
+.hs{position:absolute;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;color:#fff;background:var(--c);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:pulse2 1.6s infinite}
+.hs.seen{animation:none;outline:3px solid var(--gold)}
+.kcard{border-radius:10px;padding:18px;background:color-mix(in srgb,var(--c) 12%,#fff);border-left:8px solid var(--c);animation:zoom .35s}
+.kcard b{font-family:Oswald,sans-serif;font-size:30px;color:var(--c)}.kcard p{font-size:19px;line-height:1.45;margin:6px 0 0}
+.kcard.ghost{--c:#9aa6ae;color:var(--soft);font-size:18px}
+.kcard.wide{max-width:900px;margin:22px auto 0}
+.ticks4{display:flex;gap:6px;flex-wrap:wrap}.ticks4 span{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;background:#eef1f3;color:var(--soft)}.ticks4 span.on{background:var(--c);color:#fff}
+.formula{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:30px;font-size:26px;font-weight:700;color:var(--navy)}
+.fpart{border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--navy);border-radius:10px;padding:14px 18px;font-size:24px;font-weight:800;cursor:pointer;animation:pulse2 1.6s infinite}
+.fpart.seen{animation:none;background:var(--c);color:#fff}
+/* checks / final */
+.qbig{font-size:24px;font-weight:700;color:var(--navy);line-height:1.35;margin:0 0 14px}
+.bigopts button{font-size:19px;padding:14px 16px}
+.bigopts button.sel{border-color:var(--blue);background:var(--blue2)}
+.bigok{font-family:Oswald,sans-serif;font-size:60px;color:var(--green);margin:10px 0}
+.sum.big{font-size:22px;line-height:1.5;max-width:960px;text-align:left}
+.chk2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk2 label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.chk2 input{width:24px;height:24px;accent-color:var(--green);flex:none}.chk2 b{display:block;font-size:18px}.chk2 small{color:var(--soft);font-size:14px}
+.chk2 label:has(input:checked){border-color:var(--green);background:var(--green2)}
+#stage .flips.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* Fault Hunter */
+.fhbar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.fhbar>span{background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;font-weight:700}.fhbar>span b{color:var(--gold);font-family:Oswald,sans-serif;font-size:22px;margin-left:4px}
+.hearts{color:#ff6b6b!important}.hearts s{color:rgba(255,255,255,.25);text-decoration:none}
+.fhbar .race{padding:6px 12px;box-shadow:none;background:var(--gray)}.fhbar .race .rl{margin-bottom:2px}
+.fhscore{display:flex;gap:16px;justify-content:center;margin:12px 0}.fhscore span{background:var(--navy);color:#fff;border-radius:10px;padding:14px 22px;font-weight:700}.fhscore b{display:block;font-family:Oswald,sans-serif;font-size:40px;color:var(--gold)}
+/* board game */
+.game{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff8dc 0,#eaf6fb 55%,#d8ecf5 100%)}
+.ghead{position:absolute;left:56px;top:16px}.ghead h2{font-size:34px;margin:0}
+.sq{position:absolute;width:180px;height:100px;border-radius:12px;color:#fff;padding:10px 12px;box-sizing:border-box;box-shadow:0 6px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between}
+.sq i{font-style:normal;font-family:Oswald,sans-serif;font-size:14px;opacity:.85}.sq span{font-weight:800;font-size:16px;line-height:1.15}
+.sq.here{outline:4px solid #fff;box-shadow:0 0 0 8px rgba(234,201,56,.7),0 8px 16px rgba(0,0,0,.2)}
+.token{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle,#fff6b0 0,#ffd23f 50%,#f0a500 100%);border:4px solid #fff;box-shadow:0 0 18px 6px rgba(255,210,63,.8);transition:left .3s,top .3s;z-index:5}
+.token.hop{animation:hop .3s}
+@keyframes hop{50%{transform:translateY(-26px) scale(1.15)}}
+.gcenter{position:absolute;left:270px;top:210px;width:740px;height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ghouse{grid-row:1/4;width:330px}.ghouse rect.on{fill:#ffd23f;filter:drop-shadow(0 0 6px #ffd23f)}.ghouse rect{fill:#c7d2d9;transition:fill .4s}
+.glit{font-family:Oswald,sans-serif;font-size:22px;color:var(--navy)}
+.gctl{display:flex;gap:30px;align-items:center}.die{width:74px;height:74px;border-radius:14px;background:#fff;border:3px solid var(--navy);display:grid;place-items:center;font-family:Oswald,sans-serif;font-size:42px;color:var(--navy);box-shadow:0 6px 0 rgba(27,72,97,.25)}
+.gmsg{font-weight:800;font-size:20px;color:#8a6d00;min-height:28px}
+.howfloat{position:absolute;inset:0;background:rgba(18,58,82,.55);display:grid;place-items:center;z-index:9}.howfloat>.howbox{max-width:620px;font-size:20px;padding:20px 24px}.howfloat .btn{position:absolute;margin-top:260px}
+.rep4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:1060px;margin:14px 0}
+.rep4>div{border-radius:12px;padding:16px;background:var(--green2);border-top:8px solid var(--green);text-align:left}.rep4>div.rev{background:var(--gold2);border-top-color:var(--gold)}
+.rep4 b{font-family:Oswald,sans-serif;font-size:20px;color:var(--navy);display:block}.rep4 .big{font-family:Oswald,sans-serif;font-size:44px;color:var(--navy);display:block}.rep4 span{font-size:15px;font-weight:600}
+/* layers + job aid */
+.dim .pop.layer{max-width:760px}
+ol.need li{margin-bottom:8px;font-size:17px}
+.cpath.sm>div{flex:1 1 150px;padding:10px}.cpath.sm b{font-size:16px}.cpath.sm span{font-size:13px}
+.dim .pop.jabox{max-width:980px;background:linear-gradient(160deg,#fff7d6,#eaf6fb);border-top:10px solid var(--gold)}
+.jaw{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.jab1{grid-row:1/3;background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--bad)}.jab2{background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--blue)}.jab3{background:#fff;border-radius:10px;padding:10px 14px;border-left:6px solid var(--green)}
+ol.fp{list-style:none;padding:0;margin:0}ol.fp li{display:grid;grid-template-columns:30px 96px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3e8eb;font-size:15px}
+ol.fp i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-weight:800}
+svg.mini{width:96px;height:48px;background:#f7f9fa;border-radius:6px}
+.menu2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu2 .mg b{display:block;font-family:Oswald,sans-serif;color:var(--navy);text-transform:uppercase;margin-bottom:4px}
+.menu2 button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 6px;border-radius:5px;font-size:15px;cursor:pointer;color:var(--navy)}.menu2 button.on{background:var(--gold2);font-weight:700}.menu2 button:disabled{color:#b6c0c6;cursor:default}
+@media(max-width:700px){.pbar .sn{display:none}.pbar .t2{font-size:16px}.nbar button{min-width:90px}}
+[hidden]{display:none!important}
+.hsw{position:relative;display:block}#stage .hsw .ivplot{display:block;width:100%;height:auto;max-height:none}
+#lab .ivplot{max-height:350px}
+.outcome>span b{display:inline}
+
+.rvbox{max-width:900px;background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.45);border-radius:8px;padding:10px 16px;margin:2px 0 10px;font-size:16.5px;animation:zoom .4s both}
+.rvbox b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8fd6ff;font-size:15px}.rvbox ul{margin:4px 0 0;padding-left:20px;columns:2;column-gap:30px}.rvbox li{margin-bottom:3px;break-inside:avoid}
+.hero2 h1{font-size:60px;margin-bottom:8px}
+.nfbox{background:linear-gradient(140deg,#123a52,#2082b2);color:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 8px 24px rgba(27,72,97,.3)}
+.nfbox b{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);font-size:20px}.nfbox ol{margin:8px 0 0;padding-left:22px}.nfbox li{margin-bottom:10px;font-size:17.5px;line-height:1.4}.nfbox li b{font-family:inherit;text-transform:none;letter-spacing:0;font-size:inherit;color:#fff}
+.cupzone{position:relative;width:300px;height:150px}
+.cup{position:absolute;left:10px;top:0;width:90px;height:112px;transform-origin:80% 95%;transition:transform .2s;z-index:3;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}.cup svg{width:100%;height:100%}
+.cup.shake{animation:cupshk .42s}.cup.tip{transform:rotate(105deg) translate(-10px,-6px)}
+@keyframes cupshk{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg) translateY(-6px)}30%{transform:rotate(12deg)}45%{transform:rotate(-12deg) translateY(-6px)}60%{transform:rotate(10deg)}75%{transform:rotate(-8deg)}}
+.die3{position:absolute;left:30px;top:50px;width:56px;height:56px;perspective:400px;opacity:0;transition:none;z-index:2}
+.die3.out{opacity:1;animation:toss 1.1s cubic-bezier(.25,.8,.35,1) forwards}
+@keyframes toss{0%{transform:translate(20px,-10px) scale(.6)}40%{transform:translate(90px,-60px) scale(1)}70%{transform:translate(120px,40px)}85%{transform:translate(128px,26px)}100%{transform:translate(132px,40px)}}
+.cube{position:relative;width:56px;height:56px;transform-style:preserve-3d}
+.fc{position:absolute;inset:0;background:#fff;border:2px solid #d8dee2;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;box-sizing:border-box;box-shadow:inset 0 0 8px rgba(0,0,0,.12)}
+.fc i{display:block}.fc i.p{background:#c8401e;border-radius:50%;margin:2px}
+.fc.f1{transform:translateZ(28px)}.fc.f6{transform:rotateY(180deg) translateZ(28px)}.fc.f2{transform:rotateY(90deg) translateZ(28px)}.fc.f5{transform:rotateY(-90deg) translateZ(28px)}.fc.f3{transform:rotateX(90deg) translateZ(28px)}.fc.f4{transform:rotateX(-90deg) translateZ(28px)}
+
+#stage,#stage *{-webkit-user-select:none;user-select:none}
+#stage input{user-select:auto}
+.steps button.wait{opacity:.75}
+.needstep{background:var(--gold2);border-radius:6px;padding:8px 10px;font-weight:700;color:#6e5a00;margin:0}
+.scr{background:linear-gradient(135deg,#eef7fb 0%,#ffffff 45%,#fff8e6 100%)}
+.scr.tint{background:linear-gradient(135deg,#e6f3fa 0%,#f9fcfd 50%,#fff3d1 100%)}
+.scr::after{content:"";position:absolute;right:0;bottom:0;width:260px;height:8px;background:linear-gradient(90deg,var(--green),var(--blue),var(--gold));pointer-events:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .ivplot{max-height:300px!important}
+.stakes{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;align-items:stretch}
+.stakes>div{border-radius:14px;padding:22px 24px;box-shadow:0 8px 24px rgba(27,72,97,.14);animation:zoom .45s both}
+.stakes .ok{background:linear-gradient(160deg,#e3f6ea,#fff);border-top:10px solid var(--green)}.stakes .no{background:linear-gradient(160deg,#fff1d6,#fff);border-top:10px solid var(--gold);animation-delay:.2s}
+.stakes b{font-family:Oswald,sans-serif;font-size:26px;color:var(--navy);text-transform:uppercase}.stakes ul{margin:12px 0 0;padding-left:22px}.stakes li{font-size:20px;line-height:1.45;margin-bottom:12px}
+.kform{font-size:20px;font-weight:700;color:var(--navy);background:#fff;border-radius:8px;padding:14px;margin:8px 0;border-left:6px solid var(--blue)}
+.tint2{background:linear-gradient(160deg,#fff,#eaf6fb)}
+.lvtag{font-family:"Open Sans",sans-serif;font-size:16px;background:var(--gold);color:var(--navy);border-radius:999px;padding:3px 12px;vertical-align:middle;letter-spacing:0;text-transform:none}
+/* results and buttons blink */
+@keyframes glowp{0%,100%{box-shadow:0 0 0 0 rgba(234,201,56,0)}50%{box-shadow:0 0 0 8px rgba(234,201,56,.45)}}
+@keyframes blinkt{0%,100%{opacity:1}50%{opacity:.55}}
+#stage .outcome{animation:zoom .3s,glowp 1.3s .3s 4}
+#stage .outcome.good{animation:zoom .3s,glowg 1.3s .3s 4}
+@keyframes glowg{0%,100%{box-shadow:0 0 0 0 rgba(3,156,76,0)}50%{box-shadow:0 0 0 8px rgba(3,156,76,.35)}}
+.blinkres,.bigok,.bignum,.score .big,.fhscore b,.stamp2,.rep4 .big{animation:blinkt 1s 4}
+#stage .outcome .btn,#mnext,#fhre,#greplay,#fngo,#fhgo,#dggo,.howfloat .btn{animation:glowp 1.2s infinite}
+#nx2.gogo{animation:glowg 1.1s infinite}
+
+.two .plotbox .ivplot{max-height:440px!important;width:100%}
+.pair .ivplot{max-height:none!important;width:100%}
+.steps3{display:grid;gap:10px;margin-top:10px}.steps3>div{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--c) 10%,#fff);border-left:6px solid var(--c);border-radius:8px;padding:10px 12px;font-size:16px}
+.steps3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800}.steps3 b{display:block;color:var(--c);font-size:18px}
+
+.stack2{display:flex;flex-direction:column;gap:10px}.stack2 .pair .ivplot{max-height:330px!important}
+.qrow{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:center}.qrow .qbig{margin:0}.qrow .opts3{grid-template-columns:1fr 1fr}
+
+.wrgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;min-height:0}
+.wrc{position:relative;border-radius:14px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(27,72,97,.14)}
+.wrc.no{background:linear-gradient(160deg,#ffe9e2,#fff);border-top:10px solid var(--bad)}.wrc.ok{background:linear-gradient(160deg,#e3f6ea,#fff);border-top:10px solid var(--green)}
+.wrc h3{margin:0;font-size:20px;color:var(--navy)}
+.wrtag{position:absolute;right:14px;top:10px;font-family:Oswald,sans-serif;font-size:20px;color:#fff;padding:2px 14px;border-radius:999px}.wrc.no .wrtag{background:var(--bad)}.wrc.ok .wrtag{background:var(--green)}
+.wrc .ivplot{max-height:250px!important;width:100%}.wrc .pst{max-height:250px}
+.why{border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.45;animation:zoom .35s,glowp 1.3s .3s 3}.why.no{background:#fff;border-left:6px solid var(--bad)}.why.ok{background:#fff;border-left:6px solid var(--green)}
+.wrc .btn{align-self:flex-start;animation:glowp 1.2s infinite}
+.wrc .repcard{border-radius:10px}.wrc .bignum{font-size:34px;margin:6px 0}
+.rmgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.rmgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rmc{border-radius:14px;padding:18px;background:color-mix(in srgb,var(--c) 12%,#fff);border-top:10px solid var(--c);box-shadow:0 8px 22px rgba(27,72,97,.12);animation:zoom .4s both}
+.rmc:nth-child(2){animation-delay:.12s}.rmc:nth-child(3){animation-delay:.24s}.rmc:nth-child(4){animation-delay:.36s}
+.rmc i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:20px;margin-bottom:8px}
+.rmc b{display:block;font-family:Oswald,sans-serif;font-size:24px;color:var(--navy);text-transform:uppercase}.rmc p{font-size:18px;line-height:1.45;margin:6px 0 0}
+.rmgrid.sm .rmc{padding:12px 14px}.rmgrid.sm .rmc p{font-size:16px}.rmgrid.sm .rmc b{font-size:20px}
+.fnstart{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:14px}.fngo{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 8px 22px rgba(27,72,97,.12);border-top:10px solid var(--navy)}.fngo h3{margin:0 0 6px;font-family:Oswald,sans-serif;font-size:26px;color:var(--navy);text-transform:uppercase}.fngo p{font-size:17px;margin:0 0 12px}
+.po3{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 6px}.po3>div{background:#fff;border-left:5px solid var(--gold);border-radius:6px;padding:6px 10px;font-size:14px}.po3>div:nth-child(2){border-left-color:var(--green)}.po3 b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.fstrip{font-size:17px;font-weight:700;color:var(--navy);margin:2px 0 4px}.fstrip span{border-radius:6px;padding:2px 8px;color:#fff;background:var(--c)}
+.stakes.small li{font-size:16px}.stakes.small b{font-size:20px}.dim .pop.wide{max-width:900px}
+</style>
+</head><body>
+<div id="app2"><div class="pbar"><span class="t2" id="ttl2">Read the Curve</span><span class="sn" id="secnm"></span><span class="sp"></span><button id="mnb">Menu</button><button class="ja2" id="jab" data-ja="1">Job aid</button><button id="lng">ES</button></div>
+<div class="prog"><i id="bar"></i></div><div class="road2" id="road2" hidden></div>
+<div id="stwrap"><div id="stage"></div></div>
+<div class="nbar"><button class="btn ol" id="pv2">Back</button><span class="cnt" id="cnt"></span><span class="lk" id="lockm"></span><button class="btn gr" id="nx2">Next</button></div></div>
+<script>function updRoad(){updNav()}
+const P=(d,vb=24)=>`<svg viewBox="0 0 ${vb} ${vb}">${d}</svg>`;
+const IC={why:'<path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 20h5"/>',who:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',pur:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 5"/>',obj:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8.5 10 2 2 4-4"/><path d="M8.5 16h7"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',pipe:'<path d="M3 9h12a4 4 0 0 1 4 4v8"/><path d="M3 15h10a2 2 0 0 1 2 2v4"/>',gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/>',power:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5h4"/>'};
+
+
+const COL=["#039c4c","#2082b2","#e0a800","#1b4861","#c8401e"];
+let L="en",S=0;const done=new Set();
+const st={fseen:new Set(),sets:{},open:null,flip:{},wipe:new Set(),ck:{},quiz:{},qdone:false,chk:new Set()};
+const PERM=[[1,0,2],[2,1,0],[0,2,1],[1,2,0],[2,0,1],[0,1,2]];
+const COVER=["finished.jpg","closeup.jpg","inside.jpg","crew.jpg","installer.jpg"];
+const T={en:{
+ ttl:"Read the Curve · Solar PV",lng:"ES",next:"Next",back:"Back",lessonsL:"Course",of:(a,b)=>`${a} of ${b} done`,tap:"Tap to turn",again:"Start again",snd:"Sound",
+ nav:["Start here","Section 1 · Read the curve","Section 2 · Pass or fail?","Final evaluation","On the job"],
+ road:["Purpose","Objective","Example","Non-example","Practice","Check","Summary"],
+ tags:{ex:"Example",nx:"Non-example",pr:"Practice · formative",ck:"Check yourself · formative",sm:"Summary"},
+ yes:"Yes, correct! Good for you.",yesB:"This is right because",no:"Not quite.",noB:"Here is why:",right:"Right answer:",
+ c0k:"Solar PV String Diagnostics · Sample module · Advanced",c0h:"Read the Curve",c0p:"Diagnose a solar string from its I-V curve, then decide if it passes. About 20 minutes, in English or Spanish.",
+ f0:[["why","Why I designed this","A meter reading can say 487 V and still hide a string that loses 12% of its power for 25 years. I wanted a technical course where the learner thinks like a commissioning technician, not one that recites rules."],
+  ["who","Who it's for","PV installers moving up to commissioning and service technician. Crew leads who sign off new systems."],
+  ["pre","What you need first",""],
+  ["pur","Purpose","Catch the faults a voltage check cannot see, before the crew leaves the site, and make a defensible pass or fail call."],
+  ["obj","Objectives",""]],
+ preI:"Before you start, you should:",preL:["Know volts, amps and watts (P = V × I).","Know that voltages add in a series string (12 × 40.6 V = 487 V). Course: <b>Up on the Roof</b>.","Know how to make a string safe and test it. Course: <b>Sun's Up, Power's On</b>.","Read a module datasheet: Voc, Isc, Pmax, temperature coefficients."],
+ objI:"By the end you will:",objL:["<b>Diagnose</b> the fault in a string from its I-V curve: 5 of 6 correct.","<b>Evaluate</b> a commissioning report and decide pass or fail, correcting for light and heat: 4 of 4 correct."],
+ pathH:"Where this fits",path:[["1","Sun's Up, Power's On","Safety: falls and live DC"],["2","Up on the Roof","Install, wire and measure a string"],["3","Read the Curve","Diagnose and commission (this course)"]],
+ vsH:"Why this course is different",vsA:"A typical technical course",vsAL:["Slides with formulas","Memorize what a curve looks like","A quiz at the end"],vsB:"This course",vsBL:["A live curve lab with real electrical math","Predict first, then see if you were right","Diagnose real fault patterns against the clock","Make the pass or fail call a technician makes"],
+ disc:"Sample based on real work. Curves come from a single-diode model of a 12-module string (Voc 40.6 V, Isc 10.4 A per module). Pass rule and coefficients are typical values for training; always use the datasheet and your company's acceptance criteria. Photos: Pexels and Unsplash.",
+ /* S1 */
+ c1k:"Section 1 · Objective 1",c1h:"Read the curve",c1p:"Every fault leaves a fingerprint on the I-V curve.",
+ p1:"A meter shows one number. The curve shows the whole story: how much current, at what voltage, and where the power goes.",
+ o1:"<b>Diagnose</b> the fault in a string from its I-V curve (shading, soiling, corroded connector, damaged cells, missing module, or healthy): 5 of 6 correct.",
+ key1:"Four numbers tell the story",keyC1:"<b>Voc</b> (right end) · <b>Isc</b> (left end) · <b>MPP</b>, the knee where power peaks · <b>Fill factor</b> = Pmax ÷ (Voc × Isc). Healthy is about 0.74.",
+ labH:"Curve lab",labS:"Predict first. Then watch the curve change.",labB:"Bloom: Understand and apply",
+ msn:[["The panels heat up to 65 °C. What happens to Voc?",["Voc drops","Voc rises","Voc stays the same"],0,{T:65},"Heat lowers voltage: about −0.28% per °C. 487 V becomes about 432 V. This is normal, not a fault."],
+  ["The sky turns gray and the light drops by half. What happens?",["Current halves, voltage barely moves","Voltage halves","Both halve"],0,{G:500},"Current follows light. Voltage needs only a little light, so it barely moves."],
+  ["A chimney shades 2 cell groups on one panel.",["A step appears in the curve","The whole curve drops evenly","Nothing changes"],0,{shade:2},"Bypass diodes switch on and the curve steps down. The step is the fingerprint of shading."],
+  ["A connector corrodes and adds 5 Ω.",["Voc stays, the knee sags, fill factor drops","Voc drops by half","Isc doubles"],0,{rs:5},"Resistance steals voltage only when current flows. Voc looks perfect. The knee tells the truth."]],
+ msnGo:"Lock in my prediction",msnOf:(a,b)=>`Mission ${a} of ${b}`,msnDone:"All 4 missions done. Now play with the sliders.",
+ sl:{G:"Sunlight",T:"Cell temperature",shade:"Shaded cell groups",rs:"Corroded connector",rsh:"Cell damage",miss:"Missing module"},
+ rd:{voc:"Voc",isc:"Isc",pmp:"Pmax",ff:"Fill factor"},exp:"Expected",meas:"Measured",pw:"Power",reset:"Back to healthy",
+ mvH:"The meter or the curve?",mvS:"Same string, two tools. Press the button and watch the tracer sweep.",
+ mvE:"Example · Trace the curve",mvN:"Non-example · Trust the meter",mvGoE:"Trace the curve",mvGoN:"Read the meter",
+ mvRE:["Healthy","The measured curve sits on the expected curve. Fill factor 0.74. Pmax within 1%. Pass."],
+ mvRN:["The meter says 487.0 V. \"Looks good.\"","The crew signs off. Wipe to see what the meter missed."],
+ mvWipe:"Wipe to see the consequence",mvC:"Consequence:A corroded connector adds 5 Ω. Voc is perfect, but the knee sags: fill factor 0.65 and about 460 W lost. That is roughly 640 kWh a year for 25 years, and a hot connector can start an arc fault.",
+ dgH:"Diagnose the string: race the pro",dgP:"6 strings. Read each curve and name the fault. An experienced technician does this in about 60 seconds.",dgGo:"Start the race",
+ dx:["Healthy","Shading","Soiling","Corroded connector","Damaged cells","Missing module"],
+ dg:[[{shade:2},1,"A step in the curve: bypass diodes are carrying current around shaded cells."],[{rs:5},3,"Voc is normal but the knee sags toward the right. That is series resistance."],[{soil:.84},2,"Same shape, everything lower in current. Dirt blocks light evenly."],[{rsh:25},4,"The flat top tilts down from Isc. Current leaks through damaged cells: low shunt resistance."],[{miss:1},5,"Voc is about 446 V instead of 487 V: one module's 40.6 V is missing."],[{T:60},0,"Voc is lower, but the expected curve at 60 °C matches. Hot, not broken."]],
+ raceEnd:(s,ok)=>ok?`You finished in <b>${s} s</b>, 6 of 6 correct. You beat the pro!`:`Your time: <b>${s} s</b>. The pro: about 60 s. Speed counts only when every call is right.`,
+ raceScore:n=>`${n} of 6 correct.`,you:"You",pro:"Pro",
+ ck1:[["Voc is normal, Isc is normal, but the fill factor dropped from 0.74 to 0.65. What is most likely?",["High series resistance, like a corroded connector","Too much sunlight","A missing module"],0,"Series resistance hides at Voc and shows at the knee."],
+  ["The curve has a clear step halfway down. What do you check first?",["Shading and bypass diodes","The inverter firmware","The meter battery"],0,"Steps mean part of the string is being bypassed."]],
+ s1:"<b>Summary</b>Read four numbers: Voc, Isc, Pmax and fill factor. Then read the shape: a step is shading, a lower curve is soiling, a sagging knee is resistance, a tilted top is damaged cells, a short curve is a missing module. Heat and low light change the curve too, but they are not faults.",
+ /* S2 */
+ c2k:"Section 2 · Objective 2",c2h:"Pass or fail?",c2p:"Never compare a hot afternoon to a lab number.",
+ p2:"Datasheets are rated at 1000 W/m² and 25 °C. The roof is never like that. Correct first, then decide.",
+ o2:"<b>Evaluate</b> a commissioning report and decide pass or fail after correcting for light and heat: 4 of 4 correct.",
+ key2:"Correct to standard conditions",keyC2:"P<sub>STC</sub> = P<sub>measured</sub> × (1000 ÷ G) ÷ (1 − 0.0035 × (T<sub>cell</sub> − 25)). Pass if P<sub>STC</sub> is at least 95% of 3,750 W.",
+ crH:"Correct it, then decide",crS:"Same report, two technicians. Press each step.",crE:"Example · Correct first",crN:"Non-example · Compare the raw number",
+ rep:"Commissioning report",repG:"Sunlight",repT:"Cell temp",repP:"Measured Pmax",
+ stepL:"Correct for light",stepH:"Correct for heat",decide:"Decide",
+ crNtxt:"2,750 W is only 73% of 3,750 W. \"Fail. Replace the modules.\"",crWipe:"Wipe to see the consequence",crC:"Consequence:Corrected, this string is at 3,767 W: 100%. It was fine. The crew pulled good modules, paid for a return trip, and the customer lost a week of production.",
+ crOk:"Corrected: 3,767 W = 100% of expected. Pass.",
+ evH:"Commissioning desk",evS:"4 reports. Correct each one, look at the curve, then accept or reject.",evB:"Bloom: Evaluate",
+ acc:"Accept",rej:"Reject and investigate",
+ ev:[[950,45,3280,{},1,"Corrected 3,712 W = 99%. Clean curve. Accept."],[700,40,2290,{rs:4},0,"Corrected 3,453 W = 92%, below 95%. The knee sags: look for a bad connection. Reject."],[880,55,2960,{shade:1},0,"Power corrects to 100%, but the curve has a step. Something shades or a bypass diode failed. Reject and investigate before you sign."],[600,30,2170,{},1,"Corrected 3,681 W = 98%. Clean curve. Accept."]],
+ evNeed:"Correct for light and heat first.",
+ ck2:[["A string measures 3,000 W at 800 W/m² and 50 °C cell temperature. What do you do first?",["Correct it to standard conditions","Fail it: 3,000 is less than 3,750","Pass it: it is producing"],0,"3,000 × 1.25 ÷ 0.9125 = 4,110 W. Always correct first."],
+  ["Power corrects to 99%, but the curve shows a step. Pass?",["No. Investigate the step first","Yes. Power is what matters","Yes, if the customer is happy"],0,"A good number can hide a developing fault. The shape matters too."]],
+ s2:"<b>Summary</b>Correct for light (× 1000 ÷ G) and heat (÷ (1 − 0.0035 × (T − 25))). Pass at 95% or more of expected, and only if the curve shape is clean.",
+ /* final */
+ c3k:"Final evaluation · Summative",c3h:"Your call",c3p:"6 questions tied to the objectives. Use the job aid. You need 5 of 6.",
+ fi:"Each question is tied to an objective. You get a score for each one.",
+ qz:[[1,"Read this curve. What is the fault?",["Shading or a failed bypass diode","Soiling","Missing module"],0,"The step is the fingerprint of bypass diodes.",{shade:2}],
+  [1,"Voc 487 V, Isc 10.4 A, fill factor 0.65. What is the fault?",["Corroded connector (series resistance)","Damaged cells","Healthy"],0,"Normal ends, sagging knee: series resistance.",{rs:5}],
+  [1,"A 12-module string reads Voc 446 V on a 25 °C morning. What is the fault?",["One module is missing or shorted","Soiling","Low light"],0,"40.6 V is missing: one module.",{miss:1}],
+  [2,"900 W/m², 50 °C cell, measured 2,950 W. Pass or fail?",["Pass: 3,592 W = 96%","Fail: 2,950 is less than 3,750","Fail: 3,592 W is under 95%"],0,"2,950 × 1000 ÷ 900 ÷ 0.9125 = 3,592 W = 95.8%."],
+  [2,"A technician failed a string: 2,700 W against 3,750 W. It was 750 W/m² and 45 °C. Was that right?",["No. Corrected it is 3,871 W, a pass","Yes. 2,700 is too low","Yes, but only in winter"],0,"2,700 × 1000 ÷ 750 ÷ 0.93 = 3,871 W."],
+  [2,"Power corrects to 99%, but the top of the curve tilts down from Isc. What do you do?",["Reject and check for damaged cells","Accept: power passes","Accept and check next year"],0,"A tilted top means current leaks through damaged cells. It gets worse.",{rsh:25}]],
+ corr:"Correct",inc:"Not quite",objS:(o,a,b)=>`Objective ${o}: ${a}/${b}`,pass2:"Passed",fail2:"Not yet",passP:"You are ready for the ride-along.",failP:"Review the sections and try again.",submit:"Submit",retake:"Try again",needAll:"Answer all 6",needAllB:"Every question counts.",
+ /* job */
+ c4k:"On the job",c4h:"From the screen to the site",c4p:"This is how the course turns into a signed commissioning packet.",
+ chkH:"I-V test on site",chkS:"Tap each step on the job. Your lead technician signs it off.",
+ chk:[["Sunlight at least 700 W/m², steady","Reference cell in the plane of the array"],["Cell temperature measured","Sensor on the back of a module"],["String made safe","Lockout, tag and test"],["I-V tracer connected and swept","Save the curve to the job file"],["Compare to the expected curve","Same light and temperature"],["Correct to STC and apply the 95% rule","Then check the shape"],["Record pass or fail with the reason","Commissioning packet"]],
+ flH:"How it goes to the floor",fl:[["Week 1","Tracer lab","Trace known-good and seeded-fault strings in the yard with your asesor."],["Week 2","Ride-along","Run the I-V test on 3 real systems with a lead technician."],["Day 10","Sign-off","Commission one system alone; the lead reviews your curves and your call."],["30 days","Nesting","Weekly review of your saved curves. Wrong calls become new practice cases."]],
+ kH:"How we measure it",k:[["Level 1","Reaction","Short survey after the course.","Formative"],["Level 2","Learning","Curve lab, section checks and the final evaluation.","Formative and summative"],["Level 3","Behavior","Lead reviews 10 saved curves and calls at day 30.","Summative"],["Level 4","Results","Return trips and warranty claims per 100 systems.","Summative"]],
+ jaBtn:"Job aid",jaH:"Job aid · Read the curve",jaHint:"Before you answer, review the job aid.",jaOpen:"Open the job aid",
+ ja:[["Fingerprints",["Step in the curve: shading or a failed bypass diode.","Whole curve lower, same shape: soiling.","Voc normal, knee sags, fill factor down: series resistance (connector).","Top tilts down from Isc: damaged cells (low shunt resistance).","Voc short by about 40 V: missing or shorted module.","Voc lower but matches the expected curve: just heat."]],
+  ["Numbers",["Healthy fill factor: about 0.74.","Voc: −0.28% per °C. Pmax: −0.35% per °C.","Current follows light. Voltage barely does."]],
+  ["Pass or fail",["P<sub>STC</sub> = P × (1000 ÷ G) ÷ (1 − 0.0035 × (T − 25)).","Pass at 95% of 3,750 W or more (3,563 W).","Power passes but the shape is wrong? Investigate before you sign."]]]
+}};
+T.es=JSON.parse(JSON.stringify(T.en));
+Object.assign(T.es,{
+ ttl:"Lee la curva · Solar FV",lng:"EN",next:"Siguiente",back:"Atrás",lessonsL:"Curso",of:(a,b)=>`${a} de ${b} completas`,tap:"Presiona para girar",again:"Empezar otra vez",snd:"Sonido",
+ nav:["Empieza aquí","Sección 1 · Lee la curva","Sección 2 · ¿Pasa o no pasa?","Evaluación final","En el trabajo"],
+ road:["Propósito","Objetivo","Ejemplo","Contraejemplo","Práctica","Revisión","Resumen"],
+ tags:{ex:"Ejemplo",nx:"Contraejemplo",pr:"Práctica · formativa",ck:"Revisa lo aprendido · formativa",sm:"Resumen"},
+ yes:"¡Sí, correcto! Muy bien.",yesB:"Es correcto porque",no:"No exactamente.",noB:"Esta es la razón:",right:"Respuesta correcta:",
+ c0k:"Diagnóstico de cadenas solares FV · Módulo de muestra · Avanzado",c0h:"Lee la curva",c0p:"Diagnostica una cadena solar con su curva I-V y decide si pasa. Unos 20 minutos, en inglés o español.",
+ f0:[["why","Por qué lo diseñé","El medidor puede marcar 487 V y aun así esconder una cadena que pierde 12% de su potencia por 25 años. Quise un curso técnico donde se piense como técnico de puesta en marcha, no uno que repite reglas."],
+  ["who","Para quién es","Instaladores FV que pasan a técnico de puesta en marcha y servicio. Líderes de cuadrilla que aprueban sistemas nuevos."],
+  ["pre","Lo que necesitas saber antes",""],
+  ["pur","Propósito","Detectar las fallas que una medición de voltaje no ve, antes de que la cuadrilla se vaya, y tomar una decisión de aprobación defendible."],
+  ["obj","Objetivos",""]],
+ preI:"Antes de empezar, debes:",preL:["Conocer voltios, amperios y watts (P = V × I).","Saber que los voltajes se suman en una cadena en serie (12 × 40.6 V = 487 V). Curso: <b>En el techo</b>.","Saber dejar una cadena segura y probarla. Curso: <b>Hay sol, hay voltaje</b>.","Leer la ficha técnica de un módulo: Voc, Isc, Pmax y coeficientes de temperatura."],
+ objI:"Al terminar podrás:",objL:["<b>Diagnosticar</b> la falla de una cadena con su curva I-V: 5 de 6 correctas.","<b>Evaluar</b> un reporte de puesta en marcha y decidir si pasa, corrigiendo por luz y calor: 4 de 4 correctas."],
+ pathH:"Dónde encaja",path:[["1","Hay sol, hay voltaje","Seguridad: caídas y CD viva"],["2","En el techo","Instalar, conectar y medir una cadena"],["3","Lee la curva","Diagnosticar y poner en marcha (este curso)"]],
+ vsH:"Por qué este curso es diferente",vsA:"Un curso técnico típico",vsAL:["Diapositivas con fórmulas","Memorizar cómo se ve una curva","Un examen al final"],vsB:"Este curso",vsBL:["Un laboratorio de curvas en vivo con cálculos eléctricos reales","Primero predices, luego ves si acertaste","Diagnosticas patrones reales de falla contra el reloj","Tomas la decisión de aprobación que toma un técnico"],
+ disc:"Muestra basada en trabajo real. Las curvas vienen de un modelo de un diodo de una cadena de 12 módulos (Voc 40.6 V, Isc 10.4 A por módulo). La regla de aprobación y los coeficientes son valores típicos para capacitación; usa siempre la ficha técnica y los criterios de tu empresa. Fotos: Pexels y Unsplash.",
+ c1k:"Sección 1 · Objetivo 1",c1h:"Lee la curva",c1p:"Cada falla deja una huella en la curva I-V.",
+ p1:"Un medidor muestra un número. La curva cuenta toda la historia: cuánta corriente, a qué voltaje y dónde se pierde la potencia.",
+ o1:"<b>Diagnosticar</b> la falla de una cadena con su curva I-V (sombra, suciedad, conector corroído, celdas dañadas, módulo faltante o sana): 5 de 6 correctas.",
+ key1:"Cuatro números cuentan la historia",keyC1:"<b>Voc</b> (extremo derecho) · <b>Isc</b> (extremo izquierdo) · <b>MPP</b>, el codo donde la potencia es máxima · <b>Factor de llenado</b> = Pmax ÷ (Voc × Isc). Sano es cerca de 0.74.",
+ labH:"Laboratorio de curvas",labS:"Primero predice. Luego mira cómo cambia la curva.",labB:"Bloom: Comprender y aplicar",
+ msn:[["Los paneles se calientan a 65 °C. ¿Qué le pasa al Voc?",["El Voc baja","El Voc sube","El Voc no cambia"],0,{T:65},"El calor baja el voltaje: cerca de −0.28% por °C. 487 V pasa a unos 432 V. Es normal, no es falla."],
+  ["El cielo se pone gris y la luz baja a la mitad. ¿Qué pasa?",["La corriente baja a la mitad y el voltaje casi no cambia","El voltaje baja a la mitad","Ambos bajan a la mitad"],0,{G:500},"La corriente sigue a la luz. El voltaje necesita poca luz, así que casi no cambia."],
+  ["Una chimenea hace sombra a 2 grupos de celdas de un panel.",["Aparece un escalón en la curva","Toda la curva baja igual","No cambia nada"],0,{shade:2},"Los diodos de derivación se activan y la curva baja en escalón. El escalón es la huella de la sombra."],
+  ["Un conector se corroe y agrega 5 Ω.",["El Voc no cambia, el codo se hunde y baja el factor de llenado","El Voc baja a la mitad","La Isc se duplica"],0,{rs:5},"La resistencia roba voltaje solo cuando pasa corriente. El Voc se ve perfecto. El codo dice la verdad."]],
+ msnGo:"Confirmar mi predicción",msnOf:(a,b)=>`Misión ${a} de ${b}`,msnDone:"Las 4 misiones están completas. Ahora juega con los controles.",
+ sl:{G:"Luz del sol",T:"Temperatura de celda",shade:"Grupos de celdas con sombra",rs:"Conector corroído",rsh:"Daño en celdas",miss:"Módulo faltante"},
+ rd:{voc:"Voc",isc:"Isc",pmp:"Pmax",ff:"Factor de llenado"},exp:"Esperada",meas:"Medida",pw:"Potencia",reset:"Volver a sana",
+ mvH:"¿El medidor o la curva?",mvS:"La misma cadena, dos herramientas. Presiona el botón y mira el barrido del trazador.",
+ mvE:"Ejemplo · Traza la curva",mvN:"Contraejemplo · Confía en el medidor",mvGoE:"Trazar la curva",mvGoN:"Leer el medidor",
+ mvRE:["Sana","La curva medida queda sobre la esperada. Factor de llenado 0.74. Pmax dentro de 1%. Pasa."],
+ mvRN:["El medidor marca 487.0 V. \"Se ve bien.\"","La cuadrilla aprueba. Desliza para ver lo que el medidor no vio."],
+ mvWipe:"Desliza para ver la consecuencia",mvC:"Consecuencia:Un conector corroído agrega 5 Ω. El Voc es perfecto, pero el codo se hunde: factor de llenado 0.65 y unos 460 W perdidos. Son cerca de 640 kWh al año por 25 años, y un conector caliente puede causar un arco.",
+ dgH:"Diagnostica la cadena: compite con el experto",dgP:"6 cadenas. Lee cada curva y nombra la falla. Un técnico con experiencia lo hace en unos 60 segundos.",dgGo:"Empezar la carrera",
+ dx:["Sana","Sombra","Suciedad","Conector corroído","Celdas dañadas","Módulo faltante"],
+ raceEnd:(s,ok)=>ok?`Terminaste en <b>${s} s</b>, 6 de 6 correctas. ¡Le ganaste al experto!`:`Tu tiempo: <b>${s} s</b>. El experto: unos 60 s. La velocidad solo cuenta si todo es correcto.`,
+ raceScore:n=>`${n} de 6 correctas.`,you:"Tú",pro:"Experto",
+ ck1:[["El Voc y la Isc son normales, pero el factor de llenado bajó de 0.74 a 0.65. ¿Qué es lo más probable?",["Alta resistencia en serie, como un conector corroído","Demasiada luz","Un módulo faltante"],0,"La resistencia en serie se esconde en el Voc y aparece en el codo."],
+  ["La curva tiene un escalón a la mitad. ¿Qué revisas primero?",["Sombras y diodos de derivación","El software del inversor","La batería del medidor"],0,"Un escalón significa que parte de la cadena se está derivando."]],
+ s1:"<b>Resumen</b>Lee cuatro números: Voc, Isc, Pmax y factor de llenado. Luego lee la forma: escalón es sombra, curva más baja es suciedad, codo hundido es resistencia, parte de arriba inclinada es celdas dañadas, curva corta es módulo faltante. El calor y la poca luz también cambian la curva, pero no son fallas.",
+ c2k:"Sección 2 · Objetivo 2",c2h:"¿Pasa o no pasa?",c2p:"Nunca compares una tarde caliente con un número de laboratorio.",
+ p2:"Las fichas técnicas usan 1000 W/m² y 25 °C. El techo nunca está así. Primero corrige, luego decide.",
+ o2:"<b>Evaluar</b> un reporte de puesta en marcha y decidir si pasa, después de corregir por luz y calor: 4 de 4 correctas.",
+ key2:"Corrige a condiciones estándar",keyC2:"P<sub>STC</sub> = P<sub>medida</sub> × (1000 ÷ G) ÷ (1 − 0.0035 × (T<sub>celda</sub> − 25)). Pasa si P<sub>STC</sub> es al menos 95% de 3,750 W.",
+ crH:"Corrige y luego decide",crS:"El mismo reporte, dos técnicos. Presiona cada paso.",crE:"Ejemplo · Primero corrige",crN:"Contraejemplo · Compara el número sin corregir",
+ rep:"Reporte de puesta en marcha",repG:"Luz",repT:"Temp. de celda",repP:"Pmax medida",
+ stepL:"Corregir por luz",stepH:"Corregir por calor",decide:"Decidir",
+ crNtxt:"2,750 W es solo 73% de 3,750 W. \"No pasa. Cambien los módulos.\"",crWipe:"Desliza para ver la consecuencia",crC:"Consecuencia:Corregida, esta cadena da 3,767 W: 100%. Estaba bien. La cuadrilla quitó módulos buenos, pagó otra visita y el cliente perdió una semana de producción.",
+ crOk:"Corregida: 3,767 W = 100% de lo esperado. Pasa.",
+ evH:"Escritorio de puesta en marcha",evS:"4 reportes. Corrige cada uno, mira la curva y luego acepta o rechaza.",evB:"Bloom: Evaluar",
+ acc:"Aceptar",rej:"Rechazar e investigar",
+ ev:[[950,45,3280,{},1,"Corregida 3,712 W = 99%. Curva limpia. Aceptar."],[700,40,2290,{rs:4},0,"Corregida 3,453 W = 92%, menos de 95%. El codo se hunde: busca una mala conexión. Rechazar."],[880,55,2960,{shade:1},0,"La potencia corrige a 100%, pero la curva tiene un escalón. Algo hace sombra o falló un diodo. Rechaza e investiga antes de firmar."],[600,30,2170,{},1,"Corregida 3,681 W = 98%. Curva limpia. Aceptar."]],
+ evNeed:"Primero corrige por luz y calor.",
+ ck2:[["Una cadena mide 3,000 W con 800 W/m² y 50 °C de celda. ¿Qué haces primero?",["Corregirla a condiciones estándar","Rechazarla: 3,000 es menos que 3,750","Aprobarla: está produciendo"],0,"3,000 × 1.25 ÷ 0.9125 = 4,110 W. Siempre corrige primero."],
+  ["La potencia corrige a 99%, pero la curva muestra un escalón. ¿Pasa?",["No. Primero investiga el escalón","Sí. Lo que importa es la potencia","Sí, si el cliente está contento"],0,"Un buen número puede esconder una falla que empieza. La forma también importa."]],
+ s2:"<b>Resumen</b>Corrige por luz (× 1000 ÷ G) y por calor (÷ (1 − 0.0035 × (T − 25))). Pasa con 95% o más de lo esperado, y solo si la forma de la curva está limpia.",
+ c3k:"Evaluación final · Sumativa",c3h:"Tu decisión",c3p:"6 preguntas ligadas a los objetivos. Usa la ayuda de trabajo. Necesitas 5 de 6.",
+ fi:"Cada pregunta está ligada a un objetivo. Recibes una calificación por cada uno.",
+ qz:[[1,"Lee esta curva. ¿Cuál es la falla?",["Sombra o un diodo de derivación dañado","Suciedad","Módulo faltante"],0,"El escalón es la huella de los diodos de derivación.",{shade:2}],
+  [1,"Voc 487 V, Isc 10.4 A, factor de llenado 0.65. ¿Cuál es la falla?",["Conector corroído (resistencia en serie)","Celdas dañadas","Sana"],0,"Extremos normales y codo hundido: resistencia en serie.",{rs:5}],
+  [1,"Una cadena de 12 módulos marca Voc 446 V en una mañana de 25 °C. ¿Cuál es la falla?",["Falta un módulo o está en corto","Suciedad","Poca luz"],0,"Faltan 40.6 V: un módulo.",{miss:1}],
+  [2,"900 W/m², celda a 50 °C, medida 2,950 W. ¿Pasa?",["Pasa: 3,592 W = 96%","No pasa: 2,950 es menos que 3,750","No pasa: 3,592 W es menos de 95%"],0,"2,950 × 1000 ÷ 900 ÷ 0.9125 = 3,592 W = 95.8%."],
+  [2,"Un técnico rechazó una cadena: 2,700 W contra 3,750 W. Había 750 W/m² y 45 °C. ¿Tenía razón?",["No. Corregida da 3,871 W, pasa","Sí. 2,700 es muy bajo","Sí, pero solo en invierno"],0,"2,700 × 1000 ÷ 750 ÷ 0.93 = 3,871 W."],
+  [2,"La potencia corrige a 99%, pero la parte de arriba de la curva se inclina desde la Isc. ¿Qué haces?",["Rechazar y revisar celdas dañadas","Aceptar: la potencia pasa","Aceptar y revisar el próximo año"],0,"Una parte de arriba inclinada indica fuga de corriente por celdas dañadas. Empeora con el tiempo.",{rsh:25}]],
+ corr:"Correcto",inc:"No exactamente",objS:(o,a,b)=>`Objetivo ${o}: ${a}/${b}`,pass2:"Aprobado",fail2:"Todavía no",passP:"Estás listo para el acompañamiento.",failP:"Repasa las secciones e inténtalo otra vez.",submit:"Enviar",retake:"Intentar otra vez",needAll:"Responde las 6",needAllB:"Todas las preguntas cuentan.",
+ c4k:"En el trabajo",c4h:"De la pantalla al sitio",c4p:"Así el curso se convierte en un paquete de puesta en marcha firmado.",
+ chkH:"Prueba I-V en el sitio",chkS:"Presiona cada paso en el trabajo. Tu técnico líder lo aprueba.",
+ chk:[["Luz de al menos 700 W/m², estable","Celda de referencia en el plano del arreglo"],["Temperatura de celda medida","Sensor detrás de un módulo"],["Cadena segura","Bloquear, etiquetar y probar"],["Trazador I-V conectado y barrido","Guardar la curva en el expediente"],["Comparar con la curva esperada","Misma luz y temperatura"],["Corregir a STC y aplicar la regla del 95%","Luego revisar la forma"],["Registrar si pasa y la razón","Paquete de puesta en marcha"]],
+ flH:"Cómo llega al trabajo",fl:[["Semana 1","Laboratorio","Trazar cadenas sanas y con fallas preparadas en el patio con tu asesor."],["Semana 2","Acompañamiento","Hacer la prueba I-V en 3 sistemas reales con un técnico líder."],["Día 10","Aprobación","Poner en marcha un sistema solo; el líder revisa tus curvas y tu decisión."],["30 días","Período de adaptación","Revisión semanal de tus curvas. Las decisiones equivocadas se vuelven nuevos casos de práctica."]],
+ kH:"Cómo lo medimos",k:[["Nivel 1","Reacción","Encuesta corta al final del curso.","Formativa"],["Nivel 2","Aprendizaje","Laboratorio, revisiones por sección y evaluación final.","Formativa y sumativa"],["Nivel 3","Comportamiento","El líder revisa 10 curvas y decisiones al día 30.","Sumativa"],["Nivel 4","Resultados","Visitas de regreso y reclamos de garantía por cada 100 sistemas.","Sumativa"]],
+ jaBtn:"Ayuda de trabajo",jaH:"Ayuda de trabajo · Lee la curva",jaHint:"Antes de responder, repasa la ayuda de trabajo.",jaOpen:"Abrir la ayuda de trabajo",
+ ja:[["Huellas",["Escalón en la curva: sombra o diodo de derivación dañado.","Toda la curva más baja, misma forma: suciedad.","Voc normal, codo hundido, factor de llenado bajo: resistencia en serie (conector).","La parte de arriba baja desde la Isc: celdas dañadas (baja resistencia en derivación).","Voc baja unos 40 V: módulo faltante o en corto.","Voc más bajo pero igual a la curva esperada: solo es calor."]],
+  ["Números",["Factor de llenado sano: cerca de 0.74.","Voc: −0.28% por °C. Pmax: −0.35% por °C.","La corriente sigue a la luz. El voltaje casi no."]],
+  ["Pasa o no pasa",["P<sub>STC</sub> = P × (1000 ÷ G) ÷ (1 − 0.0035 × (T − 25)).","Pasa con 95% de 3,750 W o más (3,563 W).","¿La potencia pasa pero la forma está mal? Investiga antes de firmar."]]]
+});
+/* keep numeric params from EN in ES copies */
+T.es.dg=T.en.dg.map((d,i)=>[d[0],d[1],[ "Un escalón en la curva: los diodos de derivación llevan la corriente alrededor de las celdas con sombra.","El Voc es normal pero el codo se hunde hacia la derecha. Es resistencia en serie.","Misma forma, menos corriente en todo. La suciedad bloquea la luz de forma pareja.","La parte de arriba baja desde la Isc. La corriente se fuga por celdas dañadas: baja resistencia en derivación.","El Voc es de unos 446 V en vez de 487 V: faltan los 40.6 V de un módulo.","El Voc es más bajo, pero la curva esperada a 60 °C coincide. Caliente, no dañada."][i]]);
+
+let AC=null,SND=true;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function tone(f,d,type,vol,slide){const a=ac();if(!a||!SND)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);g.gain.value=vol||.12;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function noise(d,vol){const a=ac();if(!a||!SND)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(Math.random()<.3?1:.2);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol||.25;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);s.connect(g);g.connect(a.destination);s.start()}
+const sfx={snap:()=>{tone(1800,.05,"square",.08);setTimeout(()=>tone(900,.05,"square",.06),40)},zap:()=>{noise(.9,.3);tone(120,.6,"sawtooth",.12,40)},hum:()=>{tone(110,1.2,"sine",.12,220);setTimeout(()=>tone(660,.25,"sine",.08),900)},ding:()=>{tone(880,.15,"sine",.1);setTimeout(()=>tone(1320,.25,"sine",.1),120)},thud:()=>{tone(90,.25,"triangle",.3,40);noise(.15,.15)},wind:()=>{noise(1.4,.08)}};
+
+
+function nav(){$("nav").innerHTML=`<div class="lbl">${t("lessonsL")}</div>`+t("nav").map((n,i)=>`<button data-i="${i}" class="${i===S?'on':''} ${done.has(i)?'done':''}"><span class="n">${done.has(i)?'✓':i}</span><span>${n}</span></button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{go(+b.dataset.i);$("nav").classList.remove("open")});
+ $("pbar").style.width=(done.size/NL*100)+"%";$("pcount").textContent=t("of")(done.size,NL);$("ttl").textContent=t("ttl");$("lng").textContent=t("lng")}
+function rr(){const y=scrollY;render();scrollTo(0,y)}
+function cover(k,h,p){return `<section class="cover"><div class="tx"><div class="k">${t(k)}</div><h1>${t(h)}</h1><p>${t(p)}</p></div><div class="ph" style="background-image:url(img/${COVER[S]})"></div></section>`}
+function road(stage){return `<div class="road">${t("road").map((r,i)=>`<button data-rj="${i}" class="${i<stage?'dn':i===stage?'on':''}">${r}</button>`).join("")}</div>`}
+function fh(cls,label){return `<div class="frame-h"><span class="tagk ${cls}">${label}</span></div>`}
+function flip(g,i,front,back,h){const o=st.flip[g]===i;return `<button class="flip ${o?'open':''}" data-g="${g}" data-i="${i}" style="--fh:${h||260}px" aria-expanded="${o}"><div class="in"><div class="fr">${front}<span class="tap">${t("tap")}</span></div><div class="bk">${back}</div></div></button>`}
+function wipe(id,kind,text,label){const o=st.wipe.has(id);const k=text.indexOf(":");return `<div class="wipe ${kind} ${o?'open':''}"><div class="under"><b>${text.slice(0,k)}</b>${text.slice(k+1)}</div><button class="cov" data-w="${id}" ${o?'tabindex="-1"':''}>${label}</button></div>`}
+function setOf(id){return st.sets[id]||(st.sets[id]=new Set())}
+function marks(id,img,M){const set=setOf(id);return `<div class="lg" id="${id}"><img src="img/${img}" alt="">${M.map((m,i)=>`<button class="mk ${set.has(i)?'seen':''}" data-i="${i}" style="left:${m[0]}%;top:${m[1]}%;background:${COL[i%5]}" aria-label="${m[2]}">${i+1}</button>`).join("")}
+ ${st.open&&st.open[0]===id?(()=>{const m=M[st.open[1]];return `<div class="tip" style="left:10px;right:10px;max-width:520px;margin:0 auto;${m[1]>50?"top:10px":"bottom:10px"}"><button class="x" aria-label="close">×</button><b class="t">${m[2]}</b>${m[3]}<span class="rule">${m[4]}</span></div>`})():""}</div><div class="cnt">${t("seen")(set.size,M.length)}</div>`}
+function chips(a){return `<div class="chips"><em>${t("toolsUsed")}</em>${a.map(x=>`<span>${x}</span>`).join("")}</div>`}
+function pop(k,ti,body,btn,cb){const d=document.createElement("div");d.className="dim";d.innerHTML=`<div class="pop ${k}" role="dialog" aria-modal="true"><div class="bh">${ti}</div><div class="bd">${body}</div>${btn===false?'':`<div class="ft"><button class="btn">${btn||t("next")}</button></div>`}</div>`;document.body.appendChild(d);const b=d.querySelector(".ft button");if(b){b.focus();b.onclick=()=>{d.remove();cb&&cb()}}return d}
+function navrow(){return `<div class="navrow">${S>0?`<button class="btn ol" id="pv">← ${t("back")}</button>`:"<span></span>"}${S<NL-1?`<button class="btn" id="nx">${t("next")} →</button>`:`<button class="btn" id="ag">${t("again")}</button>`}</div>`}
+function checks(key){const Q=t(key);const A=st.ck[key]||(st.ck[key]={});return Q.map((q,i)=>{const a=A[i];const order=PERM[(i+key.length)%6];return `<div class="ckq ${a!==undefined?'done':''}"><p>${q[0]}</p>${a===undefined?`<div class="ops">${order.map(j=>`<button data-ck="${key}" data-q="${i}" data-j="${j}">${q[1][j]}</button>`).join("")}</div>`:`<div class="ans">✓ ${q[1][q[2]]}</div>`}</div>`}).join("")}
+function ckDone(key){const A=st.ck[key]||{};return Object.keys(A).length>=t(key).length}
+function purObj(p,o){return `<div class="flips" style="max-width:760px;margin:0 auto">${flip("po"+S,0,`<div class="ci">${P(IC.pur)}</div><h3>${t("road")[0]}</h3>`,`<div class="ci">${P(IC.pur)}</div><h3>${t("road")[0]}</h3><p>${t(p)}</p>`,230)}${flip("po"+S,1,`<div class="ci">${P(IC.obj)}</div><h3>${t("road")[1]}</h3>`,`<div class="ci">${P(IC.obj)}</div><h3>${t("road")[1]}</h3><p>${t(o)}</p>`,230)}</div>`}
+
+
+const t=k=>T[L][k];const $=id=>document.getElementById(id);const NL=5;
+/* ---------- physics ---------- */
+const MOD={isc:10.4,voc:40.6,cells:20,sub:3,n:1.25,rs:0.30,rsh:400,a:0.0005,b:-0.0028};
+function vt(T){return 8.617e-5*(T+273.15)}
+function subParams(G,T,o){const isc=MOD.isc*(G/1000)*(1+MOD.a*(T-25))*(o.soil||1);const vocC=MOD.voc*(1+MOD.b*(T-25))/MOD.sub;const nv=MOD.n*MOD.cells*vt(T);
+ const i0=MOD.isc*(1+MOD.a*(T-25))/(Math.exp(vocC/nv)-1);return {iph:isc,i0,nv,rs:MOD.rs/MOD.sub,rsh:(MOD.rsh/(o.rshDiv||1))/MOD.sub}}
+function vSub(p,I){let v=0;for(let k=0;k<30;k++){const ish=(v+I*p.rs)/p.rsh;const arg=(p.iph-I-ish)/p.i0+1;if(arg<=0){v=-0.6;break}const n2=p.nv*Math.log(arg)-I*p.rs;if(Math.abs(n2-v)<1e-4){v=n2;break}v=n2}return Math.max(v,-0.6)}
+function toSc(c){c=c||{};return {G:c.G??1000,T:c.T??25,soil:c.soil||1,shade:c.shade?{n:c.shade,f:.3}:null,extRs:c.rs||0,rshDiv:c.rsh||1,mods:12-(c.miss||0)}}
+function iv(c,N){const sc=toSc(c);N=N||140;const subs=[];for(let m=0;m<sc.mods;m++)for(let s=0;s<MOD.sub;s++){let g=sc.G;if(sc.shade&&m===0&&s<sc.shade.n)g=sc.G*sc.shade.f;subs.push(subParams(g,sc.T,{soil:sc.soil,rshDiv:sc.rshDiv}))}
+ const imax=Math.max(...subs.map(p=>p.iph));const pts=[];for(let k=0;k<=N;k++){const I=imax*k/N;let V=0;for(const p of subs)V+=vSub(p,I);V-=I*sc.extRs;if(V<0)V=0;pts.push([V,I])}
+ pts.sort((a,b)=>a[0]-b[0]);let pm=[0,0,0];for(const [V,I] of pts)if(V*I>pm[2])pm=[V,I,V*I];const voc=Math.max(...pts.map(p=>p[0]));const isc=pts[0][1];
+ return {pts,voc,isc,vmp:pm[0],imp:pm[1],pmp:pm[2],ff:pm[2]/(voc*isc)}}
+/* ---------- plot ---------- */
+const PX=v=>60+v/560*520,PY=i=>310-i/12*285,PW=p=>310-p/4800*285;
+function plot(curves,o){o=o||{};let s=`<rect width="640" height="350" fill="#fff"/>`;
+ for(let v=0;v<=560;v+=80)s+=`<line x1="${PX(v)}" y1="25" x2="${PX(v)}" y2="310" stroke="#eef1f3"/><text x="${PX(v)}" y="328" text-anchor="middle" font-size="12" fill="#5c6b73">${v}</text>`;
+ for(let i=0;i<=12;i+=2)s+=`<line x1="60" y1="${PY(i)}" x2="580" y2="${PY(i)}" stroke="#eef1f3"/><text x="52" y="${PY(i)+4}" text-anchor="end" font-size="12" fill="#5c6b73">${i}</text>`;
+ if(o.power)for(let p=0;p<=4800;p+=1200)s+=`<text x="588" y="${PW(p)+4}" font-size="11" fill="#b08f00">${p/1000}k</text>`;
+ s+=`<text x="320" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#1b4861">${L==="en"?"Voltage (V)":"Voltaje (V)"}</text><text x="16" y="170" transform="rotate(-90 16 170)" text-anchor="middle" font-size="12" font-weight="700" fill="#1b4861">${L==="en"?"Current (A)":"Corriente (A)"}</text>`;
+ for(const c of curves){const pts=c.pts.slice(0,c.upto??c.pts.length);if(!pts.length)continue;
+  if(c.dots){s+=pts.filter((p,i)=>i%5===0).map(p=>`<circle cx="${PX(p[0])}" cy="${PY(p[1])}" r="3.2" fill="${c.col}"/>`).join("")}
+  else s+=`<path d="${pts.map((p,i)=>(i?"L":"M")+PX(p[0]).toFixed(1)+" "+PY(p[1]).toFixed(1)).join("")}" fill="none" stroke="${c.col}" stroke-width="${c.w||3}" ${c.dash?'stroke-dasharray="7 6"':""}/>`;
+  if(c.pw)s+=`<path d="${pts.map((p,i)=>(i?"L":"M")+PX(p[0]).toFixed(1)+" "+PW(p[0]*p[1]).toFixed(1)).join("")}" fill="none" stroke="#e0a800" stroke-width="2.5" opacity=".9"/>`;
+  if(c.mpp&&(c.upto===undefined||c.upto>=c.pts.length))s+=`<circle cx="${PX(c.r.vmp)}" cy="${PY(c.r.imp)}" r="7" fill="#039c4c" stroke="#fff" stroke-width="2"/><text x="${PX(c.r.vmp)-10}" y="${PY(c.r.imp)-12}" text-anchor="end" font-size="12" font-weight="700" fill="#039c4c">MPP</text>`}
+ if(o.legend)s+=`<g font-size="12" font-weight="700"><line x1="380" y1="40" x2="404" y2="40" stroke="#9aa6ae" stroke-width="3" stroke-dasharray="7 6"/><text x="410" y="44" fill="#5c6b73">${t("exp")}</text><line x1="470" y1="40" x2="494" y2="40" stroke="#2082b2" stroke-width="3"/><text x="500" y="44" fill="#2082b2">${t("meas")}</text>${o.power?`<line x1="380" y1="58" x2="404" y2="58" stroke="#e0a800" stroke-width="3"/><text x="410" y="62" fill="#b08f00">${t("pw")}</text>`:""}</g>`;
+ return `<svg viewBox="0 0 640 350" class="ivplot">${s}</svg>`}
+function reads(r,ref){const R=t("rd");const d=(a,b)=>ref?` <em class="${Math.abs(a-b)/b>.03?"off":""}">${a>=b?"+":""}${((a-b)/b*100).toFixed(0)}%</em>`:"";
+ return `<div class="reads"><span>${R.voc}<b>${r.voc.toFixed(1)} V</b>${ref?d(r.voc,ref.voc):""}</span><span>${R.isc}<b>${r.isc.toFixed(2)} A</b>${ref?d(r.isc,ref.isc):""}</span><span>${R.pmp}<b>${Math.round(r.pmp).toLocaleString()} W</b>${ref?d(r.pmp,ref.pmp):""}</span><span class="${r.ff<.7?"low":""}">${R.ff}<b>${r.ff.toFixed(2)}</b></span></div>`}
+const HEALTHY=iv({});
+/* ---------- helpers ---------- */
+function stopAll(){cancelAnimationFrame(st.raf||0);clearInterval(st.mvT)}
+function key(k,c){return `<div class="callout" style="max-width:760px;margin:18px auto 0;text-align:center"><b>${t(k)}</b><br>${t(c)}</div>`}
+function bloom(x){return `<span class="bloom">${x}</span>`}
+function sndBtn(){return `<button class="tb sndb" style="background:rgba(255,255,255,.15);color:#fff">${t("snd")}: ${SND?"ON":"OFF"}</button>`}
+function wireSnd(el){const b=el.querySelector(".sndb");if(b)b.onclick=e=>{SND=!SND;e.target.textContent=`${t("snd")}: ${SND?"ON":"OFF"}`}}
+function jaHint(){return `<div class="jahint"><span>${t("jaHint")}</span><button class="btn ol" data-ja="1">${t("jaOpen")}</button></div>`}
+function openJA(){pop("",t("jaH"),t("ja").map(g=>`<div class="jag"><h4>${g[0]}</h4><ul>${g[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join(""),L==="en"?"Close":"Cerrar")}
+function corr(P,G,Tc){return P*(1000/G)/(1-0.0035*(Tc-25))}
+
+/* ---------- Curve lab ---------- */
+st.lab={c:{G:1000,T:25,shade:0,rs:0,rsh:1,miss:0},m:0,ans:null,doneM:false};
+const RANGES={G:[100,1100,50,"W/m²"],T:[-10,75,1,"°C"],shade:[0,3,1,""],rs:[0,8,.5,"Ω"],rsh:[1,40,1,"×"],miss:[0,1,1,""]};
+function labPlot(){const c=st.lab.c;const r=iv(c);const ref=iv({G:c.G,T:c.T});return {r,ref,svg:plot([{pts:HEALTHY.pts,col:"#c7d0d6",w:2,dash:true},{pts:r.pts,col:"#2082b2",w:3.5,pw:true,mpp:true,r}],{power:true})}}
+function mountLab(){const el=$("lab");if(!el)return;const Z=st.lab,M=t("msn");const p=labPlot();
+ let mis="";if(!Z.doneM){const m=M[Z.m];mis=`<div class="mission"><div class="mn">${t("msnOf")(Z.m+1,M.length)}</div><p><b>${m[0]}</b></p><div class="opts3">${PERM[Z.m%6].map(j=>`<button data-mo="${j}" class="${Z.ans===j?(j===m[2]?"ok":"no"):""}" ${Z.ans!==null?"disabled":""}>${m[1][j]}</button>`).join("")}</div>${Z.ans!==null?`<div class="outcome ${Z.ans===m[2]?"good":"bad"}"><b>${Z.ans===m[2]?t("yes"):t("no")}</b>${m[4]}</div><button class="btn" id="mnext">${t("next")} →</button>`:""}</div>`}
+ else mis=`<div class="outcome good">${t("msnDone")}</div>`;
+ const sl=Object.keys(RANGES).map(k=>{const R=RANGES[k];const v=Z.c[k];const lab=k==="miss"?(v?(L==="en"?"yes":"sí"):"no"):k==="rsh"?(v===1?(L==="en"?"none":"ninguno"):"÷"+v):k==="shade"?v:v+" "+R[3];return `<label class="szn"><span>${t("sl")[k]}: <b>${lab}</b></span><input type="range" data-k="${k}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}" ${Z.doneM?"":"disabled"}></label>`}).join("");
+ el.innerHTML=`<div class="simbox"><div class="simbar"><b style="font-family:Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase">${t("labH")}</b><div class="ctr">${sndBtn()}</div></div><div class="labgrid"><div><div id="labplot">${p.svg}</div><div id="labreads">${reads(p.r,HEALTHY)}</div></div><div class="wirepanel">${mis}${Z.doneM?`<div class="sliders">${sl}<button class="btn ol" id="lreset">${t("reset")}</button></div>`:""}</div></div></div>`;
+ wireSnd(el);
+ el.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{ac();Z.ans=+b.dataset.mo;const m=M[Z.m];Z.ans===m[2]?sfx.ding():tone(220,.25,"square",.07);animTo(m[3],()=>mountLab());mountLab()});
+ const nx=$("mnext");if(nx)nx.onclick=()=>{Z.m++;Z.ans=null;Z.c={G:1000,T:25,shade:0,rs:0,rsh:1,miss:0};if(Z.m>=M.length){Z.doneM=true;updNav()}mountLab()};
+ el.querySelectorAll("input[data-k]").forEach(i=>i.oninput=()=>{Z.c[i.dataset.k]=+i.value;const p2=labPlot();$("labplot").innerHTML=p2.svg;$("labreads").innerHTML=reads(p2.r,HEALTHY);const R=RANGES[i.dataset.k],k=i.dataset.k,v=Z.c[k];i.previousElementSibling.querySelector("b").textContent=k==="miss"?(v?(L==="en"?"yes":"sí"):"no"):k==="rsh"?(v===1?(L==="en"?"none":"ninguno"):"÷"+v):k==="shade"?v:v+" "+R[3]});
+ if($("lreset"))$("lreset").onclick=()=>{Z.c={G:1000,T:25,shade:0,rs:0,rsh:1,miss:0};mountLab()}}
+function animTo(target,cb){const Z=st.lab;const from={...Z.c};const to={...Z.c,...target};const t0=performance.now();
+ const f=ts=>{const k=Math.min(1,(ts-t0)/1400),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;for(const key in to){if(key==="shade"||key==="miss")Z.c[key]=k>.5?to[key]:from[key];else Z.c[key]=from[key]+(to[key]-from[key])*e}
+  const p=labPlot();const a=$("labplot");if(a){a.innerHTML=p.svg;$("labreads").innerHTML=reads(p.r,HEALTHY)}if(k<1)st.raf=requestAnimationFrame(f);else{Z.c=to}};st.raf=requestAnimationFrame(f)}
+
+/* ---------- Meter vs curve (example / non-example) ---------- */
+st.mv={mode:"E",run:0,res:false};st.mvE=false;st.mvN=false;
+function mountMV(){const el=$("mv");if(!el)return;const Z=st.mv,E=Z.mode==="E";const meas=iv(E?{}:{rs:5});const up=Z.res?meas.pts.length:Z.run;
+ let out="";if(Z.res){if(E)out=`<div class="outcome good"><b>${t("mvRE")[0]}</b>${t("mvRE")[1]}</div>`;else out=`<div class="outcome warn"><b>${t("mvRN")[0]}</b>${t("mvRN")[1]}</div>${wipe("mvC","no",t("mvC"),t("mvWipe"))}`}
+ const view=E?`<div id="mvplot">${plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:meas.pts,col:"#2082b2",w:3.5,dots:true,upto:up,mpp:true,r:meas}],{legend:true})}</div>${Z.res?reads(meas,HEALTHY):""}`
+  :`<div class="pst" style="aspect-ratio:16/10"><img src="img/inside.jpg" alt=""><div class="pov"><div class="meterov"><small>V DC</small>${Z.res?"487.0":"---.-"}</div>${Z.res&&st.wipe.has("mvC")?`<div class="ghostcurve">${plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:meas.pts,col:"#c8401e",w:3.5}],{})}</div>`:""}</div></div>`;
+ el.innerHTML=`<div class="simbox"><div class="simbar"><div class="seg">${["E","N"].map(m=>`<button data-mvm="${m}" class="${Z.mode===m?"on":""}">${t("mv"+m)}</button>`).join("")}</div><div class="ctr">${sndBtn()}</div></div><div class="labgrid"><div>${view}</div><div class="wirepanel"><button class="btn gr" id="mvgo" ${Z.run>0&&!Z.res?"disabled":""}>${E?t("mvGoE"):t("mvGoN")}</button>${out}${st.mvE&&st.mvN?`<div class="outcome good">${L==="en"?"You saw the example and the non-example.":"Viste el ejemplo y el contraejemplo."}</div>`:""}</div></div></div>`;
+ wireSnd(el);el.querySelectorAll("[data-mvm]").forEach(b=>b.onclick=()=>{clearInterval(st.mvT);st.mv={mode:b.dataset.mvm,run:0,res:false};mountMV()});
+ el.querySelectorAll("[data-w]").forEach(w=>w.onclick=()=>{st.wipe.add(w.dataset.w);w.parentElement.classList.add("open");setTimeout(()=>{mountMV();updRoad()},700)});
+ $("mvgo").onclick=()=>{ac();clearInterval(st.mvT);Z.res=false;if(!E){tone(1200,.08,"square",.06);Z.res=true;st.mvN=true;mountMV();updRoad();return}
+  Z.run=1;st.mvT=setInterval(()=>{Z.run+=4;if(Z.run%12===1)tone(600+Z.run*4,.03,"square",.03);const a=$("mvplot");if(a)a.innerHTML=plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:meas.pts,col:"#2082b2",w:3.5,dots:true,upto:Z.run}],{legend:true});
+   if(Z.run>=meas.pts.length){clearInterval(st.mvT);Z.res=true;st.mvE=true;sfx.ding();mountMV();updRoad()}},40)}}
+
+/* ---------- Diagnose race ---------- */
+st.dgR=null;st.dgC={i:0,ok:0};
+function dgCase(i){const d=t("dg")[i];const c=d[0];const meas=iv(c);const exp=iv({G:c.G??1000,T:c.T??25});return {d,meas,exp}}
+function mountDG(){const el=$("dg");if(!el)return;const R=st.dgR,C=st.dgC;
+ if(!R){el.innerHTML=`<div class="howto" style="max-width:760px;margin:0 auto;text-align:center"><h3>${t("dgH")}</h3><p>${t("dgP")}</p><button class="btn" id="dggo">${t("dgGo")}</button></div>`;$("dggo").onclick=()=>{st.dgR={t0:Date.now()};mountDG();requestAnimationFrame(dgTick)};return}
+ const elp=R.end?R.end:(Date.now()-R.t0)/1000;let h=`<div class="race"><div class="rl"><span>${t("you")}</span><div class="rb"><i id="rby" style="width:${Math.min(100,elp/90*100)}%;background:var(--blue)"></i></div><b id="rty">${elp.toFixed(1)} s</b></div><div class="rl"><span>${t("pro")}</span><div class="rb"><i id="rbp" style="width:${Math.min(100,Math.min(elp,60)/90*100)}%;background:var(--gold)"></i></div><b id="rtp">${Math.min(elp,60).toFixed(0)} s</b></div></div>`;
+ if(!R.end){const k=dgCase(C.i);const cond=k.d[0];h+=`<div class="labgrid" style="margin-top:12px"><div class="simbox"><div class="cnd">${C.i+1} / 6 · ${(cond.G??1000)} W/m² · ${(cond.T??25)} °C</div>${plot([{pts:k.exp.pts,col:"#9aa6ae",w:2,dash:true},{pts:k.meas.pts,col:"#2082b2",dots:true}],{legend:true})}${reads(k.meas,k.exp)}</div><div class="wirepanel"><b>${L==="en"?"What is the fault?":"¿Cuál es la falla?"}</b><div class="opgrid one">${t("dx").map((x,j)=>`<button data-dx="${j}">${x}</button>`).join("")}</div></div></div>`}
+ else{const win=C.ok===6&&R.end<=60;h+=`<div class="outcome ${win?"good":"warn"}" style="margin-top:10px">${t("raceEnd")(R.end.toFixed(1),win)}<br>${t("raceScore")(C.ok)}</div>`}
+ el.innerHTML=h;
+ el.querySelectorAll("[data-dx]").forEach(b=>b.onclick=()=>{const k=dgCase(C.i);const ok=+b.dataset.dx===k.d[1];ok?(C.ok++,sfx.ding()):tone(200,.25,"square",.08);
+  pop(ok?"ok":"bad",ok?t("yes"):t("no"),`<p><b>${t("dx")[k.d[1]]}.</b> ${k.d[2]}</p>`,null,()=>{C.i++;if(C.i>=6){R.end=(Date.now()-R.t0)/1000;updRoad()}mountDG();if(!R.end)requestAnimationFrame(dgTick)})})}
+function dgTick(){const R=st.dgR;if(!R||R.end||!$("dg"))return;const e=(Date.now()-R.t0)/1000;const a=$("rby");if(a){a.style.width=Math.min(100,e/90*100)+"%";$("rty").textContent=e.toFixed(1)+" s";$("rbp").style.width=Math.min(100,Math.min(e,60)/90*100)+"%";$("rtp").textContent=Math.min(e,60).toFixed(0)+" s"}requestAnimationFrame(dgTick)}
+
+/* ---------- Correct it (example / non-example) ---------- */
+st.cr={mode:"E",s:0};st.crE=false;st.crN=false;
+function gauge(pct){const p=Math.max(50,Math.min(115,pct));return `<div class="pgauge"><div class="pgb"><i class="fail" style="width:${(95-50)/65*100}%"></i><i class="pass" style="left:${(95-50)/65*100}%"></i><b style="left:${(p-50)/65*100}%"></b></div><div class="pgl"><span>50%</span><span style="margin-left:auto;margin-right:${(115-95)/65*100-4}%">95%</span><span>115%</span></div></div>`}
+function mountCR(){const el=$("cr");if(!el)return;const Z=st.cr,E=Z.mode==="E";const G=800,Tc=50,P=2750;const a=P*1000/G,b=a/(1-0.0035*(Tc-25));
+ const shown=E?(Z.s===0?P:Z.s===1?a:b):P;const pct=shown/3750*100;
+ let out="";if(E&&Z.s>=2){out=`<div class="outcome good"><b>${L==="en"?"Pass":"Pasa"}</b>${t("crOk")}</div>`}
+ if(!E&&Z.s>=1)out=`<div class="outcome warn"><b>${L==="en"?"\"Fail\"":"\"No pasa\""}</b>${t("crNtxt")}</div>${wipe("crC","no",t("crC"),t("crWipe"))}`;
+ el.innerHTML=`<div class="simbox"><div class="simbar"><div class="seg">${["E","N"].map(m=>`<button data-crm="${m}" class="${Z.mode===m?"on":""}">${t("cr"+m)}</button>`).join("")}</div><div class="ctr">${sndBtn()}</div></div>
+ <div class="labgrid"><div class="repcard"><div class="rh">${t("rep")} · String 3</div><div class="rgrid"><span>${t("repG")}<b>${G} W/m²</b></span><span>${t("repT")}<b>${Tc} °C</b></span><span>${t("repP")}<b>${P.toLocaleString()} W</b></span></div>
+ <div class="bignum ${pct>=95?"ok":"bad"}" id="crnum">${Math.round(shown).toLocaleString()} W <small>${pct.toFixed(0)}%</small></div>${gauge(pct)}
+ ${E?`<div class="math">${Z.s>=1?`${P.toLocaleString()} × 1000 ÷ ${G} = <b>${Math.round(a).toLocaleString()} W</b>`:""}${Z.s>=2?`<br>${Math.round(a).toLocaleString()} ÷ (1 − 0.0035 × ${Tc-25}) = <b>${Math.round(b).toLocaleString()} W</b>`:""}</div>`:""}
+ ${E&&Z.s>=2?`<div class="stamp2 good">PASS</div>`:""}${!E&&Z.s>=1?`<div class="stamp2 bad">FAIL?</div>`:""}</div>
+ <div class="wirepanel">${E?`<div class="steps"><button data-cs="1" class="${Z.s>=1?"ok":"nxt"}" ${Z.s>=1?"disabled":""}><i>${Z.s>=1?"✓":1}</i>${t("stepL")}</button><button data-cs="2" class="${Z.s>=2?"ok":Z.s===1?"nxt":"wait"}" ${Z.s>=2?"disabled":""}><i>${Z.s>=2?"✓":2}</i>${t("stepH")}</button></div>`:`<button class="btn" id="crdec" ${Z.s>=1?"disabled":""}>${t("decide")}</button>`}${out}${st.crE&&st.crN?`<div class="outcome good">${L==="en"?"You saw the example and the non-example.":"Viste el ejemplo y el contraejemplo."}</div>`:""}</div></div></div>`;
+ wireSnd(el);el.querySelectorAll("[data-crm]").forEach(b=>b.onclick=()=>{st.cr={mode:b.dataset.crm,s:0};mountCR()});
+ el.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{ac();const to=+b.dataset.cs;if(to===2&&Z.s===0){pop("bad",L==="en"?"Step 1 first":"Primero el paso 1",`<p>${L==="en"?"Press <b>1 · Correct for light</b> first. Then press 2.":"Presiona primero <b>1 · Corregir por luz</b>. Luego presiona el 2."}</p>`,L==="en"?"OK":"Entendido");return}countUp(Z.s===0?P:a,to===1?a:b,()=>{Z.s=to;if(to===2){st.crE=true;sfx.ding()}else sfx.snap();mountCR();updRoad()})});
+ const d=$("crdec");if(d)d.onclick=()=>{ac();Z.s=1;tone(220,.3,"square",.07);mountCR()};
+ el.querySelectorAll("[data-w]").forEach(w=>w.onclick=()=>{st.wipe.add(w.dataset.w);w.parentElement.classList.add("open");st.crN=true;setTimeout(updRoad,700)})}
+function countUp(from,to,cb){const t0=performance.now();const n=$("crnum");const f=ts=>{const k=Math.min(1,(ts-t0)/900);const v=from+(to-from)*k;if(n)n.innerHTML=`${Math.round(v).toLocaleString()} W <small>${(v/3750*100).toFixed(0)}%</small>`;if(k<1)st.raf=requestAnimationFrame(f);else cb()};st.raf=requestAnimationFrame(f)}
+
+/* ---------- Commissioning desk (evaluate) ---------- */
+st.ev={i:0,s:0,ok:0,ans:{}};st.evDone=false;
+function mountEV(){const el=$("ev");if(!el)return;const Z=st.ev,E=t("ev");
+ if(Z.i>=E.length){el.innerHTML=`<div class="score" style="max-width:760px;margin:0 auto"><span class="big">${Z.ok}/4</span><div>${L==="en"?`You made ${Z.ok} of 4 correct calls.`:`Tomaste ${Z.ok} de 4 decisiones correctas.`}<br><button class="btn ol" id="evre" style="margin-top:8px">${L==="en"?"Try again":"Intentar otra vez"}</button></div></div>`;$("evre").onclick=()=>{st.ev={i:0,s:0,ok:0,ans:{}};mountEV()};return}
+ const r=E[Z.i];const [G,Tc,P,c]=r;const a=P*1000/G,b=a/(1-0.0035*(Tc-25));const shown=Z.s===0?P:Z.s===1?a:b;const pct=shown/3750*100;const meas=iv({...c,G,T:Tc}),exp=iv({G,T:Tc});
+ el.innerHTML=`<div class="simbox"><div class="simbar"><b style="font-family:Oswald,sans-serif;letter-spacing:.05em">${t("rep")} ${Z.i+1} / 4</b><div class="ctr">${sndBtn()}</div></div><div class="labgrid"><div><div class="repcard flat"><div class="rgrid"><span>${t("repG")}<b>${G} W/m²</b></span><span>${t("repT")}<b>${Tc} °C</b></span><span>${t("repP")}<b>${P.toLocaleString()} W</b></span></div><div class="bignum ${pct>=95?"ok":"bad"}" id="crnum">${Math.round(shown).toLocaleString()} W <small>${pct.toFixed(0)}%</small></div>${gauge(pct)}</div>${plot([{pts:exp.pts,col:"#9aa6ae",w:2,dash:true},{pts:meas.pts,col:"#2082b2",dots:true}],{legend:true})}</div>
+ <div class="wirepanel"><div class="steps"><button data-es="1" class="${Z.s>=1?"ok":"nxt"}" ${Z.s>=1?"disabled":""}><i>${Z.s>=1?"✓":1}</i>${t("stepL")}</button><button data-es="2" class="${Z.s>=2?"ok":Z.s===1?"nxt":"wait"}" ${Z.s>=2?"disabled":""}><i>${Z.s>=2?"✓":2}</i>${t("stepH")}</button></div>
+ ${Z.s<2?`<p class="needstep">${t("evNeed")}</p>`:""}<button class="btn gr" data-ed="1" ${Z.s<2?"disabled":""}>${t("acc")}</button><button class="btn" data-ed="0" style="background:linear-gradient(180deg,#e2603a,#c8401e);color:#fff;box-shadow:0 4px 0 #8c2c14" ${Z.s<2?"disabled":""}>${t("rej")}</button></div></div></div>`;
+ wireSnd(el);
+ el.querySelectorAll("[data-es]").forEach(x=>x.onclick=()=>{ac();const to=+x.dataset.es;if(to===2&&Z.s===0){pop("bad",L==="en"?"Step 1 first":"Primero el paso 1",`<p>${L==="en"?"Press <b>1 · Correct for light</b> first. Then press 2.":"Presiona primero <b>1 · Corregir por luz</b>. Luego presiona el 2."}</p>`,L==="en"?"OK":"Entendido");return}countUp(Z.s===0?P:a,to===1?a:b,()=>{Z.s=to;sfx.snap();mountEV()})});
+ el.querySelectorAll("[data-ed]").forEach(x=>x.onclick=()=>{const ok=+x.dataset.ed===r[4];ok?(Z.ok++,sfx.ding()):tone(200,.25,"square",.08);pop(ok?"ok":"bad",ok?t("yes"):t("no"),`<p><b>${r[4]?t("acc"):t("rej")}.</b> ${r[5]}</p>`,null,()=>{Z.i++;Z.s=0;if(Z.i>=E.length){st.evDone=true;updRoad()}mountEV()})})}
+
+
+
+/* ===================== STORYLINE-STYLE PLAYER ===================== */
+Object.assign(T.en,{
+ lnk:["Who it's for","What you need to know","Purpose","Objectives"],start:"Start",
+ whoT:"PV installers moving up to commissioning and service technician, and crew leads who sign off new systems.",
+ needI:"To take this course you should already:",
+ purT:"Catch the faults a voltage check cannot see before the crew leaves the site, and make a pass or fail call you can defend.",
+ objI2:"By the end you will:",objL2:["<b>Diagnose</b> the fault in a string from its I-V curve: 5 of 6 correct.","<b>Evaluate</b> a commissioning report and decide pass or fail, correcting for light and heat: 4 of 4 correct."],
+ close:"Close",menu:"Menu",scrOf:(a,b)=>`${a} / ${b}`,lockMsg:"Finish the activity to continue.",
+ how:"How to do it",
+ /* game */
+ gmK:"Warm-up game · What you already know",gmH:"Power Up the Path",gmP:"Roll the die and move around the board. Every square tests one thing you need to know before this course. Each right answer adds to your score.",
+ gmHow:["Press <b>Roll</b>.","Your token moves. Answer the question on the square.","Right answer: +1 point. Wrong: read the fix, then keep going.","Reach the finish to see your readiness report."],
+ roll:"Roll",cats:["Electricity","Series strings","DC safety","Datasheet"],catC:["Up on the Roof · Basics","Up on the Roof","Sun's Up, Power's On","Up on the Roof · Datasheets"],
+ sun:"Full sun! Move ahead 2",cloud:"Shade! Back 1",fin:"Finish",
+ gq:[[["Which formula gives power?",["P = V × I","P = V ÷ I","P = I − V"],0,"Power (watts) = volts × amps."],["A string makes 400 V at 9 A. How much power?",["3,600 W","409 W","44 W"],0,"400 × 9 = 3,600 W."],["What unit measures current?",["Amps","Volts","Watts"],0,"Current is measured in amps (A)."]],
+  [["12 panels of 40.6 V in series make:",["487 V","40.6 V","3.4 V"],0,"In series, voltages add: 12 × 40.6 = 487 V."],["In a series string, what adds up?",["Voltage","Current","Nothing"],0,"Voltage adds. Current stays the same."],["The meter reads −487 V. What is wrong?",["The leads are swapped","A module is missing","Nothing"],0,"The minus sign means reversed polarity."]],
+  [["The inverter is off at noon. The panels are:",["Still live","Safe to touch","Making AC"],0,"Light makes voltage. The inverter does not stop the sun."],["Before you touch a string you:",["Lock out and test under 30 V","Turn off the inverter only","Work faster"],0,"Lock, tag, rapid shutdown, test."],["Never unplug a connector when:",["Current is flowing","It is windy","The meter is on"],0,"A DC arc does not go out by itself."]],
+  [["Voc means:",["Open-circuit voltage","Very old cell","Volts of current"],0,"Voltage with no current flowing."],["Isc means:",["Short-circuit current","Inverter start current","Insulation check"],0,"Current when the output is shorted, at zero volts."],["Temperature coefficient −0.28%/°C. On a hot day, voltage:",["Goes down","Goes up","Stays the same"],0,"Heat lowers voltage."]]],
+ repH:"Your readiness report",repOk:"Ready",repRev:c=>`Review first: ${c}`,repAll:"You are ready for this course.",repSome:"You can continue. Review the areas in yellow for the best results.",lights:n=>`Right answers: ${n}`,
+ /* section intros */
+ secObj:"Objective",secPur:"Purpose",
+ k1H:"The four numbers",k1P:"Press each number on the curve to see what it tells you.",
+ k1:[["Voc","Open-circuit voltage: the right end of the curve, where current is zero. Missing modules and heat move it."],["Isc","Short-circuit current: the left end, where voltage is zero. Light and dirt move it."],["Pmax","The knee of the curve: maximum power. This is what the customer paid for."],["Fill factor","Pmax ÷ (Voc × Isc). How \"square\" the curve is. Healthy is about 0.74."]],
+ labHow:["Read the mission.","Choose your prediction.","Watch the curve move and read the numbers."],
+ exH:"Example",nxH:"Non-example",mvHowE:["Press <b>Trace the curve</b>.","Watch the tracer sweep, point by point.","Compare the blue dots with the gray expected line."],mvHowN:["Press <b>Read the meter</b>.","Then wipe the red card to see what the meter missed."],
+ fhH:"Fault Hunter",fhP:"6 strings, 3 lives. Name each fault before the pro does. Streaks give bonus points.",fhHow:["Press <b>Start</b>.","Read the curve and the four numbers.","Pick the fault. Right: +100 points, more for streaks. Wrong: you lose a life."],
+ fhStart:"Start",pts:"Points",streak:"Streak",lives:"Lives",fhOver:"Out of lives. Read the job aid and try again.",
+ k2H:"Correct before you decide",k2P:"Press each part of the formula.",
+ k2:[["× 1000 ÷ G","Light correction. Less light, less power. Scale it up to 1000 W/m²."],["÷ (1 − 0.0035 × (T − 25))","Heat correction. Every °C above 25 costs about 0.35% of power."],["≥ 95% of 3,750 W","The pass rule: at least 3,563 W after correcting."]],
+ crHowE:["Press button <b>1 · Correct for light</b>. The number goes up because the sun was weaker than in the lab.","Press button <b>2 · Correct for heat</b>. The number goes up again because the panels were hot.","Read the result: green and over 95% means pass."],crHowN:["Press <b>Decide</b> like the technician did.","Wipe the red card to see the consequence."],
+ evHow:["Press button <b>1</b>, then button <b>2</b> to correct the report.","Look at the curve: is the shape clean?","Press <b>Accept</b> or <b>Reject and investigate</b>."],
+ ckH:"Check yourself",ckHow:"Answer each question. Open the job aid first if you need it.",ckDoneT:(a,b)=>`${a} of ${b} correct.`,
+ smH:"Summary",
+ fnH:"Final evaluation",fnP:"6 questions. You need 5 of 6. Review the job aid before you start.",fnGo:"Start the evaluation",fnNext:"Next question",fnRev:"Review my answers",
+ jobH:"On the job",
+ endH:"You finished Read the Curve",endP:"Next: a ride-along with a lead technician and your first I-V test on a real system."
+});
+Object.assign(T.en,{rv1H:"What you already know",rv1:["Volts × amps = watts.","In a series string, voltages add: 12 × 40.6 V = 487 V.","A string stays live in daylight: lock out and test before you touch.","Voc, Isc and temperature coefficients come from the datasheet."],
+ rv2H:"What you learned in Section 1",rv2:["Read four numbers: Voc, Isc, Pmax, fill factor.","Read the shape: step, lower curve, sagging knee, tilted top, short curve.","Heat and low light change the curve, but they are not faults."],
+ nfH:"What happens next on the floor",
+ nf1:["<b>Week 2 ride-along:</b> you run the I-V trace on 3 real systems and name each curve to your lead technician.","<b>30-day nesting:</b> your saved curves are reviewed every week. A wrong diagnosis becomes a new practice case.","<b>On the job:</b> no string is signed off on a meter reading alone."],
+ nf2:["<b>Day 10 sign-off:</b> you commission one system alone. Your lead checks your corrections and your pass or fail call.","<b>30-day nesting:</b> weekly review of every call you made. Return trips are tracked.","<b>On the job:</b> every commissioning packet shows the correction math and the curve."]});
+Object.assign(T.es,{rv1H:"Lo que ya sabes",rv1:["Voltios × amperios = watts.","En una cadena en serie los voltajes se suman: 12 × 40.6 V = 487 V.","Una cadena sigue viva con la luz: bloquea y prueba antes de tocar.","Voc, Isc y los coeficientes de temperatura vienen en la ficha técnica."],
+ rv2H:"Lo que aprendiste en la Sección 1",rv2:["Lee cuatro números: Voc, Isc, Pmax y factor de llenado.","Lee la forma: escalón, curva más baja, codo hundido, parte de arriba inclinada, curva corta.","El calor y la poca luz cambian la curva, pero no son fallas."],
+ nfH:"Lo que sigue en el trabajo",
+ nf1:["<b>Acompañamiento, semana 2:</b> haces la prueba I-V en 3 sistemas reales y nombras cada curva ante tu técnico líder.","<b>Período de adaptación de 30 días:</b> tus curvas se revisan cada semana. Un diagnóstico equivocado se vuelve un nuevo caso de práctica.","<b>En el trabajo:</b> ninguna cadena se aprueba solo con la lectura del medidor."],
+ nf2:["<b>Aprobación, día 10:</b> pones en marcha un sistema solo. Tu líder revisa tus correcciones y tu decisión.","<b>Período de adaptación de 30 días:</b> revisión semanal de cada decisión. Se registran las visitas de regreso.","<b>En el trabajo:</b> cada paquete de puesta en marcha muestra el cálculo de corrección y la curva."]});
+Object.assign(T.es,{
+ lnk:["Para quién es","Lo que necesitas saber","Propósito","Objetivos"],start:"Empezar",
+ whoT:"Instaladores FV que pasan a técnico de puesta en marcha y servicio, y líderes de cuadrilla que aprueban sistemas nuevos.",
+ needI:"Para tomar este curso ya debes:",
+ purT:"Detectar las fallas que una medición de voltaje no ve antes de que la cuadrilla se vaya, y tomar una decisión de aprobación que puedas defender.",
+ objI2:"Al terminar podrás:",objL2:["<b>Diagnosticar</b> la falla de una cadena con su curva I-V: 5 de 6 correctas.","<b>Evaluar</b> un reporte de puesta en marcha y decidir si pasa, corrigiendo por luz y calor: 4 de 4 correctas."],
+ close:"Cerrar",menu:"Menú",scrOf:(a,b)=>`${a} / ${b}`,lockMsg:"Termina la actividad para continuar.",
+ how:"Cómo hacerlo",
+ gmK:"Juego de calentamiento · Lo que ya sabes",gmH:"Enciende el camino",gmP:"Tira el dado y avanza por el tablero. Cada casilla evalúa algo que necesitas saber antes de este curso. Cada respuesta correcta suma a tu puntaje.",
+ gmHow:["Presiona <b>Tirar</b>.","Tu ficha avanza. Responde la pregunta de la casilla.","Correcta: +1 punto. Incorrecta: lee la explicación y sigue.","Llega a la meta para ver tu reporte de preparación."],
+ roll:"Tirar",cats:["Electricidad","Cadenas en serie","Seguridad en CD","Ficha técnica"],catC:["En el techo · Conceptos básicos","En el techo","Hay sol, hay voltaje","En el techo · Fichas técnicas"],
+ sun:"¡Pleno sol! Avanza 2",cloud:"¡Sombra! Retrocede 1",fin:"Meta",
+ gq:[[["¿Qué fórmula da la potencia?",["P = V × I","P = V ÷ I","P = I − V"],0,"Potencia (watts) = voltios × amperios."],["Una cadena da 400 V a 9 A. ¿Cuánta potencia?",["3,600 W","409 W","44 W"],0,"400 × 9 = 3,600 W."],["¿Qué unidad mide la corriente?",["Amperios","Voltios","Watts"],0,"La corriente se mide en amperios (A)."]],
+  [["12 paneles de 40.6 V en serie dan:",["487 V","40.6 V","3.4 V"],0,"En serie, los voltajes se suman: 12 × 40.6 = 487 V."],["En una cadena en serie, ¿qué se suma?",["El voltaje","La corriente","Nada"],0,"El voltaje se suma. La corriente es la misma."],["El medidor marca −487 V. ¿Qué está mal?",["Los cables están invertidos","Falta un módulo","Nada"],0,"El signo menos indica polaridad invertida."]],
+  [["El inversor está apagado al mediodía. Los paneles están:",["Todavía vivos","Seguros para tocar","Produciendo CA"],0,"La luz produce voltaje. El inversor no detiene el sol."],["Antes de tocar una cadena debes:",["Bloquear y probar por debajo de 30 V","Solo apagar el inversor","Trabajar más rápido"],0,"Bloquear, etiquetar, apagado rápido y probar."],["Nunca desconectes un conector cuando:",["Pasa corriente","Hace viento","El medidor está encendido"],0,"Un arco de CD no se apaga solo."]],
+  [["Voc significa:",["Voltaje de circuito abierto","Celda muy vieja","Voltios de corriente"],0,"Voltaje sin corriente."],["Isc significa:",["Corriente de cortocircuito","Corriente de arranque del inversor","Prueba de aislamiento"],0,"La corriente con la salida en corto, a cero voltios."],["Coeficiente de temperatura −0.28%/°C. En un día caluroso el voltaje:",["Baja","Sube","No cambia"],0,"El calor baja el voltaje."]]],
+ repH:"Tu reporte de preparación",repOk:"Listo",repRev:c=>`Repasa primero: ${c}`,repAll:"Estás listo para este curso.",repSome:"Puedes continuar. Repasa las áreas en amarillo para mejores resultados.",lights:n=>`Respuestas correctas: ${n}`,
+ secObj:"Objetivo",secPur:"Propósito",
+ k1H:"Los cuatro números",k1P:"Presiona cada número en la curva para ver lo que te dice.",
+ k1:[["Voc","Voltaje de circuito abierto: el extremo derecho, donde la corriente es cero. Lo mueven los módulos faltantes y el calor."],["Isc","Corriente de cortocircuito: el extremo izquierdo, donde el voltaje es cero. La mueven la luz y la suciedad."],["Pmax","El codo de la curva: la potencia máxima. Es lo que pagó el cliente."],["Factor de llenado","Pmax ÷ (Voc × Isc). Qué tan \"cuadrada\" es la curva. Sano es cerca de 0.74."]],
+ labHow:["Lee la misión.","Elige tu predicción.","Mira cómo se mueve la curva y lee los números."],
+ exH:"Ejemplo",nxH:"Contraejemplo",mvHowE:["Presiona <b>Trazar la curva</b>.","Mira el barrido, punto por punto.","Compara los puntos azules con la línea gris esperada."],mvHowN:["Presiona <b>Leer el medidor</b>.","Luego desliza el recuadro rojo para ver lo que el medidor no vio."],
+ fhH:"Cazador de fallas",fhP:"6 cadenas, 3 vidas. Nombra cada falla antes que el experto. Las rachas dan puntos extra.",fhHow:["Presiona <b>Empezar</b>.","Lee la curva y los cuatro números.","Elige la falla. Correcta: +100 puntos, más con rachas. Incorrecta: pierdes una vida."],
+ fhStart:"Empezar",pts:"Puntos",streak:"Racha",lives:"Vidas",fhOver:"Sin vidas. Lee la ayuda de trabajo e inténtalo otra vez.",
+ k2H:"Corrige antes de decidir",k2P:"Presiona cada parte de la fórmula.",
+ k2:[["× 1000 ÷ G","Corrección por luz. Menos luz, menos potencia. Llévala a 1000 W/m²."],["÷ (1 − 0.0035 × (T − 25))","Corrección por calor. Cada °C arriba de 25 cuesta cerca de 0.35% de potencia."],["≥ 95% de 3,750 W","La regla para aprobar: al menos 3,563 W después de corregir."]],
+ crHowE:["Presiona el botón <b>1 · Corregir por luz</b>. El número sube porque el sol era más débil que en el laboratorio.","Presiona el botón <b>2 · Corregir por calor</b>. El número sube otra vez porque los paneles estaban calientes.","Lee el resultado: verde y más de 95% significa que pasa."],crHowN:["Presiona <b>Decidir</b> como lo hizo el técnico.","Desliza el recuadro rojo para ver la consecuencia."],
+ evHow:["Presiona el botón <b>1</b> y luego el <b>2</b> para corregir el reporte.","Mira la curva: ¿la forma está limpia?","Presiona <b>Aceptar</b> o <b>Rechazar e investigar</b>."],
+ ckH:"Revisa lo aprendido",ckHow:"Responde cada pregunta. Abre la ayuda de trabajo si la necesitas.",ckDoneT:(a,b)=>`${a} de ${b} correctas.`,
+ smH:"Resumen",
+ fnH:"Evaluación final",fnP:"6 preguntas. Necesitas 5 de 6. Repasa la ayuda de trabajo antes de empezar.",fnGo:"Empezar la evaluación",fnNext:"Siguiente pregunta",fnRev:"Revisar mis respuestas",
+ jobH:"En el trabajo",
+ endH:"Terminaste Lee la curva",endP:"Siguiente: un acompañamiento con un técnico líder y tu primera prueba I-V en un sistema real."
+});
+/* numbered, colored job aid with mini curves */
+const JA_MINI=[{shade:2},{soil:.84},{rs:5},{rsh:25},{miss:1},{T:60}];
+function miniCurve(c){const m=iv(c,60),h=HEALTHY;const X=v=>4+v/520*112,Y=i=>56-i/11*50;const d=p=>p.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("");
+ return `<svg viewBox="0 0 120 60" class="mini"><path d="${d(h.pts)}" fill="none" stroke="#9aa6ae" stroke-width="1.5" stroke-dasharray="3 3"/><path d="${d(m.pts)}" fill="none" stroke="#c8401e" stroke-width="2.5"/></svg>`}
+function openJA(){const J=t("ja");const fp=J[0][1].map((x,i)=>`<li><i>${i+1}</i>${miniCurve(JA_MINI[i])}<span>${x}</span></li>`).join("");
+ pop("",t("jaH"),`<div class="jaw"><div class="jab1"><h4>${J[0][0]}</h4><ol class="fp">${fp}</ol></div><div class="jab2"><h4>${J[1][0]}</h4><ul>${J[1][1].map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="jab3"><h4>${J[2][0]}</h4><ol>${J[2][1].map(x=>`<li>${x}</li>`).join("")}</ol></div></div>`,t("close"));const d=document.querySelector(".dim .pop");if(d)d.classList.add("jabox")}
+function jaHint(){return `<div class="jahint"><span>${t("jaHint")}</span><button class="btn ol" data-ja="1">${t("jaOpen")}</button></div>`}
+function howBox(list){return `<div class="howbox"><b>${t("how")}</b><ol>${list.map(x=>`<li>${x}</li>`).join("")}</ol></div>`}
+/* colored, popping number chips */
+function reads(r,ref){const R=t("rd");const d=(a,b)=>ref?` <em class="${Math.abs(a-b)/b>.03?"off":""}">${a>=b?"+":""}${((a-b)/b*100).toFixed(0)}%</em>`:"";
+ return `<div class="reads pop4"><span class="c1">${R.voc}<b>${r.voc.toFixed(1)} V</b>${ref?d(r.voc,ref.voc):""}</span><span class="c2">${R.isc}<b>${r.isc.toFixed(2)} A</b>${ref?d(r.isc,ref.isc):""}</span><span class="c3">${R.pmp}<b>${Math.round(r.pmp).toLocaleString()} W</b>${ref?d(r.pmp,ref.pmp):""}</span><span class="c4 ${r.ff<.7?"low":""}">${R.ff}<b>${r.ff.toFixed(2)}</b></span></div>`}
+const _plot=plot;plot=function(c,o){return `<div class="plotpop">${_plot(c,o)}</div>`};
+function bump(id){const e=$(id);if(!e)return;e.classList.remove("bumped");void e.offsetWidth;e.classList.add("bumped")}
+
+/* ---------- activation board game ---------- */
+const BOARD=[-1,0,1,2,3,"sun",0,1,2,3,"cloud",0,1,2,3,"fin"];/* category index per square */
+st.gm={pos:0,lit:0,asked:0,score:[0,0,0,0],tries:[0,0,0,0],qi:[0,0,0,0],rolling:false,over:false,msg:""};
+function sqXY(i){const x0=50,cw=1180/6,T0=96,B0=560,st3=(B0-T0)/3;if(i<6)return [x0+i*cw,T0];if(i<8)return [x0+5*cw,T0+(i-5)*st3];if(i<14)return [x0+(13-i)*cw,B0];return [x0,T0+(16-i)*st3]}
+function boardHTML(){const G=st.gm;const cats=t("cats");const CC=["#2082b2","#039c4c","#c8401e","#b08f00"];
+ let s=BOARD.map((c,i)=>{const [x,y]=sqXY(i);const lab=c===-1?(L==="en"?"Start":"Salida"):c==="sun"?t("sun"):c==="cloud"?t("cloud"):c==="fin"?t("fin"):cats[c];const bg=c===-1?"#1b4861":c==="sun"?"#eac938":c==="cloud"?"#9aa6ae":c==="fin"?"#039c4c":CC[c];
+  return `<div class="sq ${i===G.pos?"here":""}" style="left:${x}px;top:${y}px;background:${bg}"><i>${i}</i><span>${lab}</span></div>`}).join("");
+ const [tx,ty]=sqXY(G.pos);s+=`<div class="token" id="tok" style="left:${tx+70}px;top:${ty+40}px"></div>`;
+ const win=Array.from({length:8},(_,i)=>`<rect x="${70+(i%4)*46}" y="${120+Math.floor(i/4)*44}" width="30" height="28" rx="3" class="${i<G.lit?"on":""}"/>`).join("");
+ s+=`<div class="gcenter"><div class="glit">${t("lights")(G.lit)}</div>
+  <div class="gctl"><button class="btn gr" id="groll" ${G.rolling||G.over||G.q?"disabled":""}>${t("roll")}</button><div class="cupzone"><div class="cup" id="cup"><svg viewBox="0 0 120 150"><defs><linearGradient id="lth" x1="0" x2="1"><stop offset="0" stop-color="#5a3418"/><stop offset=".45" stop-color="#9a5c2c"/><stop offset="1" stop-color="#4a2a12"/></linearGradient></defs><path d="M14 8 L106 8 L94 146 L26 146 Z" fill="url(#lth)"/><ellipse cx="60" cy="8" rx="46" ry="8" fill="#2e1a0b"/><path d="M20 40 L100 40 M23 110 L97 110" stroke="#eac938" stroke-width="4"/></svg></div>${dieHTML(G.die||5)}</div></div><div class="gmsg">${G.msg||""}</div></div>`;
+ return s}
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const FACE_ROT={1:"rotateX(0deg) rotateY(0deg)",2:"rotateY(-90deg)",3:"rotateX(-90deg)",4:"rotateX(90deg)",5:"rotateY(90deg)",6:"rotateY(180deg)"};
+function dieHTML(v){const face=(n,cls)=>`<div class="fc ${cls}">${Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i+1)?"p":""}"></i>`).join("")}</div>`;
+ return `<div class="die3" id="die"><div class="cube" id="cube" style="transform:${FACE_ROT[v]}">${face(1,"f1")}${face(2,"f2")}${face(3,"f3")}${face(4,"f4")}${face(5,"f5")}${face(6,"f6")}</div></div>`}
+function scrGame(){const G=st.gm;if(G.over)return gameReport();
+ return `<div class="game"><div class="ghead"><span class="kick">${t("gmK")}</span><h2>${t("gmH")}</h2></div>${boardHTML()}${G.firstHow!==false?`<div class="howfloat">${howBox(t("gmHow"))}<button class="btn" id="gok">OK</button></div>`:""}</div>`}
+function gameReport(){const G=st.gm;const cats=t("cats"),cc=t("catC");const all=G.score.every((s,i)=>G.tries[i]===0||s===G.tries[i]);
+ return `<div class="scr center"><span class="kick">${t("gmK")}</span><h2>${t("repH")}</h2><div class="rep4">${cats.map((c,i)=>{const ok=G.tries[i]===0||G.score[i]>=G.tries[i];return `<div class="${ok?"ok":"rev"}"><b>${c}</b><span class="big">${G.tries[i]?G.score[i]+"/"+G.tries[i]:"—"}</span><span>${G.tries[i]===0?(L==="en"?"Not asked this round":"No salió esta vez"):ok?t("repOk"):t("repRev")(cc[i])}</span></div>`}).join("")}</div><p class="lead">${all?t("repAll"):t("repSome")}</p><button class="btn ol" id="greplay">${L==="en"?"Play again":"Jugar otra vez"}</button></div>`}
+function wireGame(){const G=st.gm;const ok=$("gok");if(ok)ok.onclick=()=>{G.firstHow=false;show()};const rp=$("greplay");if(rp)rp.onclick=()=>{st.gm={pos:0,lit:0,asked:0,score:[0,0,0,0],tries:[0,0,0,0],qi:[0,0,0,0],firstHow:false};show()};
+ const r=$("groll");if(!r)return;r.onclick=()=>{ac();G.rolling=true;r.disabled=true;const cup=$("cup"),die=$("die"),cube=$("cube");const v=1+Math.floor(Math.random()*6);G.die=v;
+ die.classList.remove("out");cup.className="cup shake";let n=0;const rat=setInterval(()=>{noise(.05,.12);if(++n>4)clearInterval(rat)},80);
+ setTimeout(()=>{cup.className="cup tip";},420);
+ setTimeout(()=>{die.classList.add("out");setTimeout(()=>{cup.className="cup"},250);cube.style.transition="none";cube.style.transform="rotateX(720deg) rotateY(540deg)";void cube.offsetWidth;cube.style.transition="transform 1.1s cubic-bezier(.2,.8,.3,1)";cube.style.transform=FACE_ROT[v];tone(300,.06,"triangle",.15);setTimeout(()=>tone(260,.05,"triangle",.12),350);setTimeout(()=>tone(220,.05,"triangle",.1),650)},600);
+ setTimeout(()=>{moveTok(v)},1600)}}
+function moveTok(steps){const G=st.gm;let k=0;const hop=()=>{if(k>=steps||G.pos>=15){G.rolling=false;land();return}G.pos++;k++;tone(700,.05,"sine",.06);const [x,y]=sqXY(G.pos);const tk=$("tok");if(tk){tk.style.left=(x+70)+"px";tk.style.top=(y+40)+"px";tk.classList.remove("hop");void tk.offsetWidth;tk.classList.add("hop")}setTimeout(hop,330)};hop()}
+function land(){const G=st.gm;const c=BOARD[G.pos];
+ if(c==="fin"){const miss=[0,1,2,3].find(i=>G.tries[i]===0);if(miss!==undefined){G.msg=L==="en"?"Finish line check: one more area":"Revisión en la meta: un área más";show();return askCat(miss,()=>land())}G.over=true;sfx.hum();updNav();setTimeout(show,500);return}
+ if(c==="sun"){G.msg=t("sun");sfx.ding();setTimeout(()=>moveTok(2),700);show();return}
+ if(c==="cloud"){G.msg=t("cloud");tone(200,.3,"sine",.08);G.pos=Math.max(0,G.pos-1);show();return}
+ askCat(c)}
+function askCat(c,after){const G=st.gm;const q=t("gq")[c][G.qi[c]%3];G.qi[c]++;G.tries[c]++;G.q=1;
+ const d=pop("",t("cats")[c],`<p><b>${q[0]}</b></p><div class="opts">${PERM[(G.pos+c)%6].map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div>`,false);
+ d.querySelectorAll(".opts button").forEach(bt=>bt.onclick=()=>{d.remove();const ok=+bt.dataset.j===q[2];if(ok){G.score[c]++;G.lit=G.lit+1;sfx.ding()}else tone(200,.25,"square",.08);
+  pop(ok?"ok":"bad",ok?t("yes"):t("no"),`<p>${q[3]}</p>${ok?"":`<p><b>${t("right")}</b> ${q[1][q[2]]}</p><p class="mini">${t("repRev")(t("catC")[c])}</p>`}`,null,()=>{G.q=0;G.msg="";if(after)after();else show()})})}
+
+/* ---------- Fault Hunter (game in Section 1) ---------- */
+st.fh=null;
+function scrFH(){const F=st.fh;if(!F)return `<div class="scr"><div class="sh"><span class="kick">${L==="en"?"Section 1 · Practice":"Sección 1 · Práctica"}</span><h2>${t("fhH")}</h2></div><div class="two"><div><p class="lead">${t("fhP")}</p>${jaHint()}</div><div>${howBox(t("fhHow"))}<button class="btn gr big" id="fhgo">${t("fhStart")}</button></div></div></div>`;
+ if(F.end)return `<div class="scr center"><h2>${t("fhH")}</h2><div class="fhscore"><span>${t("pts")}<b>${F.pts}</b></span><span>${L==="en"?"Correct":"Correctas"}<b>${F.ok}/6</b></span><span>${L==="en"?"Time":"Tiempo"}<b>${F.end.toFixed(1)} s</b></span></div><div class="outcome ${F.ok===6&&F.end<=60?"good":"warn"}" style="max-width:640px;margin:10px auto"><span>${F.lives<=0?t("fhOver"):t("raceEnd")(F.end.toFixed(1),F.ok===6&&F.end<=60)}</span></div><button class="btn ol" id="fhre">${L==="en"?"Play again":"Jugar otra vez"}</button></div>`;
+ const k=dgCase(F.i),cond=k.d[0];const el=(Date.now()-F.t0)/1000;
+ return `<div class="scr"><div class="fhbar"><span>${t("pts")} <b>${F.pts}</b></span><span>${t("streak")} <b>${F.streak}×</b></span><span>${t("lives")} <b class="hearts">${"♥".repeat(F.lives)}<s>${"♥".repeat(3-F.lives)}</s></b></span><div class="race"><div class="rl"><span>${t("you")}</span><div class="rb"><i id="rby" style="width:${Math.min(100,el/90*100)}%;background:var(--blue)"></i></div><b id="rty">${el.toFixed(1)} s</b></div><div class="rl"><span>${t("pro")}</span><div class="rb"><i id="rbp" style="width:${Math.min(100,Math.min(el,60)/90*100)}%;background:var(--gold)"></i></div><b id="rtp">${Math.min(el,60).toFixed(0)} s</b></div></div></div>
+ <div class="plotrow"><div class="plotbox" id="fhplot"><div class="cnd">${F.i+1} / 6 · ${(cond.G??1000)} W/m² · ${(cond.T??25)} °C</div>${plot([{pts:k.exp.pts,col:"#9aa6ae",w:2,dash:true},{pts:k.meas.pts,col:"#2082b2",dots:true}],{legend:true})}${reads(k.meas,k.exp)}</div><div class="side"><b>${L==="en"?"What is the fault?":"¿Cuál es la falla?"}</b><div class="opgrid one">${t("dx").map((x,j)=>`<button data-fx="${j}">${x}</button>`).join("")}</div></div></div></div>`}
+function wireFH(){const go1=$("fhgo");if(go1)go1.onclick=()=>{ac();st.fh={i:0,ok:0,pts:0,streak:0,lives:3,t0:Date.now()};show();requestAnimationFrame(fhTick)};
+ const re=$("fhre");if(re)re.onclick=()=>{st.fh=null;show()};
+ document.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{const F=st.fh,k=dgCase(F.i);const ok=+b.dataset.fx===k.d[1];
+  if(ok){F.ok++;F.streak++;F.pts+=100*F.streak;sfx.ding()}else{F.streak=0;F.lives--;tone(200,.25,"square",.08)}
+  pop(ok?"ok":"bad",ok?`${t("yes")} +${100*F.streak}`:t("no"),`<p><b>${t("dx")[k.d[1]]}.</b> ${k.d[2]}</p>`,null,()=>{F.i++;if(F.i>=6||F.lives<=0){F.end=(Date.now()-F.t0)/1000;st.fhDone=true;updNav()}show();if(!F.end)requestAnimationFrame(fhTick)})})}
+function fhTick(){const F=st.fh;if(!F||F.end||!$("rby"))return;const e=(Date.now()-F.t0)/1000;$("rby").style.width=Math.min(100,e/90*100)+"%";$("rty").textContent=e.toFixed(1)+" s";$("rbp").style.width=Math.min(100,Math.min(e,60)/90*100)+"%";$("rtp").textContent=Math.min(e,60).toFixed(0)+" s";requestAnimationFrame(fhTick)}
+
+/* ---------- one-at-a-time checks ---------- */
+st.cq={};
+function scrCK(key,sec){const C=st.cq[key]||(st.cq[key]={i:0,ok:0});const Q=t(key);
+ if(C.i>=Q.length)return `<div class="scr center"><span class="kick">${sec}</span><h2>${t("ckH")}</h2><div class="bigok">${t("ckDoneT")(C.ok,Q.length)}</div><p class="lead">${L==="en"?"Press Next for the summary.":"Presiona Siguiente para ver el resumen."}</p></div>`;
+ const q=Q[C.i];return `<div class="scr"><div class="sh"><span class="kick">${sec} · ${C.i+1} / ${Q.length}</span><h2>${t("ckH")}</h2></div><div class="two"><div><p class="qbig">${q[0]}</p><div class="opts3 bigopts">${PERM[C.i].map(j=>`<button data-cq="${j}">${q[1][j]}</button>`).join("")}</div></div><div><p class="lead">${t("ckHow")}</p>${jaHint()}</div></div></div>`}
+function wireCK(key){document.querySelectorAll("[data-cq]").forEach(b=>b.onclick=()=>{const C=st.cq[key],q=t(key)[C.i],ok=+b.dataset.cq===q[2];if(ok){C.ok++;sfx.ding()}else tone(200,.25,"square",.08);
+ pop(ok?"ok":"bad",ok?t("yes"):t("no"),ok?`<p><b>${t("yesB")}</b> ${q[3]}</p>`:`<p><b>${t("noB")}</b> ${q[3]}</p><p><b>${t("right")}</b> ${q[1][q[2]]}</p>`,null,()=>{C.i++;if(C.i>=t(key).length){st[key+"Done"]=true;updNav()}show()})})}
+
+/* ---------- final: one question at a time ---------- */
+st.fn={i:-1,ans:{}};
+function scrFN(){const F=st.fn,Q=t("qz");
+ if(F.i<0)return `<div class="scr center"><span class="kick">${t("c3k")}</span><h2>${t("fnH")}</h2><p class="lead">${t("fnP")}</p>${jaHint()}<button class="btn gr big" id="fngo">${t("fnGo")}</button></div>`;
+ if(F.i>=Q.length){let sc=[0,0],tot=[0,0];Q.forEach((x,i)=>{tot[x[0]-1]++;if(F.ans[i]===x[3])sc[x[0]-1]++});const S2=sc[0]+sc[1];st.fnDone=true;
+  return `<div class="scr center"><h2>${t("fnH")}</h2><div class="score" style="max-width:720px;margin:10px auto"><span class="big">${S2}/6</span><div><b>${S2>=5?t("pass2"):t("fail2")}</b><br>${t("objS")(1,sc[0],tot[0])} · ${t("objS")(2,sc[1],tot[1])}<br>${S2>=5?t("passP"):t("failP")}</div></div><button class="btn ol" id="fnrev">${t("fnRev")}</button> <button class="btn ol" id="fnre">${t("retake")}</button></div>`}
+ const x=Q[F.i];const cv=x[5]?`<div class="plotbox sm">${plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:iv(x[5]).pts,col:"#2082b2",dots:true}],{legend:true})}</div>`:"";
+ return `<div class="scr"><div class="sh"><span class="kick">${t("fnH")} · ${F.i+1} / 6 · ${L==="en"?"Objective":"Objetivo"} ${x[0]}</span></div><div class="${cv?"two":"one1"}">${cv?`<div>${cv}</div>`:""}<div><p class="qbig">${x[1]}</p><div class="opts3 bigopts">${PERM[F.i].map(j=>`<button data-fn="${j}" class="${F.ans[F.i]===j?"sel":""}">${x[2][j]}</button>`).join("")}</div><button class="btn gr" id="fnnext" ${F.ans[F.i]===undefined?"disabled":""}>${t("fnNext")} →</button></div></div></div>`}
+function wireFN(){const F=st.fn;const g=$("fngo");if(g)g.onclick=()=>{F.i=0;show()};
+ document.querySelectorAll("[data-fn]").forEach(b=>b.onclick=()=>{F.ans[F.i]=+b.dataset.fn;sfx.snap();show()});
+ const n=$("fnnext");if(n)n.onclick=()=>{F.i++;if(F.i>=t("qz").length)updNav();show()};
+ const re=$("fnre");if(re)re.onclick=()=>{st.fn={i:0,ans:{}};show()};
+ const rv=$("fnrev");if(rv)rv.onclick=()=>{const Q=t("qz");pop("",t("fnRev"),Q.map((x,i)=>{const ok=F.ans[i]===x[3];return `<div class="verd ${ok?"ok":"no"}" style="margin-bottom:8px"><b>${i+1}. ${ok?t("corr"):t("inc")}</b>${x[2][x[3]]}. ${x[4]}</div>`}).join(""),t("close"))}}
+
+/* ---------- key-idea screens ---------- */
+st.k1=new Set();st.k2=new Set();
+function scrK1(){const K=t("k1"),r=HEALTHY;const spots=[[r.voc,0],[0,r.isc],[r.vmp,r.imp],[null,null]];
+ const sel=st.k1sel;return `<div class="scr"><div class="sh"><span class="kick">${t("c1k")}</span><h2>${t("k1H")}</h2><p class="lead sm">${t("k1P")}</p></div><div class="plotrow"><div class="plotbox" style="text-align:center" id="k1plot"><div class="hsw">${_plot([{pts:r.pts,col:"#2082b2",w:4,pw:true}],{power:true})}
+ ${spots.map((p,i)=>p[0]===null?"":`<button class="hs c${i+1} ${st.k1.has(i)?"seen":""}" data-k1="${i}" style="left:${PX(p[0])/640*100}%;top:${PY(p[1])/350*100}%">${K[i][0]}</button>`).join("")}<button class="hs c4 ffb ${st.k1.has(3)?"seen":""}" data-k1="3" style="left:38%;top:55%">${K[3][0]}</button></div></div>
+ <div class="side">${sel!==undefined?`<div class="kcard c${sel+1}"><b>${K[sel][0]}</b><p>${K[sel][1]}</p></div>`:`<div class="kcard ghost">${L==="en"?"Press a colored button on the curve.":"Presiona un botón de color en la curva."}</div>`}<div class="ticks4">${K.map((k,i)=>`<span class="c${i+1} ${st.k1.has(i)?"on":""}">${k[0]}</span>`).join("")}</div></div></div></div>`}
+function wireK1(){document.querySelectorAll("[data-k1]").forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.k1;st.k1.add(i);st.k1sel=i;sfx.snap();if(st.k1.size===4)updNav();show();bump("k1plot")})}
+function scrK2(){const K=t("k2"),sel=st.k2sel;return `<div class="scr"><div class="sh"><span class="kick">${t("c2k")}</span><h2>${t("k2H")}</h2><p class="lead sm">${t("k2P")}</p></div>
+ <div class="formula"><span class="fp0">P<sub>STC</sub> = P<sub>${L==="en"?"measured":"medida"}</sub></span>${K.map((k,i)=>`<button class="fpart c${i+1} ${st.k2.has(i)?"seen":""}" data-k2="${i}">${k[0]}</button>`).join("")}</div>
+ ${sel!==undefined?`<div class="kcard c${sel+1} wide"><b>${K[sel][0]}</b><p>${K[sel][1]}</p></div>`:`<div class="kcard ghost wide">${L==="en"?"Press each colored part of the formula.":"Presiona cada parte de color de la fórmula."}</div>`}</div>`}
+function wireK2(){document.querySelectorAll("[data-k2]").forEach(b=>b.onclick=()=>{ac();const i=+b.dataset.k2;st.k2.add(i);st.k2sel=i;sfx.snap();if(st.k2.size===3)updNav();show()})}
+
+/* ---------- screens ---------- */
+function secIntro(n){const k=n===1?["c1k","c1h","p1","o1",COVER[1],"rv1H","rv1"]:["c2k","c2h","p2","o2",COVER[2],"rv2H","rv2"];return `<div class="scr hero2" style="background-image:linear-gradient(90deg,rgba(18,58,82,.96) 0%,rgba(18,58,82,.9) 55%,rgba(18,58,82,.3) 100%),url(img/${k[4]})"><span class="kick lt">${t(k[0])}</span><h1>${t(k[1])}</h1><div class="rvbox"><b>${t(k[5])}</b><ul>${t(k[6]).map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="po2"><div><b>${t("secPur")}</b>${t(k[2])}</div><div><b>${t("secObj")}</b>${t(k[3])}</div></div></div>`}
+function wrapSim(kick,title,how,id,extra){return `<div class="scr"><div class="sh"><span class="kick">${kick}</span><h2>${title}</h2></div><div class="simwrap">${how?howBox(how):""}<div id="${id}" class="${extra||""}"></div></div></div>`}
+function sumScr(kick,k){const nf=k==="s1"?"nf1":"nf2";return `<div class="scr"><div class="sh"><span class="kick">${kick}</span><h2>${t("smH")}</h2></div><div class="two"><div class="sum big">${t(k)}</div><div class="nfbox"><b>${t("nfH")}</b><ol>${t(nf).map(x=>`<li>${x}</li>`).join("")}</ol></div></div></div>`}
+const SCR=[
+ {id:"title",sec:0,r:()=>`<div class="scr titlescr" style="background-image:linear-gradient(180deg,rgba(10,30,45,.15),rgba(10,30,45,.85)),url(img/finished.jpg)"><span class="kick lt">${t("c0k")}</span><h1>${t("c0h")}</h1><p>${t("c0p")}</p><button class="btn big" data-next="1">${t("start")} →</button><div class="tlinks">${t("lnk").map((x,i)=>`<button data-lyr="${i}">${x}</button>`).join("<i>·</i>")}</div></div>`,w:()=>document.querySelectorAll("[data-lyr]").forEach(b=>b.onclick=()=>openLayer(+b.dataset.lyr))},
+ {id:"game",sec:0,gate:()=>st.gm.over,r:scrGame,w:wireGame},
+ {id:"s1",sec:1,r:()=>secIntro(1)},
+ {id:"k1",sec:1,gate:()=>st.k1.size===4,r:scrK1,w:wireK1},
+ {id:"lab",sec:1,gate:()=>st.lab.doneM,r:()=>wrapSim(t("c1k"),t("labH"),t("labHow"),"lab"),w:()=>mountLab()},
+ {id:"mvE",sec:1,road:2,gate:()=>st.mvE,r:()=>wrapSim(t("exH"),t("mvH"),t("mvHowE"),"mv","noseg"),w:()=>{if(st.mv.mode!=="E")st.mv={mode:"E",run:0,res:false};mountMV()}},
+ {id:"mvN",sec:1,road:3,gate:()=>st.mvN&&st.wipe.has("mvC"),r:()=>wrapSim(t("nxH"),t("mvH"),t("mvHowN"),"mv","noseg"),w:()=>{if(st.mv.mode!=="N")st.mv={mode:"N",run:0,res:false};mountMV()}},
+ {id:"fh",sec:1,road:4,gate:()=>st.fhDone,r:scrFH,w:wireFH},
+ {id:"ck1",sec:1,road:5,gate:()=>st.ck1Done,r:()=>scrCK("ck1",t("c1k")),w:()=>wireCK("ck1")},
+ {id:"sm1",sec:1,road:6,r:()=>sumScr(t("c1k"),"s1")},
+ {id:"s2",sec:2,r:()=>secIntro(2)},
+ {id:"k2",sec:2,gate:()=>st.k2.size===3,r:scrK2,w:wireK2},
+ {id:"crE",sec:2,road:2,gate:()=>st.crE,r:()=>wrapSim(t("exH"),t("crH"),t("crHowE"),"cr","noseg"),w:()=>{if(st.cr.mode!=="E")st.cr={mode:"E",s:0};mountCR()}},
+ {id:"crN",sec:2,road:3,gate:()=>st.crN,r:()=>wrapSim(t("nxH"),t("crH"),t("crHowN"),"cr","noseg"),w:()=>{if(st.cr.mode!=="N")st.cr={mode:"N",s:0};mountCR()}},
+ {id:"ev",sec:2,road:4,gate:()=>st.evDone,r:()=>wrapSim(L==="en"?"Section 2 · Practice":"Sección 2 · Práctica",t("evH"),t("evHow"),"ev"),w:()=>mountEV()},
+ {id:"ck2",sec:2,road:5,gate:()=>st.ck2Done,r:()=>scrCK("ck2",t("c2k")),w:()=>wireCK("ck2")},
+ {id:"sm2",sec:2,road:6,r:()=>sumScr(t("c2k"),"s2")},
+ {id:"fn",sec:3,gate:()=>st.fnDone,r:scrFN,w:wireFN},
+ {id:"job1",sec:4,r:()=>`<div class="scr"><div class="sh"><span class="kick">${t("jobH")}</span><h2>${t("chkH")}</h2><p class="lead sm">${t("chkS")}</p></div><div class="chk2">${t("chk").map((c,i)=>`<label><input type="checkbox" data-c="${i}" ${st.chk.has(i)?"checked":""}><span><b>${i+1}. ${c[0]}</b><small>${c[1]}</small></span></label>`).join("")}</div></div>`,w:()=>document.querySelectorAll("[data-c]").forEach(c=>c.onchange=()=>{const i=+c.dataset.c;c.checked?(st.chk.add(i),sfx.snap()):st.chk.delete(i)})},
+ {id:"job2",sec:4,r:()=>`<div class="scr"><div class="sh"><span class="kick">${t("jobH")}</span><h2>${t("flH")}</h2></div><div class="flips f4">${t("fl").map((f,i)=>flip("fl",i,`<div class="big">${f[0]}</div><h3>${f[1]}</h3>`,`<h3>${f[0]} · ${f[1]}</h3><p>${f[2]}</p>`,300)).join("")}</div></div>`,w:wireFlips},
+ {id:"job3",sec:4,r:()=>`<div class="scr"><div class="sh"><span class="kick">${t("jobH")}</span><h2>${t("kH")}</h2></div><div class="flips f4">${t("k").map((f,i)=>flip("kp",i,`<div class="big" style="font-size:32px">${f[0]}</div><h3>${f[1]}</h3>`,`<h3>${f[0]} · ${f[1]}</h3><p>${f[2]}</p><p class="gold">${f[3]}</p>`,300)).join("")}</div></div>`,w:wireFlips},
+ {id:"end",sec:4,r:()=>`<div class="scr titlescr" style="background-image:linear-gradient(180deg,rgba(10,30,45,.2),rgba(10,30,45,.85)),url(img/installer.jpg)"><h1>${t("endH")}</h1><p>${t("endP")}</p><button class="btn big" data-go="0">${t("again")}</button></div>`}
+];
+function wireFlips(){document.querySelectorAll(".flip").forEach(f=>f.onclick=()=>{const g=f.dataset.g;document.querySelectorAll(`.flip[data-g="${g}"]`).forEach(o=>{if(o!==f)o.classList.remove("open")});f.classList.toggle("open");sfx.snap()})}
+function openLayer(i){const N=t("lnk");let body="";
+ if(i===0)body=`<p class="lead">${t("whoT")}</p>`;
+ if(i===1)body=`<p><b>${t("needI")}</b></p><ol class="need">${t("preL").map(x=>`<li>${x}</li>`).join("")}</ol><div class="cpath sm">${t("path").map((p,k)=>`<div class="${k===2?"here":""}"><i>${p[0]}</i><b>${p[1]}</b><span>${p[2]}</span></div>`).join("<em>→</em>")}</div>`;
+ if(i===2)body=`<p class="lead">${t("purT")}</p>`;
+ if(i===3)body=`<p><b>${t("objI2")}</b></p><ol class="need">${t("objL2").map(x=>`<li>${x}</li>`).join("")}</ol>`;
+ pop("",N[i],body,t("close"));const d=document.querySelector(".dim .pop");if(d)d.classList.add("layer")}
+/* ---------- player shell ---------- */
+let CUR=0;
+function secName(s){return [L==="en"?"Start":"Inicio",t("nav")[1],t("nav")[2],t("nav")[3],t("nav")[4]][s]}
+function show(){stopAll();const sc=SCR[CUR];const st0=$("stage");st0.innerHTML=sc.r();st0.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>next());st0.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{CUR=+b.dataset.go;show()});if(sc.w)sc.w();updNav();fit()}
+function updNav(){const sc=SCR[CUR];$("ttl2").textContent=t("ttl");$("secnm").textContent=secName(sc.sec);$("cnt").textContent=t("scrOf")(CUR+1,SCR.length);$("bar").style.width=((CUR+1)/SCR.length*100)+"%";
+ const locked=sc.gate&&!sc.gate();document.querySelector(".nbar").style.visibility=(sc.id==="title"||sc.id==="end")?"hidden":"visible";$("nx2").disabled=CUR>=SCR.length-1||locked;$("pv2").disabled=CUR===0;$("lockm").textContent=locked?t("lockMsg"):"";$("nx2").textContent=t("next")+" →";$("pv2").textContent="← "+t("back");$("jab").textContent=t("jaBtn");$("lng").textContent=t("lng");$("mnb").textContent="☰ "+t("menu");
+ const rd=$("road2");if(sc.sec===1||sc.sec===2){const steps=t("road");const ids=SCR.map((s,i)=>[s,i]).filter(([s])=>s.sec===sc.sec&&s.road!==undefined);rd.innerHTML=steps.slice(2).map((r,k)=>{const m=ids.find(([s])=>s.road===k+2);const i=m?m[1]:null;return i===null?"":`<button data-rj2="${i}" class="${i===CUR?"on":i<CUR?"dn":""}">${r}</button>`}).join("");rd.hidden=false;rd.querySelectorAll("[data-rj2]").forEach(b=>b.onclick=()=>{const i=+b.dataset.rj2;if(i<=maxReach()){CUR=i;show()}})}else rd.hidden=true}
+function maxReach(){for(let i=0;i<SCR.length;i++){const s=SCR[i];if(s.gate&&!s.gate())return i}return SCR.length-1}
+function next(){const sc=SCR[CUR];if(sc.gate&&!sc.gate())return;if(CUR<SCR.length-1){CUR++;show()}}
+function prev(){if(CUR>0){CUR--;show()}}
+function fit(){const s=$("stage"),wrap=$("stwrap");const W=wrap.clientWidth,H=wrap.clientHeight;const k=Math.min(W/1280,H/720);s.style.transform=`translate(-50%,-50%) scale(${k})`}
+function openMenu(){const groups=[0,1,2,3,4].map(g=>`<div class="mg"><b>${secName(g)}</b>${SCR.map((s,i)=>s.sec===g?`<button data-mi="${i}" ${i>maxReach()?"disabled":""} class="${i===CUR?"on":""}">${i+1}. ${scrTitle(s)}</button>`:"").join("")}</div>`).join("");
+ pop("",t("menu"),`<div class="menu2">${groups}</div>`,t("close"));document.querySelectorAll("[data-mi]").forEach(b=>b.onclick=()=>{CUR=+b.dataset.mi;document.querySelector(".dim").remove();show()})}
+function scrTitle(s){const m={title:t("c0h"),game:t("gmH"),s1:t("c1h"),k1:t("k1H"),lab:t("labH"),mvE:t("exH"),mvN:t("nxH"),fh:t("fhH"),ck1:t("ckH"),sm1:t("smH"),s2:t("c2h"),k2:t("k2H"),crE:t("exH"),crN:t("nxH"),ev:t("evH"),ck2:t("ckH"),sm2:t("smH"),fn:t("fnH"),job1:t("chkH"),job2:t("flH"),job3:t("kH"),end:L==="en"?"The end":"Fin"};return m[s.id]}
+document.addEventListener("click",e=>{if(e.target.closest("[data-ja]"))openJA()});
+$("nx2").onclick=next;$("pv2").onclick=prev;$("mnb").onclick=openMenu;
+$("lng").onclick=()=>{L=L==="en"?"es":"en";show()};
+addEventListener("resize",fit);addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+
+
+
+/* ===== stakes, graduated practice, more feedback ===== */
+Object.assign(T.en,{
+ stH:"Complete it or not: what happens",stOk:"If you complete and pass",stNo:"If you do not complete or do not pass",
+ stOkL:["You get the <b>Read the Curve</b> completion on your training record.","Your Week 2 ride-along is scheduled with a lead technician.","After the Day 10 sign-off you can commission systems on your own."],
+ stNoL:["You cannot sign off a commissioning packet yet.","Your asesor reviews the job aid and the missed questions with you.","You practice again in the curve lab and retake the evaluation after 48 hours."],
+ lv:(n,m)=>`Level ${n} of ${m}`,
+ l1H:"Read the numbers",l1P:"Basic. Read the values right off the curve. The panels are at 45 °C.",
+ l1Q:["What is Voc on this curve?","What is Isc on this curve?","Pmax is 3,482 W, Voc 460 V and Isc 10.5 A. What is the fill factor?"],
+ l1F:["Voc is where the curve hits the voltage axis: current is zero.","Isc is where the curve hits the current axis: voltage is zero.","3,482 ÷ (460 × 10.5) = 3,482 ÷ 4,830 = 0.72. A little lower than 0.74 because the panels are hot."],
+ l2H:"Compare two curves",l2P:"Medium. Two strings, same roof. Choose the one that matches the question.",
+ l2Q:["Which string has a corroded connector?","Which string is missing a module?","Which string has damaged cells?"],
+ l2F:["String A: Voc is normal but the knee sags. String B is lower all over: that is soiling.","String B: the curve ends about 40 V short. String A has a step: shading.","String A: the top tilts down from Isc. String B's knee sags: series resistance."],
+ l3H:"Fault Hunter",
+ m1H:"Light only",m1P:"Basic. The panels are at 25 °C, so only the light needs correcting.",
+ m2H:"Heat only",m2P:"Medium. Full sun, so only the heat needs correcting.",
+ m3H:"Light and heat",m3P:"Advanced. Correct both, then decide.",
+ mQ:[["3,000 W measured at 800 W/m², 25 °C. Corrected power?",["3,750 W","2,400 W","3,000 W"],0,"3,000 × 1000 ÷ 800 = 3,750 W. No heat correction at 25 °C."],
+  ["3,500 W measured at 1000 W/m², 45 °C. Corrected power?",["3,763 W","3,500 W","3,255 W"],0,"3,500 ÷ (1 − 0.0035 × 20) = 3,500 ÷ 0.93 = 3,763 W."],
+  ["2,600 W at 750 W/m², 40 °C. Pass or fail?",["Pass: 3,659 W = 98%","Fail: 2,600 is too low","Fail: 3,467 W = 92%"],0,"2,600 × 1000 ÷ 750 = 3,467 W. Then ÷ 0.9475 = 3,659 W = 98%. Pass."]],
+ wkH:"Worked example",wk:"2,750 W at 800 W/m² and 50 °C → 2,750 × 1000 ÷ 800 = <b>3,438 W</b> → 3,438 ÷ (1 − 0.0035 × 25) = <b>3,767 W</b> → 100% of 3,750 W → <b>Pass</b>",
+ pick:"Choose",strA:"String A",strB:"String B",lvDone:(a,b)=>`${a} of ${b} correct. Press Next for the next level.`,
+ resOk:"Next: your Week 2 ride-along is scheduled. After the Day 10 sign-off you commission on your own.",resNo:"Next: meet your asesor, review the job aid and the missed questions, practice in the curve lab, and retake after 48 hours."
+});
+Object.assign(T.es,{
+ stH:"Completarlo o no: qué pasa",stOk:"Si lo completas y apruebas",stNo:"Si no lo completas o no apruebas",
+ stOkL:["Recibes la constancia de <b>Lee la curva</b> en tu registro de capacitación.","Se programa tu acompañamiento de la semana 2 con un técnico líder.","Después de la aprobación del día 10 puedes poner en marcha sistemas por tu cuenta."],
+ stNoL:["Todavía no puedes firmar un paquete de puesta en marcha.","Tu asesor repasa contigo la ayuda de trabajo y las preguntas falladas.","Practicas otra vez en el laboratorio y repites la evaluación después de 48 horas."],
+ lv:(n,m)=>`Nivel ${n} de ${m}`,
+ l1H:"Lee los números",l1P:"Básico. Lee los valores directo en la curva. Los paneles están a 45 °C.",
+ l1Q:["¿Cuál es el Voc en esta curva?","¿Cuál es la Isc en esta curva?","Pmax es 3,482 W, Voc 460 V e Isc 10.5 A. ¿Cuál es el factor de llenado?"],
+ l1F:["El Voc es donde la curva toca el eje del voltaje: la corriente es cero.","La Isc es donde la curva toca el eje de la corriente: el voltaje es cero.","3,482 ÷ (460 × 10.5) = 3,482 ÷ 4,830 = 0.72. Un poco menos de 0.74 porque los paneles están calientes."],
+ l2H:"Compara dos curvas",l2P:"Intermedio. Dos cadenas en el mismo techo. Elige la que responde la pregunta.",
+ l2Q:["¿Qué cadena tiene un conector corroído?","¿A qué cadena le falta un módulo?","¿Qué cadena tiene celdas dañadas?"],
+ l2F:["Cadena A: el Voc es normal pero el codo se hunde. La cadena B está más baja en todo: es suciedad.","Cadena B: la curva termina unos 40 V antes. La cadena A tiene un escalón: sombra.","Cadena A: la parte de arriba baja desde la Isc. El codo de la cadena B se hunde: resistencia en serie."],
+ l3H:"Cazador de fallas",
+ m1H:"Solo luz",m1P:"Básico. Los paneles están a 25 °C, así que solo se corrige la luz.",
+ m2H:"Solo calor",m2P:"Intermedio. Pleno sol, así que solo se corrige el calor.",
+ m3H:"Luz y calor",m3P:"Avanzado. Corrige ambos y luego decide.",
+ mQ:[["Se miden 3,000 W con 800 W/m² y 25 °C. ¿Potencia corregida?",["3,750 W","2,400 W","3,000 W"],0,"3,000 × 1000 ÷ 800 = 3,750 W. A 25 °C no hay corrección por calor."],
+  ["Se miden 3,500 W con 1000 W/m² y 45 °C. ¿Potencia corregida?",["3,763 W","3,500 W","3,255 W"],0,"3,500 ÷ (1 − 0.0035 × 20) = 3,500 ÷ 0.93 = 3,763 W."],
+  ["2,600 W con 750 W/m² y 40 °C. ¿Pasa?",["Pasa: 3,659 W = 98%","No pasa: 2,600 es muy poco","No pasa: 3,467 W = 92%"],0,"2,600 × 1000 ÷ 750 = 3,467 W. Luego ÷ 0.9475 = 3,659 W = 98%. Pasa."]],
+ wkH:"Ejemplo resuelto",wk:"2,750 W con 800 W/m² y 50 °C → 2,750 × 1000 ÷ 800 = <b>3,438 W</b> → 3,438 ÷ (1 − 0.0035 × 25) = <b>3,767 W</b> → 100% de 3,750 W → <b>Pasa</b>",
+ pick:"Elige",strA:"Cadena A",strB:"Cadena B",lvDone:(a,b)=>`${a} de ${b} correctas. Presiona Siguiente para el próximo nivel.`,
+ resOk:"Siguiente: se programa tu acompañamiento de la semana 2. Después de la aprobación del día 10 pones en marcha por tu cuenta.",resNo:"Siguiente: reúnete con tu asesor, repasa la ayuda de trabajo y las preguntas falladas, practica en el laboratorio y repite después de 48 horas."
+});
+const L1C=()=>iv({T:45});
+function l1Opts(i){const r=L1C();const f=v=>Math.round(v);if(i===0)return [`${f(r.voc)} V`,`${f(r.vmp)} V`,`${f(r.voc*1.07)} V`];if(i===1)return [`${r.isc.toFixed(1)} A`,`${r.imp.toFixed(1)} A`,`${(r.isc*.5).toFixed(1)} A`];return ["0.72","0.95","0.50"]}
+const L2P=[[{rs:5},{soil:.84},0],[{shade:2},{miss:1},1],[{rsh:25},{rs:5},0]];
+st.pq={};
+function pqScr(key,kick,title,lead,n,m){const P=st.pq[key]||(st.pq[key]={i:0,ok:0,tries:0});
+ const total=key==="l1"||key==="l2"?3:1;
+ if(P.i>=total)return `<div class="scr center tint"><span class="kick">${kick} · ${t("lv")(n,m)}</span><h2>${title}</h2><div class="bigok blinkres">${t("lvDone")(P.ok,total)}</div></div>`;
+ let left="",q="",opts=[];
+ if(key==="l1"){const r=L1C();left=`<div class="plotbox">${plot([{pts:r.pts,col:"#2082b2",w:4,mpp:true,r}],{})}</div>`;q=t("l1Q")[P.i];opts=l1Opts(P.i)}
+ if(key==="l2"){const pr=L2P[P.i];left=`<div class="pair">${[0,1].map(k=>`<div class="plotbox"><div class="cnd">${k?t("strB"):t("strA")}</div>${plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:iv(pr[k]).pts,col:k?"#7b4bb0":"#2082b2",w:3.5}],{})}</div>`).join("")}</div>`;q=t("l2Q")[P.i];opts=[t("strA"),t("strB")]}
+ if(key.startsWith("m")){const k=+key[1]-1,x=t("mQ")[k];q=x[0];opts=x[1];left=`<div class="repcard flat tint2"><div class="rh">${t("rep")}</div><div class="kform">P<sub>STC</sub> = P × (1000 ÷ G) ÷ (1 − 0.0035 × (T − 25))</div><div class="steps3">${t("k2").map((s,i)=>`<div class="c${i+1}"><i>${i+1}</i><span><b>${s[0]}</b>${s[1]}</span></div>`).join("")}</div></div>`}
+ const order=key==="l2"?[0,1]:PERM[(P.i+n)%6];
+ return `<div class="scr tint"><div class="sh"><span class="kick">${kick} · ${t("lv")(n,m)}${key==="l1"||key==="l2"?` · ${P.i+1} / 3`:""}</span><h2>${title}</h2><p class="lead sm">${lead}</p></div>${key==="l2"?`<div class="stack2">${left}<div class="qrow"><p class="qbig">${q}</p><div class="opts3 bigopts">${order.map(j=>`<button data-pq="${j}">${opts[j]}</button>`).join("")}</div></div></div></div>`:`<div class="two"><div>${left}</div><div><p class="qbig">${q}</p><div class="opts3 bigopts">${order.map(j=>`<button data-pq="${j}">${opts[j]}</button>`).join("")}</div>${jaHint()}</div></div></div>`}`}
+function pqWire(key){document.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{ac();const P=st.pq[key];const j=+b.dataset.pq;let ok,fb,right;
+ if(key==="l1"){ok=j===0;fb=t("l1F")[P.i];right=l1Opts(P.i)[0]}
+ if(key==="l2"){const pr=L2P[P.i];ok=j===pr[2];fb=t("l2F")[P.i];right=pr[2]?t("strB"):t("strA")}
+ if(key.startsWith("m")){const x=t("mQ")[+key[1]-1];ok=j===x[2];fb=x[3];right=x[1][x[2]]}
+ P.tries++;if(ok)sfx.ding();else tone(200,.25,"square",.08);
+ const again=!ok&&P.tries<2&&key.startsWith("m");
+ pop(ok?"ok":"bad",ok?t("yes"):(again?t("no"):(L==="en"?"Sorry, we have to keep going. Nice try!":"Lo siento, tenemos que seguir. ¡Buen intento!")),ok?`<p><b>${t("yesB")}</b> ${fb}</p>`:`<p><b>${t("noB")}</b> ${fb}</p>${again?`<p>${L==="en"?"Try once more.":"Inténtalo una vez más."}</p>`:`<p><b>${t("right")}</b> ${right}</p>`}`,null,()=>{if(again){show();return}if(ok)P.ok++;P.i++;P.tries=0;updNav();show()})})}
+function stakesScr(){return `<div class="scr tint"><div class="sh"><span class="kick">${L==="en"?"Before you begin":"Antes de empezar"}</span><h2>${t("stH")}</h2></div><div class="stakes"><div class="ok"><b>✓ ${t("stOk")}</b><ul>${t("stOkL").map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="no"><b>! ${t("stNo")}</b><ul>${t("stNoL").map(x=>`<li>${x}</li>`).join("")}</ul></div></div></div>`}
+/* insert screens */
+(function(){const at=id=>SCR.findIndex(s=>s.id===id);
+ SCR.splice(at("s1"),0,{id:"stakes",sec:0,r:stakesScr});
+ const s1k=()=>t("c1k");
+ SCR.splice(at("fh"),0,
+  {id:"l1",sec:1,road:4,gate:()=>st.pq.l1&&st.pq.l1.i>=3,r:()=>pqScr("l1",L==="en"?"Section 1 · Practice":"Sección 1 · Práctica",t("l1H"),t("l1P"),1,3),w:()=>pqWire("l1")},
+  {id:"l2",sec:1,road:4,gate:()=>st.pq.l2&&st.pq.l2.i>=3,r:()=>pqScr("l2",L==="en"?"Section 1 · Practice":"Sección 1 · Práctica",t("l2H"),t("l2P"),2,3),w:()=>pqWire("l2")});
+ const fh=SCR[at("fh")];const fr=fh.r;fh.r=()=>fr().replace(`<span class="kick">${L==="en"?"Section 1 · Practice":"Sección 1 · Práctica"}</span>`,`<span class="kick">${L==="en"?"Section 1 · Practice":"Sección 1 · Práctica"} · ${t("lv")(3,3)}</span>`);
+ SCR.splice(at("ev"),0,
+  {id:"m1",sec:2,road:4,gate:()=>st.pq.m1&&st.pq.m1.i>=1,r:()=>pqScr("m1",L==="en"?"Section 2 · Practice":"Sección 2 · Práctica",t("m1H"),t("m1P"),1,4),w:()=>pqWire("m1")},
+  {id:"m2",sec:2,road:4,gate:()=>st.pq.m2&&st.pq.m2.i>=1,r:()=>pqScr("m2",L==="en"?"Section 2 · Practice":"Sección 2 · Práctica",t("m2H"),t("m2P"),2,4),w:()=>pqWire("m2")},
+  {id:"m3",sec:2,road:4,gate:()=>st.pq.m3&&st.pq.m3.i>=1,r:()=>pqScr("m3",L==="en"?"Section 2 · Practice":"Sección 2 · Práctica",t("m3H"),t("m3P"),3,4),w:()=>pqWire("m3")});
+ const ev=SCR[at("ev")];const er=ev.r;ev.r=()=>er().replace(`<h2>${t("evH")}</h2>`,`<h2>${t("evH")} <small class="lvtag">${t("lv")(4,4)}</small></h2>`);
+ const k2=SCR[at("k2")];const kr=k2.r;k2.r=()=>kr().replace(/<\/div>$/,`<div class="kcard c2 wide"><b>${t("wkH")}</b><p>${t("wk")}</p></div></div>`);
+ const fn=SCR[at("fn")];const fnr=fn.r;fn.r=()=>{let h=fnr();if(st.fn.i>=t("qz").length){let s=0;t("qz").forEach((x,i)=>{if(st.fn.ans[i]===x[3])s++});h=h.replace('<button class="btn ol" id="fnrev">',`<div class="outcome ${s>=5?"good":"warn"} blinkres" style="max-width:720px;margin:0 auto 14px"><span>${s>=5?t("resOk"):t("resNo")}</span></div><button class="btn ol" id="fnrev">`)}return h};
+ const tt=scrTitle;scrTitle=s=>({stakes:t("stH"),l1:t("l1H"),l2:t("l2H"),m1:t("m1H"),m2:t("m2H"),m3:t("m3H")}[s.id]||tt(s));
+})();
+/* Next pulses when it unlocks */
+const _upd=updNav;updNav=function(){const was=$("nx2").disabled;_upd();const nb=$("nx2");nb.classList.toggle("gogo",!nb.disabled&&!!SCR[CUR].gate)};
+
+
+/* ===== 12-screen version ===== */
+Object.assign(T.en,{wrH1:"Wrong tool, right tool",wrP1:"Same string, two technicians. Press both buttons.",
+ wrong:"Wrong",rightT:"Right",
+ wrA1:"Technician A reads the meter",wrB1:"Technician B traces the curve",
+ wrWhy1:"<b>Why it is wrong:</b> a meter reads Voc with no current flowing. A corroded connector only steals voltage when current flows, so 487 V looks perfect. The 460 W loss stays hidden for 25 years.",
+ wrOk1:"<b>Why it is right:</b> the tracer pushes current through the string. The knee sags and the fill factor drops to 0.65. The bad connector is found today.",
+ wrH2:"Raw number or corrected number?",wrP2:"Same report: 2,750 W at 800 W/m² and 50 °C. Press both buttons.",
+ wrA2:"Technician A compares the raw number",wrB2:"Technician B corrects first",
+ wrWhy2:"<b>Why it is wrong:</b> 3,750 W is a lab number at 1000 W/m² and 25 °C. The roof had less sun and more heat. Good modules were pulled and a return trip was paid.",
+ wrOk2:"<b>Why it is right:</b> corrected for light and heat, the string makes 3,767 W: 100%. It passes, and the crew moves on.",
+ btnA1:"Read the meter",btnB1:"Trace the curve",btnA2:"Compare to 3,750 W",btnB2:"Correct, then compare",
+ rmH:"Remember this",rmK1:"What we learned so far",rmK2:"What we learned in Section 2",
+ rm1:[["A meter is not enough","Voc can look perfect while the string loses power."],["Read 4 numbers","Voc, Isc, Pmax and fill factor (healthy is about 0.74)."],["Read the shape","Step = shading. Sagging knee = connector. Tilted top = damaged cells. Short curve = missing module."],["Heat is not a fault","Hot panels lower Voc. Compare to the expected curve at the same temperature."]],
+ rm2:[["Correct first","× 1000 ÷ G for light, then ÷ (1 − 0.0035 × (T − 25)) for heat."],["Then apply the rule","Pass at 95% of 3,750 W or more."],["Then check the shape","A good number with a bad curve is still a reject."]],
+ lnk:["Who it's for","What you need to know","Purpose","Objectives","If you complete"],
+ fhP:"4 strings, 3 lives. Name each fault before the pro does. Streaks give bonus points.",
+ raceEnd:(s,ok)=>ok?`You finished in <b>${s} s</b>, 4 of 4 correct. You beat the pro!`:`Your time: <b>${s} s</b>. The pro: about 40 s. Speed only counts when every call is right.`,
+ evS:"2 reports. Correct each one, look at the curve, then accept or reject."});
+Object.assign(T.es,{wrH1:"La herramienta equivocada y la correcta",wrP1:"La misma cadena, dos técnicos. Presiona ambos botones.",
+ wrong:"Incorrecto",rightT:"Correcto",
+ wrA1:"El técnico A lee el medidor",wrB1:"El técnico B traza la curva",
+ wrWhy1:"<b>Por qué está mal:</b> el medidor lee el Voc sin corriente. Un conector corroído solo roba voltaje cuando pasa corriente, así que 487 V se ve perfecto. La pérdida de 460 W queda escondida por 25 años.",
+ wrOk1:"<b>Por qué está bien:</b> el trazador hace pasar corriente por la cadena. El codo se hunde y el factor de llenado baja a 0.65. El conector dañado se encuentra hoy.",
+ wrH2:"¿Número sin corregir o corregido?",wrP2:"El mismo reporte: 2,750 W con 800 W/m² y 50 °C. Presiona ambos botones.",
+ wrA2:"El técnico A compara el número sin corregir",wrB2:"El técnico B primero corrige",
+ wrWhy2:"<b>Por qué está mal:</b> 3,750 W es un número de laboratorio a 1000 W/m² y 25 °C. El techo tenía menos sol y más calor. Se quitaron módulos buenos y se pagó otra visita.",
+ wrOk2:"<b>Por qué está bien:</b> corregida por luz y calor, la cadena da 3,767 W: 100%. Pasa y la cuadrilla sigue.",
+ btnA1:"Leer el medidor",btnB1:"Trazar la curva",btnA2:"Comparar con 3,750 W",btnB2:"Corregir y comparar",
+ rmH:"Recuerda esto",rmK1:"Lo que aprendimos hasta ahora",rmK2:"Lo que aprendimos en la Sección 2",
+ rm1:[["El medidor no basta","El Voc puede verse perfecto mientras la cadena pierde potencia."],["Lee 4 números","Voc, Isc, Pmax y factor de llenado (sano es cerca de 0.74)."],["Lee la forma","Escalón = sombra. Codo hundido = conector. Parte de arriba inclinada = celdas dañadas. Curva corta = módulo faltante."],["El calor no es falla","Los paneles calientes bajan el Voc. Compara con la curva esperada a la misma temperatura."]],
+ rm2:[["Primero corrige","× 1000 ÷ G por luz, luego ÷ (1 − 0.0035 × (T − 25)) por calor."],["Luego aplica la regla","Pasa con 95% de 3,750 W o más."],["Luego revisa la forma","Un buen número con una mala curva sigue siendo rechazo."]],
+ lnk:["Para quién es","Lo que necesitas saber","Propósito","Objetivos","Si lo completas"],
+ fhP:"4 cadenas, 3 vidas. Nombra cada falla antes que el experto. Las rachas dan puntos extra.",
+ raceEnd:(s,ok)=>ok?`Terminaste en <b>${s} s</b>, 4 de 4 correctas. ¡Le ganaste al experto!`:`Tu tiempo: <b>${s} s</b>. El experto: unos 40 s. La velocidad solo cuenta si todo es correcto.`,
+ evS:"2 reportes. Corrige cada uno, mira la curva y luego acepta o rechaza."});
+T.en.road=["Purpose","Objective","Example / Non-example","Practice","Summary"];T.es.road=["Propósito","Objetivo","Ejemplo / Contraejemplo","Práctica","Resumen"];
+/* shorter content */
+["en","es"].forEach(l=>{const m=T[l].msn;if(m.length===4)T[l].msn=[m[0],m[2]];const e=T[l].ev;if(e.length===4)T[l].ev=[e[0],e[2]];
+ T[l].fhHow=T[l].fhHow.map(x=>x)});
+const FHO=[0,1,4,5];
+dgCase=function(i){const d=t("dg")[FHO[i]];const c=d[0];return {d,meas:iv(c),exp:iv({G:c.G??1000,T:c.T??25})}};
+/* Fault Hunter: 4 rounds, pro 40 s */
+const _fhr=scrFH;scrFH=function(){let h=_fhr();return h.replace(/ \/ 6 · /," / 4 · ").replace(/<b>\$\{?F\.ok\}?\/6<\/b>/,"").replace(">"+(st.fh&&st.fh.ok)+"/6<",">"+(st.fh&&st.fh.ok)+"/4<")};
+const _fw=wireFH;wireFH=function(){_fw();document.querySelectorAll("[data-fx]").forEach(b=>{const old=b.onclick;b.onclick=()=>{const F=st.fh;const k=dgCase(F.i);const ok=+b.dataset.fx===k.d[1];
+ if(ok){F.ok++;F.streak++;F.pts+=100*F.streak;sfx.ding()}else{F.streak=0;F.lives--;tone(200,.25,"square",.08)}
+ pop(ok?"ok":"bad",ok?`${t("yes")} +${100*F.streak}`:t("no"),`<p><b>${t("dx")[k.d[1]]}.</b> ${k.d[2]}</p>`,null,()=>{F.i++;if(F.i>=4||F.lives<=0){F.end=(Date.now()-F.t0)/1000;st.fhDone=true;updNav()}show();if(!F.end)requestAnimationFrame(fhTick)})}})};
+/* wrong vs right screens */
+st.wr1={a:false,b:0};st.wr2={a:false,b:0};
+function wr1Scr(){const W=st.wr1;const bad=iv({rs:5});const up=W.b>=bad.pts.length?bad.pts.length:W.b;
+ return `<div class="scr tint"><div class="sh"><span class="kick">${t("c1k")} · ${t("exH")} / ${t("nxH")}</span><h2>${t("wrH1")}</h2><p class="lead sm">${t("wrP1")}</p></div><div class="wrgrid">
+ <div class="wrc no"><div class="wrtag">✗ ${t("wrong")}</div><h3>${t("wrA1")}</h3><div class="pst" style="aspect-ratio:16/9"><img src="img/inside.jpg" alt=""><div class="pov"><div class="meterov"><small>V DC</small>${W.a?"487.0":"---.-"}</div></div></div>${W.a?`<div class="why no">${t("wrWhy1")}</div>`:`<button class="btn" id="wra">${t("btnA1")}</button>`}</div>
+ <div class="wrc ok"><div class="wrtag">✓ ${t("rightT")}</div><h3>${t("wrB1")}</h3><div class="plotbox" id="wrplot">${plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:bad.pts,col:"#c8401e",w:3.5,dots:true,upto:up}],{legend:true})}</div>${W.b>=bad.pts.length?`<div class="why ok">${t("wrOk1")}</div>`:`<button class="btn gr" id="wrb" ${W.b>0?"disabled":""}>${t("btnB1")}</button>`}</div></div></div>`}
+function wr1Wire(){const W=st.wr1;const a=$("wra"),b=$("wrb");if(a)a.onclick=()=>{ac();W.a=true;tone(1200,.08,"square",.06);updNav();show()};
+ if(b)b.onclick=()=>{ac();const bad=iv({rs:5});W.b=1;b.disabled=true;st.mvT=setInterval(()=>{W.b+=4;const p=$("wrplot");if(p)p.innerHTML=plot([{pts:HEALTHY.pts,col:"#9aa6ae",w:2,dash:true},{pts:bad.pts,col:"#c8401e",w:3.5,dots:true,upto:W.b}],{legend:true});if(W.b>=bad.pts.length){clearInterval(st.mvT);sfx.ding();updNav();show()}},35)}}
+function wr2Scr(){const W=st.wr2;const P=2750,a=P*1000/800,b=a/(1-0.0035*25);const v=W.b===0?P:W.b===1?a:b;const pct=v/3750*100;
+ return `<div class="scr tint"><div class="sh"><span class="kick">${t("c2k")} · ${t("exH")} / ${t("nxH")}</span><h2>${t("wrH2")}</h2><div class="po3"><div><b>${t("secPur")}</b>${t("p2")}</div><div><b>${t("secObj")}</b>${t("o2")}</div></div><div class="fstrip">P<sub>STC</sub> = P × <span class="c1">1000 ÷ G</span> ÷ <span class="c2">(1 − 0.0035 × (T − 25))</span> · <span class="c3">${L==="en"?"pass at 95% of 3,750 W":"pasa con 95% de 3,750 W"}</span></div><p class="lead sm">${t("wrP2")}</p></div><div class="wrgrid">
+ <div class="wrc no"><div class="wrtag">✗ ${t("wrong")}</div><h3>${t("wrA2")}</h3><div class="repcard flat"><div class="bignum ${W.a?"bad":""}">${W.a?"2,750 W <small>73%</small>":"? W"}</div>${gauge(W.a?73:50)}${W.a?`<div class="stamp2 bad">FAIL</div>`:""}</div>${W.a?`<div class="why no">${t("wrWhy2")}</div>`:`<button class="btn" id="wra2">${t("btnA2")}</button>`}</div>
+ <div class="wrc ok"><div class="wrtag">✓ ${t("rightT")}</div><h3>${t("wrB2")}</h3><div class="repcard flat"><div class="bignum ${pct>=95?"ok":"bad"}" id="crnum">${Math.round(v).toLocaleString()} W <small>${pct.toFixed(0)}%</small></div>${gauge(pct)}<div class="math">${W.b>=1?`× 1000 ÷ 800 = <b>${Math.round(a).toLocaleString()} W</b>`:""}${W.b>=2?`<br>÷ (1 − 0.0035 × 25) = <b>${Math.round(b).toLocaleString()} W</b>`:""}</div>${W.b>=2?`<div class="stamp2 good">PASS</div>`:""}</div>${W.b>=2?`<div class="why ok">${t("wrOk2")}</div>`:`<button class="btn gr" id="wrb2">${W.b===0?"1 · "+t("stepL"):"2 · "+t("stepH")}</button>`}</div></div></div>`}
+function wr2Wire(){const W=st.wr2;const a=$("wra2"),b=$("wrb2");if(a)a.onclick=()=>{ac();W.a=true;tone(220,.3,"square",.07);updNav();show()};
+ if(b)b.onclick=()=>{ac();b.disabled=true;const P=2750,A=P*1000/800,B=A/(1-0.0035*25);const from=W.b===0?P:A,to=W.b===0?A:B;countUp(from,to,()=>{W.b++;W.b>=2?sfx.ding():sfx.snap();updNav();show()})}}
+function rmScr(n){const items=t(n===1?"rm1":"rm2");const nf=n===1?"nf1":"nf2";
+ return `<div class="scr tint"><div class="sh"><span class="kick">${t(n===1?"rmK1":"rmK2")}</span><h2>${t("rmH")}</h2></div><div class="rmgrid ${n===2?"three":""}">${items.map((x,i)=>`<div class="rmc c${i+1}"><i>${i+1}</i><b>${x[0]}</b><p>${x[1]}</p></div>`).join("")}</div>${n===2?`<div class="nfbox" style="margin-top:16px"><b>${t("nfH")}</b><ol>${t(nf).map(x=>`<li>${x}</li>`).join("")}</ol></div>`:""}</div>`}
+function s2Scr(){const k=secIntro(2);const f=scrK2().replace(/^<div class="scr">/,"").replace(/<\/div>$/,"");return k}
+/* layer 5: if you complete */
+const _ol=openLayer;openLayer=function(i){if(i<4)return _ol(i);pop("",t("lnk")[4],`<div class="stakes small"><div class="ok"><b>✓ ${t("stOk")}</b><ul>${t("stOkL").map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="no"><b>! ${t("stNo")}</b><ul>${t("stNoL").map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`,t("close"));const d=document.querySelector(".dim .pop");if(d)d.classList.add("layer","wide")};
+function fnIntro(){return `<div class="scr tint"><div class="sh"><span class="kick">${t("rmK2")}</span><h2>${t("rmH")}</h2></div><div class="rmgrid three sm">${t("rm2").map((x,i)=>`<div class="rmc c${i+1}"><i>${i+1}</i><b>${x[0]}</b><p>${x[1]}</p></div>`).join("")}</div><div class="fnstart"><div class="nfbox"><b>${t("nfH")}</b><ol>${t("nf2").map(x=>`<li>${x}</li>`).join("")}</ol></div><div class="fngo"><h3>${t("fnH")}</h3><p>${t("fnP")}</p><button class="btn gr big" id="fngo">${t("fnGo")}</button></div></div></div>`};
+/* new screen list */
+(function(){const get=id=>SCR.find(s=>s.id===id);const title=get("title"),game=get("game"),s1=get("s1"),lab=get("lab"),fh=get("fh"),k2=get("k2"),ev=get("ev"),fn=get("fn");
+ const NEW=[title,game,s1,lab,
+  {id:"wr1",sec:1,road:2,gate:()=>st.wr1.a&&st.wr1.b>=iv({rs:5}).pts.length,r:wr1Scr,w:wr1Wire},
+  Object.assign(fh,{road:3,r:scrFH,w:wireFH}),
+  {id:"rm1",sec:1,road:4,r:()=>rmScr(1)},
+  {id:"wr2",sec:2,road:2,gate:()=>st.wr2.a&&st.wr2.b>=2,r:wr2Scr,w:wr2Wire},
+  Object.assign(ev,{road:3}),
+  Object.assign(fn,{sec:3,r:(pf=>()=>st.fn.i<0?fnIntro():pf())(fn.r)})];
+ SCR.length=0;NEW.forEach(s=>SCR.push(s));
+ const tt=scrTitle;scrTitle=s=>({wr1:t("wrH1"),wr2:t("wrH2"),rm1:t("rmH"),rm2:t("rmH")}[s.id]||tt(s));
+ /* road labels: Example/Non-example share the wrong-vs-right screen */
+})();
+/* section 1 intro also states it is Section 1 of 2; final shows on-the-job next step already */
+
+show();
+</script>
+</body></html>
