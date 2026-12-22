@@ -1,0 +1,214 @@
+let lang='en';
+const L=o=>o==null?'':(typeof o==='string'?o:(o[lang]??o.en));
+const $=s=>document.querySelector(s);
+const scr=()=>$('#scr');
+const ST={t:new Set(),g:{tries:0,done:false,map:{},sel:null,res:null},
+  gaps:new Set(),o1:{m:new Set(),e:new Set()},
+  dice:{order:[],cur:null,tries:0,res:{},rolling:false,face:1,ans:null,lock:false},
+  o3:{v:new Set(),a:null,o:null,m:null,tries:0,done:false,ok:false},
+  quiz:{i:0,score:0,ans:[],done:false},name:''};
+let cur=0, timerId=null;
+const SCREENS=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'];
+const unlocked=()=>({
+ title:true, game:ST.g.done, gaps:ST.gaps.size===3, o1:ST.o1.m.size===4&&ST.o1.e.size===2,
+ dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done, end:true})[SCREENS[cur]];
+function how(t){return `<div class="how"><b>${L(TXT.howto)}</b> ${t}</div>`}
+function remind(){return `<div class="remind" onclick="openJA()">${L(TXT.remindJA)} ▸</div>`}
+function chrome(){
+ $('#ttl').textContent=L(TXT.course);
+ $('#jab').textContent=L(TXT.jobaid);
+ $('#bk').textContent=L(TXT.back);$('#nx').textContent=L(TXT.next);
+ document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ const r=$('#road');r.innerHTML=SCREENS.map((s,i)=>`<span class="${i<cur?'done':i===cur?'now':''}"></span>`).join('');
+ $('#count').textContent=`${cur+1} ${L(TXT.of)} ${SCREENS.length}`;
+ const first=cur===0,last=cur===SCREENS.length-1;
+ $('#bk').classList.toggle('hide',first);$('#nx').classList.toggle('hide',first||last);
+ $('#bot').style.display=first?'none':'flex';
+ refreshNext();
+}
+function refreshNext(){const ok=unlocked();const n=$('#nx');n.disabled=!ok;n.classList.toggle('gogo',!!ok&&SCREENS[cur]!=='r1'&&SCREENS[cur]!=='r2');}
+function go(i){clearInterval(timerId);cur=i;closePop();render();}
+function render(){chrome();R[SCREENS[cur]]();}
+function pop(h,b){closePop();const d=document.createElement('div');d.className='pop';d.id='pop';d.innerHTML=`<div class="box fade"><button class="x" onclick="closePop()">×</button><h3>${h}</h3>${b}</div>`;d.onclick=e=>{if(e.target===d)closePop()};$('#stage').appendChild(d)}
+function closePop(){const p=$('#pop');if(p)p.remove()}
+function fb(kind,title,text,btn,cb){const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
+function openJA(){
+ const b=`<div class="ja"><ol style="list-style:none;margin-left:0">${TXT.jaSteps.map((s,i)=>`<li><span class="num">${i+1}</span>${L(s)}</li>`).join('')}</ol>
+ <table><tr><th>${L(TXT.jaTh[0])}</th><th>${L(TXT.jaTh[1])}</th></tr>${TXT.jaRows.map(r=>`<tr><td>${L(r[0])}</td><td><b>${L(r[1])}</b></td></tr>`).join('')}</table></div>`;
+ pop(L(TXT.jaT),b)}
+const R={};
+/* 1 TITLE */
+R.title=()=>{
+ scr().innerHTML=`<div class="t-photo"></div><div class="t-band">
+ <h1>${L(TXT.welcome)}</h1><div class="sub">${L(TXT.course)}</div>
+ <div class="t-cards">${TXT.tcards.map((c,i)=>`<button class="${ST.t.has(i)?'seen':''}" data-i="${i}">${L(c.k)}<span>${L(TXT.press)}</span></button>`).join('')}</div>
+ <div class="t-start"><button class="btn gogo" id="st">${L(TXT.start)}</button></div></div>
+ <img class="t-haley fade" src="img/haley_hips.png" alt="">
+ <div class="bubble b fade" style="right:300px;top:150px;width:300px">${L(TXT.haleyHi)}</div>`;
+ scr().querySelectorAll('.t-cards button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
+ $('#st').onclick=()=>go(1);
+};
+/* 2 GAME */
+R.game=()=>{
+ const g=ST.g;
+ scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag">${lang==='es'?'Calentamiento':'Warm-up'}</span><h2>${L(TXT.gTitle)}</h2></div>
+ ${how(L(TXT.gHow))}
+ <div class="descs">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}</div>
+ <div class="roles" style="margin-top:14px">${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):(di!=null?'':'');
+  return `<div class="role"><div class="face"><img src="img/${r.img}.png" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
+ <div style="text-align:center;margin-top:12px"><button class="btn d" id="chk" ${Object.keys(g.map).length<4||g.done?'disabled':''}>${L(TXT.check)}</button></div></div>`;
+ scr().querySelectorAll('.desc').forEach(d=>{d.onclick=()=>{g.sel=+d.dataset.i;R.game()};d.ondragstart=e=>{g.sel=+d.dataset.i;e.dataTransfer.setData('text','x')}});
+ scr().querySelectorAll('.slot').forEach(s=>{const put=()=>{if(g.done)return;const id=s.dataset.r;if(g.sel==null){if(g.map[id]!=null){delete g.map[id];g.res=null;R.game()}return}
+   for(const k in g.map)if(g.map[k]===g.sel)delete g.map[k];g.map[id]=g.sel;g.sel=null;g.res=null;R.game()};
+  s.onclick=put;s.ondragover=e=>{e.preventDefault();s.classList.add('hot')};s.ondragleave=()=>s.classList.remove('hot');s.ondrop=e=>{e.preventDefault();put()}});
+ $('#chk').onclick=()=>{
+  g.res={};let all=true;TXT.roles.forEach((r,i)=>{g.res[r.id]=g.map[r.id]===i;if(!g.res[r.id])all=false});g.tries++;R.game();
+  if(all){g.done=true;fb('ok',L(TXT.correct),L(TXT.gOk),L(TXT.cont),refreshNext)}
+  else if(g.tries<2){fb('no',L(TXT.incorrect),L(TXT.gNo),L(TXT.again),()=>{for(const k in g.map)if(!g.res[k])delete g.map[k];g.res=null;R.game()})}
+  else{fb('no',L(TXT.incorrect),L(TXT.sorry),L(TXT.cont),()=>{TXT.roles.forEach((r,i)=>g.map[r.id]=i);g.res=Object.fromEntries(TXT.roles.map(r=>[r.id,true]));g.done=true;R.game();refreshNext()})}
+ };
+};
+function shuffleFixed(){return [1,3,0,2]}
+/* 3 GAPS */
+R.gaps=()=>{
+ scr().innerHTML=`<div class="pad fade"><div class="hdr"><h2>${L(TXT.gapTitle)}</h2></div>${how(L(TXT.gapHow))}
+ <div class="flips">${TXT.flips.map((f,i)=>`<div class="flip ${ST.gaps.has(i)?'on':''}" data-i="${i}"><div class="in">
+  <div class="f" style="background:${f.c};${i===0?'color:#1d1406':''}">${L(f.f)}<small>${L(f.s)}</small><small>⟳ ${L(TXT.press)}</small></div>
+  <div class="bk">${f.kind==='bars'?barsHTML():L(f.b)}</div></div></div>`).join('')}</div>
+ </div>`;
+ scr().querySelectorAll('.flip').forEach(f=>f.onclick=()=>{const i=+f.dataset.i;ST.gaps.add(i);f.classList.add('on');if(i===0)setTimeout(animBars,350);refreshNext()});
+ if(ST.gaps.has(0))setTimeout(animBars,50);
+};
+function barsHTML(){return `<h3>${L(TXT.barsH)}</h3>${TXT.bars.map(b=>`<div class="bar"><div class="l"><span>${L(b.n)}</span><span class="blink" style="color:#c26a12">${b.lbl}</span></div><div class="tr"><div class="v" data-v="${b.inv?b.v*4:b.v}"></div><div class="tg" style="left:${b.inv?b.t*4:b.t}%"></div></div></div>`).join('')}<p class="small" style="margin-top:10px">| = ${lang==='es'?'meta':'target'}</p>`}
+function animBars(){scr().querySelectorAll('.bar .v').forEach(v=>v.style.width=v.dataset.v+'%')}
+/* 4 OBJ 1 */
+R.o1=()=>{
+ const s=ST.o1;
+ scr().innerHTML=`<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${L(TXT.o1t)}</h2></div>
+ <div class="obj"><span>${L(TXT.o1p)}</span><span>${L(TXT.o1o)}</span></div>${how(L(TXT.o1how))}
+ <div class="small" style="font-weight:800">${L(TXT.vendorA)}</div>
+ <div class="sc">${TXT.mets.map((m,i)=>`<div class="met ${m.c} ${s.m.has(i)?'seen':''}" data-i="${i}"><div class="k">${L(m.k)}</div><div class="val ${s.m.has(i)?'':'blink'}">${m.v}</div><div class="st">${L(m.s)}</div>${s.m.has(i)?`<div class="reveal fade">${L(m.r)}</div>`:''}</div>`).join('')}</div>
+ <div class="exs"><div class="ex y ${s.e.has(0)?'':'closed'}" data-e="0" data-hint="${L(TXT.exHint)}"><h3>${L(TXT.ex)}</h3><p>${L(TXT.exT)}<br><b>${L(TXT.exWhy)}</b></p></div>
+ <div class="ex n ${s.e.has(1)?'':'closed'}" data-e="1" data-hint="${L(TXT.exHint)}" style="background:#5a6b85"><h3>${L(TXT.nex)}</h3><p>${L(TXT.nexT)}<br><b>${L(TXT.nexWhy)}</b></p></div></div></div>`;
+ scr().querySelectorAll('.met').forEach(m=>m.onclick=()=>{s.m.add(+m.dataset.i);R.o1();refreshNext()});
+ scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{s.e.add(+e.dataset.e);R.o1();refreshNext()});
+};
+/* 5 DICE */
+const FACE={1:'rotateX(0deg) rotateY(0deg)',2:'rotateX(-90deg)',3:'rotateY(-90deg)',4:'rotateY(90deg)',5:'rotateX(90deg)',6:'rotateY(180deg)'};
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function cubeHTML(){return `<div class="scene3d"><div class="cube" id="cube" style="transform:${FACE[ST.dice.face]}">${[1,2,3,4,5,6].map(n=>`<div class="fc f${n}">${[...Array(9)].map((_,k)=>`<i class="${PIPS[n].includes(k)?'p':''}"></i>`).join('')}</div>`).join('')}</div></div>`}
+R.dice=()=>{
+ const d=ST.dice;const c=d.cur!=null?TXT.cases[d.cur]:null;const solved=Object.keys(d.res).length;
+ scr().innerHTML=`<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o2)}</span><h2>${L(TXT.o2t)}</h2></div>
+ <div class="obj"><span>${L(TXT.o2o)}</span></div>${how(L(TXT.o2how))}</div>
+ <div class="dicezone">${cubeHTML()}
+  <button class="btn ${c&&!d.lock?'':'gogo'}" id="roll" ${(c&&!d.lock)||solved===4||d.rolling?'disabled':''}>${solved?L(TXT.rollAgain):L(TXT.roll)}</button>
+  <div class="chips">${TXT.cases.map((_,i)=>`<span class="${d.res[i]===true?'ok':d.res[i]===false?'no':''}">${i+1}</span>`).join('')}</div>
+  ${solved===4?`<div class="tag g blink" style="margin-top:10px">${L(TXT.allCases)}</div>`:''}</div>
+ <div class="case">${c?`<div class="tag" style="margin-bottom:6px">${L(TXT.rolled)} ${d.cur+1}</div><h3 style="font-size:22px;color:#1e3b36;margin-bottom:6px">${L(c.t)}</h3><div class="cb">${L(c.c)}</div>
+  ${d.lock?'':'<div class="timer"><i id="tm"></i></div>'}
+  <div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}" ${d.lock?'disabled':''}><span class="n">0${i+1}</span>${L(o)}</button>`).join('')}</div>`
+  :`<img src="img/haley_hands.png" style="height:300px;margin:20px 0 0 140px" alt=""><div class="bubble l" style="position:absolute;left:470px;top:40px;width:330px">${lang==='es'?'Cada número del dado es un caso real. ¿Listo? ¡Lanza el dado!':'Each number on the die is a real case. Ready? Roll the dice!'}</div>`}</div>`;
+ $('#roll').onclick=rollDice;
+ scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerDice(+b.dataset.i));
+ if(c&&!d.lock)startTimer();
+};
+function rollDice(){
+ const d=ST.dice;if(d.rolling)return;const left=[0,1,2,3].filter(i=>!(i in d.res));if(!left.length)return;
+ d.rolling=true;const pick=left[Math.floor(Math.random()*left.length)];
+ const cube=$('#cube');const spins=`rotateX(${720+Math.floor(Math.random()*3)*90}deg) rotateY(${720+Math.floor(Math.random()*3)*90}deg)`;
+ cube.style.transition='transform .6s ease-in';cube.style.transform=spins;
+ setTimeout(()=>{cube.style.transition='transform .9s cubic-bezier(.2,.9,.3,1.2)';d.face=pick+1;cube.style.transform=FACE[d.face]},600);
+ setTimeout(()=>{d.rolling=false;d.cur=pick;d.tries=0;d.lock=false;R.dice()},1600);
+}
+function startTimer(){clearInterval(timerId);let t=45;const el=$('#tm');timerId=setInterval(()=>{t-=.1;if(el)el.style.width=(t/45*100)+'%';if(t<=0){clearInterval(timerId);answerDice(-1)}},100)}
+function answerDice(i){
+ const d=ST.dice,c=TXT.cases[d.cur];if(d.lock)return;clearInterval(timerId);d.tries++;
+ const btns=scr().querySelectorAll('.opt');
+ if(i===c.a){btns[i].classList.add('good');d.res[d.cur]=d.tries===1?true:true;d.lock=true;btns.forEach(b=>b.disabled=true);
+  fb('ok',L(TXT.correct),L(c.f[i]),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()});return}
+ if(i>=0)btns[i].classList.add('bad');
+ const msg=i<0?L(TXT.timeup):L(c.f[i]);
+ if(d.tries<2){btns.forEach(b=>b.disabled=true);fb('no',i<0?L(TXT.timeup):L(TXT.incorrect),msg,L(TXT.again),()=>{btns.forEach((b,k)=>{if(!b.classList.contains('bad'))b.disabled=false});startTimer()})}
+ else{d.res[d.cur]=false;d.lock=true;btns.forEach(b=>b.disabled=true);btns[c.a].classList.add('good');
+  fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(c.f[c.a]),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})}
+}
+/* 6 & 8 WRONG vs RIGHT + REMEMBER */
+function wr(t,w,wy,r,ry,list,nx,tag){
+ scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag g">${tag}</span><h2>${L(t)}</h2></div>
+ <div class="wr"><div class="c w"><h3>✗ ${lang==='es'?'Forma incorrecta':'Wrong way'}</h3><p>${L(w)}</p><div class="why">${L(wy)}</div></div>
+ <div class="c r"><h3>✓ ${lang==='es'?'Forma correcta':'Right way'}</h3><p>${L(r)}</p><div class="why">${L(ry)}</div></div></div>
+ <div class="rem"><h3>${L(TXT.remember)}</h3><ol>${list.map(x=>`<li>${L(x)}</li>`).join('')}</ol></div>
+ <p style="margin-top:12px;font-weight:700;color:#1e3b36">${L(nx)}</p></div>`;
+}
+R.r1=()=>wr(TXT.r1t,TXT.r1w,TXT.r1wy,TXT.r1r,TXT.r1ry,TXT.r1l,TXT.r1n,L(TXT.remember));
+R.r2=()=>wr(TXT.r2t,TXT.r2w,TXT.r2wy,TXT.r2r,TXT.r2ry,TXT.r2l,TXT.r2n,L(TXT.remember));
+/* 7 OBJ 3 */
+R.o3=()=>{
+ const s=ST.o3;const last=[...s.v].pop();
+ const rate=s.ok?'4%':'11%';
+ scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
+ <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
+ <div class="obj"><span>${L(TXT.o3o)}</span></div>
+ ${how(L(TXT.o3how))}
+ <div class="o3g"><div>
+  <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.png" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
+  <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 5%':'Target: under 5%'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
+ <div>
+ ${s.v.size===4?`<div class="builder fade">
+  <div class="lb">${L(TXT.lAct)}</div><div class="pills">${TXT.acts.map((a,i)=>`<button class="pill ${s.a===i?'on':''}" data-k="a" data-i="${i}">${L(a)}</button>`).join('')}</div>
+  <div class="lb">${L(TXT.lOwn)}</div><div class="pills">${TXT.owns.map((a,i)=>`<button class="pill ${s.o===i?'on':''}" data-k="o" data-i="${i}">${L(a)}</button>`).join('')}</div>
+  <div class="lb">${L(TXT.lMet)}</div><div class="pills">${TXT.mtrs.map((a,i)=>`<button class="pill ${s.m===i?'on':''}" data-k="m" data-i="${i}">${L(a)}</button>`).join('')}</div>
+  <div></div><div><button class="btn ${s.a!=null&&s.o!=null&&s.m!=null&&!s.done?'gogo':''}" id="sub" ${s.a==null||s.o==null||s.m==null||s.done?'disabled':''}>${L(TXT.submit)}</button></div></div>`:`<div class="builder small" style="display:block">${lang==='es'?'Escucha a las 4 personas para armar tu plan.':'Hear all 4 people to build your plan.'}</div>`}
+ </div></div></div>`;
+ scr().querySelectorAll('.rb').forEach(b=>b.onclick=()=>{s.v.delete(b.dataset.r);s.v.add(b.dataset.r);R.o3()});
+ scr().querySelectorAll('.pill').forEach(p=>p.onclick=()=>{if(s.done)return;s[p.dataset.k]=+p.dataset.i;R.o3()});
+ const sub=$('#sub');if(sub)sub.onclick=()=>{
+  s.tries++;const ok=s.a===0&&s.o===0&&s.m===0;
+  if(ok){s.ok=true;s.done=true;R.o3();fb('ok',L(TXT.correct),L(TXT.o3ok),L(TXT.cont),refreshNext);return}
+  const why=[];if(s.a===1)why.push(L(TXT.o3bad.a1));if(s.a===2)why.push(L(TXT.o3bad.a2));if(s.o!==0)why.push(L(TXT.o3bad.own));if(s.m!==0)why.push(L(TXT.o3bad.met));
+  if(s.tries<2)fb('no',L(TXT.incorrect),why.join(' '),L(TXT.again),()=>{});
+  else{s.a=0;s.o=0;s.m=0;s.ok=true;s.done=true;R.o3();fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(TXT.o3ok),L(TXT.cont),refreshNext)}
+ };
+};
+/* 9 QUIZ */
+R.quiz=()=>{
+ const q=ST.quiz;
+ if(q.done){scr().innerHTML=`<div class="pad fade"><div class="hdr"><h2>${L(TXT.qt)}</h2></div><div class="res"><div class="score ${q.score>=5?'ok':'no'} blink">${q.score} / 6</div><p style="font-size:20px;font-weight:700">${q.score>=5?L(TXT.pass):L(TXT.fail)}</p><p style="margin-top:6px">${q.score>=5?'':L(TXT.failT)}</p>
+  <div style="margin-top:18px;display:flex;gap:12px;justify-content:center">${q.score>=5?`<button class="btn gogo" onclick="go(9)">${L(TXT.see)} ▶</button>`:`<button class="btn d" onclick="openJA()">${L(TXT.jobaid)}</button><button class="btn gogo" id="rt">${L(TXT.retry)}</button>`}</div></div></div>`;
+  const rt=$('#rt');if(rt)rt.onclick=()=>{ST.quiz={i:0,score:0,ans:[],done:false};R.quiz();refreshNext()};return}
+ const it=TXT.qs[q.i];
+ scr().innerHTML=`<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.qn)} ${q.i+1}/6</span><h2>${L(TXT.qt)}</h2></div>${how(L(TXT.qhow))}
+ <div class="q"><h3>${L(it.q)}</h3><div class="opts">${it.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="n">${String.fromCharCode(65+i)}</span>${L(o)}</button>`).join('')}</div></div>
+ <div class="chips" style="margin-top:14px">${TXT.qs.map((_,i)=>`<span class="${q.ans[i]===true?'ok':q.ans[i]===false?'no':''}">${i+1}</span>`).join('')}</div></div>`;
+ scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i,ok=i===it.a;scr().querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  b.classList.add(ok?'good':'bad');if(!ok)scr().querySelectorAll('.opt')[it.a].classList.add('good');
+  q.ans[q.i]=ok;if(ok)q.score++;
+  fb(ok?'ok':'no',ok?L(TXT.correct):L(TXT.incorrect),L(it.f),L(TXT.cont),()=>{q.i++;if(q.i>=6){q.done=true;refreshNext()}R.quiz()})});
+};
+/* 10 END */
+R.end=()=>{
+ const q=ST.quiz,pass=q.done&&q.score>=5;
+ scr().innerHTML=`<div class="pad fade" style="padding-top:18px">
+ ${pass?`<div class="cert"><div class="small" style="letter-spacing:3px;font-weight:800">VIREON ENERGY</div><h2>${L(TXT.certT)}</h2><div class="nm" id="nm">${ST.name||'&nbsp;'}</div><p>${L(TXT.certB)}</p>
+  <p class="small" style="margin-top:6px">${L(TXT.qt)}: <b class="blink" style="color:#3f8f3a">${q.score}/6</b></p></div>
+  <div style="text-align:center;margin-top:10px"><input id="nmi" placeholder="${L(TXT.yourName)}" value="${ST.name}"></div>`
+  :`<div class="res"><div class="score no">${q.score} / 6</div><p>${L(TXT.noComp)}</p><button class="btn gogo" style="margin-top:12px" onclick="go(8)">${L(TXT.retry)}</button></div>`}
+ <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
+ <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
+ <p class="small" style="margin-top:8px">${L(TXT.noComp)}</p></div>
+ <img src="img/haley_hands.png" style="position:absolute;right:20px;top:20px;height:150px" alt="">`;
+ const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
+};
+/* boot */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);
+window.addEventListener('DOMContentLoaded',()=>{
+ fit();
+ $('#bk').onclick=()=>{if(cur>0)go(cur-1)};
+ $('#nx').onclick=()=>{if(unlocked()&&cur<SCREENS.length-1)go(cur+1)};
+ $('#jab').onclick=openJA;
+ document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;closePop();const f=$('.fb');if(f)f.remove();if(SCREENS[cur]==='dice'){clearInterval(timerId)}render()});
+ render();
+});
