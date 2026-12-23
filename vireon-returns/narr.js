@@ -64,7 +64,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 function vBlock(on){const st=document.getElementById('stage'),sc=document.getElementById('scr');if(!st||!sc)return;
  let o=document.getElementById('vblock');
- if(!o){o=document.createElement('div');o.id='vblock';o.innerHTML='<span>Listen first. The activity unlocks when the narration ends.</span>';
+ if(!o){o=document.createElement('div');o.id='vblock';o.innerHTML='<span>Listen first. Unlocks when the voice ends.</span>';
   ['click','mousedown','pointerdown','touchstart','dragstart'].forEach(ev=>o.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();if(ev==='click'){const s=o.querySelector('span');s.classList.remove('pulse');void s.offsetWidth;s.classList.add('pulse')}}));st.appendChild(o)}
  o.style.top=sc.offsetTop+'px';o.style.height=sc.offsetHeight+'px';o.hidden=!on}
 
@@ -74,6 +74,16 @@ const REFS=['Chevalier, R. (2003). Updating the behavior engineering model. <i>P
 'Langley, G. J., Moen, R. D., Nolan, K. M., Nolan, T. W., Norman, C. L., & Provost, L. P. (2009). <i>The improvement guide: A practical approach to enhancing organizational performance</i> (2nd ed.). Jossey-Bass.',
 'Mager, R. F., & Pipe, P. (1997). <i>Analyzing performance problems: Or, you really oughta wanna</i> (3rd ed.). Center for Effective Performance.',
 'Merrill, M. D. (2002). First principles of instruction. <i>Educational Technology Research and Development, 50</i>(3), 43–59.',
+'Hoyt, D., Lee, H., & Tseng, M. (2008). <i>Unsafe for children: Mattel\'s toy recalls and supply chain management</i> (Case No. GS63). Stanford Graduate School of Business.',
+'Computer Weekly. (n.d.). Watermelon SLAs: Making sense of green and red alerts. <i>Computer Weekly</i>. https://www.computerweekly.com/opinion/Watermelon-SLAs-making-sense-of-green-and-red-alerts',
 'Moore, C. (2017). <i>Map it: The hands-on guide to strategic training design.</i> Montesa Press.',
 'Rossett, A. (1987). <i>Training needs assessment.</i> Educational Technology Publications.'];
-document.addEventListener('click',e=>{if(e.target.id==='refs'){pop('References','<p class="refi">This course was designed with action mapping, built on a needs assessment that used the Behavior Engineering Model, and is evaluated with Kirkpatrick\'s four levels.</p><ul class="refl">'+REFS.map(r=>'<li>'+r+'</li>').join('')+'</ul><p class="refi"><a href="Vireon-References.pdf" target="_blank">Open the references as a PDF</a></p>')}});
+document.addEventListener('click',e=>{if(e.target.id==='refs'){pop('References','<p class="refi">This course was designed with action mapping, built on a needs assessment that used the Behavior Engineering Model, and is evaluated with Kirkpatrick\'s four levels.</p><ul class="refl">'+REFS.map(r=>'<li>'+r+'</li>').join('')+'</ul><p class="refi"><a href="#" class="rcase">Read the real case (Mattel, 2007)</a> · <a href="Vireon-References.pdf" target="_blank">Open the references as a PDF</a></p>')}});
+
+REFS.sort((a,b)=>a.replace(/<[^>]+>/g,'').localeCompare(b.replace(/<[^>]+>/g,'')));
+function showCase(){pop('A real case: green reports, red reality',
+'<p class="refi" style="font-size:14px;color:#33403d"><b>Mattel, 2007.</b> In August and September 2007, Mattel recalled more than 20 million toys. Most of the recalled toys had a magnet design problem. The other part of the recall was lead paint, and that part is a supplier story: Mattel\'s supplier subcontracted the painting, and the subcontractor used paint from a supplier that was not authorized, instead of the approved paint.</p>'+
+'<p class="refi" style="font-size:14px;color:#33403d"><b>Why it matters here:</b> the reports looked fine, but the spec was not checked where the work was actually done. Afterwards, safety checks were strengthened at the supplier and subcontractor level. It is the same pattern as Vendor B in this course: a green report, a spec nobody verified, and a problem that shows up later as returns.</p>'+
+'<p class="refi" style="font-size:14px;color:#33403d"><b>The name for it:</b> the "watermelon effect." Service reports are green on the outside, but the real service, and the experience of the people who receive it, is red on the inside.</p>'+
+'<p class="refi"><a href="https://www.gsb.stanford.edu/faculty-research/case-studies/unsafe-children-mattels-toy-recalls-supply-chain-management" target="_blank">Read the Stanford case study</a> · <a href="https://www.computerweekly.com/opinion/Watermelon-SLAs-making-sense-of-green-and-red-alerts" target="_blank">Read about watermelon SLAs</a></p>')}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rcase,.rcase')){e.preventDefault();showCase()}});

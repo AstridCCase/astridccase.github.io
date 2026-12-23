@@ -480,3 +480,24 @@ button{font-family:inherit;cursor:pointer;border:0}
 .refl li{font-size:12.5px!important;line-height:1.45!important;margin:0 0 9px!important;color:#33403d}
 .cq{font-size:14px;margin:4px 0 8px;color:#1e3b36}.opt.cf .n{font-size:11px}
 .refi{font-size:13px!important;line-height:1.45;color:#5d6b68;margin:0 0 10px}
+
+/* final check review */
+.qres{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:6px}
+.qsum{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.qsum .score{font:700 64px Oswald,sans-serif}.qsum .score.ok{color:#3f8f3a}.qsum .score.no{color:#c26a12}
+.qmsg{font-size:19px;font-weight:800;margin:4px 0}
+.qbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.qrev{max-height:440px;overflow:auto;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.rv{display:flex;gap:10px;padding:9px 4px;border-bottom:1px solid #e8ebef;font-size:12.5px;line-height:1.45;color:#33403d}
+.rv:last-child{border-bottom:0}
+.rv .rk{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.rv.ok .rk{background:#3f8f3a}.rv.no .rk{background:#c26a12}
+.rv s{color:#c26a12}
+/* wrong/right: cream boxes level */
+.wr{align-items:stretch}
+.wr .c{display:flex;flex-direction:column}
+.wr .c .why{margin-top:auto}
+.wr .c p{margin-bottom:12px}
+/* "Listen first" label lives in the top bar, never over content */
+#vblock{z-index:21!important}
+#vblock span{position:fixed!important;top:13px!important;right:18px!important;left:auto!important;bottom:auto!important;transform:none!important;font-size:12px!important;padding:6px 12px!important;right:14px!important}

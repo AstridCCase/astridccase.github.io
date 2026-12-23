@@ -6,12 +6,12 @@ const ST={t:new Set(),g:{tries:0,done:false,map:{},sel:null,res:null},
   gaps:new Set(),o1:{m:new Set(),e:new Set()},
   dice:{order:[],cur:null,tries:0,res:{},rolling:false,face:1,ans:null,lock:false},
   o3:{v:new Set(),a:null,o:null,m:null,tries:0,done:false,ok:false},
-  quiz:{i:0,score:0,ans:[],done:false},name:''};
+  quiz:{i:0,score:0,ans:[],pick:[],done:false,att:1},name:''};
 let cur=0, timerId=null;
 const SCREENS=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'];
 const unlocked=()=>({
  title:true, game:ST.g.done, gaps:ST.gaps.size===3, o1:ST.o1.m.size===4&&ST.o1.e.size===2,
- dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done, end:true})[SCREENS[cur]];
+ dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done&&(ST.quiz.score>=5||ST.quiz.att>=2), end:true})[SCREENS[cur]];
 function how(t){return `<div class="how"><b>${L(TXT.howto)}</b> ${t}</div>`}
 function remind(){return `<div class="remind" onclick="openJA()">${L(TXT.remindJA)} ▸</div>`}
 function chrome(){
@@ -152,7 +152,7 @@ R.o3=()=>{
  scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
  <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> knowing where the problem starts is only half the job. <b>The case:</b> Vendor B\'s fragile items break inside boxes that arrive intact, and returns are at 11%. Four people see it differently. Your job is to build <b>one plan the whole team can work from</b>, with a weekly check so the team can adjust.'}</div>
+ <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> knowing where the problem starts is only half the job. <b>The case:</b> Vendor B\'s fragile items break inside boxes that arrive intact, and returns are at 11%. Four people see it differently: press each one to read what they say. Your job is to build <b>one plan the whole team can work from</b>, with a weekly check so the team can adjust.'}</div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
   <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.jpg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
@@ -162,7 +162,7 @@ R.o3=()=>{
   <div class="lb">${L(TXT.lAct)}</div><div class="pills">${TXT.acts.map((a,i)=>`<button class="pill ${s.a===i?'on':''}" data-k="a" data-i="${i}">${L(a)}</button>`).join('')}</div>
   <div class="lb">${L(TXT.lOwn)}</div><div class="pills">${TXT.owns.map((a,i)=>`<button class="pill ${s.o===i?'on':''}" data-k="o" data-i="${i}">${L(a)}</button>`).join('')}</div>
   <div class="lb">${L(TXT.lMet)}</div><div class="pills">${TXT.mtrs.map((a,i)=>`<button class="pill ${s.m===i?'on':''}" data-k="m" data-i="${i}">${L(a)}</button>`).join('')}</div>
-  <div></div><div><button class="btn ${s.a!=null&&s.o!=null&&s.m!=null&&!s.done?'gogo':''}" id="sub" ${s.a==null||s.o==null||s.m==null||s.done?'disabled':''}>${L(TXT.submit)}</button></div></div>`:`<div class="builder small" style="display:block">${lang==='es'?'Escucha a las 4 personas para armar tu plan.':'Hear all 4 people to build your plan.'}</div>`}
+  <div></div><div><button class="btn ${s.a!=null&&s.o!=null&&s.m!=null&&!s.done?'gogo':''}" id="sub" ${s.a==null||s.o==null||s.m==null||s.done?'disabled':''}>${L(TXT.submit)}</button></div></div>`:`<div class="builder small" style="display:block">${lang==='es'?'Escucha a las 4 personas para armar tu plan.':'Read what all 4 people say to build your plan.'}</div>`}
  </div></div></div>`;
  scr().querySelectorAll('.rb').forEach(b=>b.onclick=()=>{s.v.delete(b.dataset.r);s.v.add(b.dataset.r);R.o3()});
  scr().querySelectorAll('.pill').forEach(p=>p.onclick=()=>{if(s.done)return;s[p.dataset.k]=+p.dataset.i;R.o3()});
@@ -177,17 +177,23 @@ R.o3=()=>{
 /* 9 QUIZ */
 R.quiz=()=>{
  const q=ST.quiz;
- if(q.done){scr().innerHTML=`<div class="pad fade"><div class="hdr"><h2>${L(TXT.qt)}</h2></div><div class="res"><div class="score ${q.score>=5?'ok':'no'} blink">${q.score} / 6</div><p style="font-size:20px;font-weight:700">${q.score>=5?L(TXT.pass):L(TXT.fail)}</p><p style="margin-top:6px">${q.score>=5?'':L(TXT.failT)}</p>
-  <div style="margin-top:18px;display:flex;gap:12px;justify-content:center">${q.score>=5?`<button class="btn gogo" onclick="go(9)">${L(TXT.see)} ▶</button>`:`<button class="btn d" onclick="openJA()">${L(TXT.jobaid)}</button><button class="btn gogo" id="rt">${L(TXT.retry)}</button>`}</div></div></div>`;
-  const rt=$('#rt');if(rt)rt.onclick=()=>{ST.quiz={i:0,score:0,ans:[],done:false};R.quiz();refreshNext()};return}
+ if(q.done){const pass=q.score>=5,last=q.att>=2;
+  const rev=TXT.qs.map((it,k)=>{const ok=q.ans[k];return `<div class="rv ${ok?'ok':'no'}"><span class="rk">${ok?'✓':'✗'}</span><div><b>${k+1}. ${L(it.q)}</b><br>${ok?'':`Your answer: <s>${L(it.o[q.pick[k]])}</s><br>`}Right answer: <b>${L(it.o[it.a])}</b><br><i>Why:</i> ${L(it.f)}</div></div>`}).join('');
+  const msg=pass?L(TXT.pass):last?'Sorry, we have to keep going. Nice try!':'Not yet. You have one more try.';
+  const sub=pass?'Great work. Review your answers, then see your certificate.':last?'What happens now: you do not get the certificate yet. The course stays open in the LMS, your manager gets a reminder, and you can review the job aid and talk through a real case with your team at the 30-day check-in.':'You need 5 of 6. Read why each answer is right or wrong below, then try the final check one more time (attempt 2 of 2).';
+  scr().innerHTML=`<div class="pad fade"><div class="hdr"><h2>${L(TXT.qt)}</h2><span class="tag ${pass?'g':'n'}">Attempt ${q.att} of 2</span></div>
+  <div class="qres"><div class="qsum"><div class="score ${pass?'ok':'no'}">${q.score} / 6</div><p class="qmsg">${msg}</p><p class="small">${sub}</p>
+  <div class="qbtns">${pass?`<button class="btn gogo" onclick="go(9)">${L(TXT.see)} ▶</button>`:last?`<button class="btn d" onclick="openJA()">${L(TXT.jobaid)}</button><button class="btn gogo" onclick="go(9)">Continue ▶</button>`:`<button class="btn d" onclick="openJA()">${L(TXT.jobaid)}</button><button class="btn gogo" id="rt">Try again (2 of 2)</button>`}</div></div>
+  <div class="qrev">${rev}</div></div></div>`;
+  const rt=$('#rt');if(rt)rt.onclick=()=>{ST.quiz={i:0,score:0,ans:[],pick:[],done:false,att:2};R.quiz();refreshNext()};return}
  const it=TXT.qs[q.i];
- scr().innerHTML=`<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.qn)} ${q.i+1}/6</span><h2>${L(TXT.qt)}</h2></div>${how(L(TXT.qhow))}
+ scr().innerHTML=`<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.qn)} ${q.i+1}/6 · Attempt ${q.att} of 2</span><h2>${L(TXT.qt)}</h2></div>${how(L(TXT.qhow))}
  <div class="q"><h3>${L(it.q)}</h3><div class="opts">${it.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="n">${String.fromCharCode(65+i)}</span>${L(o)}</button>`).join('')}</div></div>
  <div class="chips" style="margin-top:14px">${TXT.qs.map((_,i)=>`<span class="${q.ans[i]===true?'ok':q.ans[i]===false?'no':''}">${i+1}</span>`).join('')}</div></div>`;
  scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   const i=+b.dataset.i,ok=i===it.a;scr().querySelectorAll('.opt').forEach(x=>x.disabled=true);
   b.classList.add(ok?'good':'bad');if(!ok)scr().querySelectorAll('.opt')[it.a].classList.add('good');
-  q.ans[q.i]=ok;if(ok)q.score++;
+  q.ans[q.i]=ok;q.pick[q.i]=i;if(ok)q.score++;
   fb(ok?'ok':'no',ok?L(TXT.correct):L(TXT.incorrect),L(it.f),L(TXT.cont),()=>{q.i++;if(q.i>=6){q.done=true;refreshNext()}R.quiz()})});
 };
 /* 10 END */
@@ -197,10 +203,10 @@ R.end=()=>{
  ${pass?`<div class="cert"><div class="small" style="letter-spacing:3px;font-weight:800">VIREON ENERGY</div><h2>${L(TXT.certT)}</h2><div class="nm" id="nm">${ST.name||(lang==='es'?'Participante':'Learner')}</div><p>${L(TXT.certB)}</p>
   <p class="small" style="margin-top:6px">${L(TXT.qt)}: <b class="blink" style="color:#3f8f3a">${q.score}/6</b></p></div>
 `
-  :`<div class="res"><div class="score no">${q.score} / 6</div><p>${L(TXT.noComp)}</p><button class="btn gogo" style="margin-top:12px" onclick="go(8)">${L(TXT.retry)}</button></div>`}
+  :`<div class="res"><div class="score no">${q.score} / 6</div><p style="font-weight:700">Not completed yet</p><p>${L(TXT.noComp)}</p></div>`}
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
- <p class="small" style="margin-top:8px">${L(TXT.noComp)}</p><button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button></div>
+ ${pass?`<p class="small" style="margin-top:8px">${L(TXT.noComp)}</p>`:''}<button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button> <button class="btn rcase" style="margin-top:8px">A real case</button></div>
  <img src="img/haley.jpg" style="position:absolute;right:40px;top:24px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2)" alt="">`;
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };
