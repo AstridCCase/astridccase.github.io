@@ -56,7 +56,7 @@ R.gaps=()=>{
    if(VO.on&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L(AMT.steps[s]));u.lang=lang==='es'?'es-US':'en-US';const v=pickVoice();if(v)u.voice=v;u.onend=go2;u.onerror=go2;speechSynthesis.speak(u);setTimeout(go2,9000)}
    else amTimer=setTimeout(go2,2600)};
   next()};
- const b=$('#amgo');if(b)b.onclick=play;
+ const b=$('#amgo');if(b)b.onclick=()=>{b.remove();play()};
  const r=$('#amre');if(r)r.onclick=()=>{amStep=0;R.gaps();setTimeout(()=>{const bb=$('#amgo');bb&&bb.click()},50)};
 };
 NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used Cathy Moore's action mapping. Press Watch the map grow, and follow it step by step.",
