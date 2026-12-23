@@ -45,6 +45,7 @@ R.gaps=()=>{
  ${how(lang==='es'?'Presiona <b>Ver cómo crece el mapa</b>. El mapa se arma paso a paso, como lo diseñamos con el método de Cathy Moore: de la meta del negocio a lo que la gente debe hacer, por qué cuesta, la práctica y la solución. Escucha o lee cada paso.':'1. Listen to the introduction. 2. When it ends, the <b>Watch the map grow</b> button appears: press it. 3. The map builds one step at a time: the business goal, what people must do on the job, why it is hard, the practice in this course and the fixes that are not training. Listen to or read each step.')}
  <div class="amwrap"><svg viewBox="0 0 1180 500" class="amsvg" id="amsvg">${svg}</svg>
   <div class="amcap" id="amcap">${amStep?L(AMT.steps[Math.min(amStep,6)-1]):''}</div>
+  ${amStep===0?`<div class="amintro"><img src="img/truck.jpg" alt=""><div class="aitext"><small>WHY ARE YOU HERE?</small><b>Three numbers are below target</b><div class="aik"><span><em>68%</em>On-time delivery<i>target 90%</i></span><span><em>12%</em>Error rate<i>target under 5%</i></span><span><em>74%</em>Compliance<i>target 95%</i></span></div></div></div>`:''}
   ${amStep===0?`<button class="btn gogo amgo" id="amgo">▶ ${lang==='es'?'Ver cómo crece el mapa':'Watch the map grow'}</button>`:''}
   ${done?`<button class="btn d amre" id="amre">↻ ${lang==='es'?'Ver otra vez':'Watch again'}</button>`:''}</div></div>`;
  const svgEl=$('#amsvg');for(let s=0;s<6;s++)if(s<amStep)svgEl.classList.add('on'+s);

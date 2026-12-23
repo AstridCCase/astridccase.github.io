@@ -28,7 +28,7 @@ function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?
  return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
 const VA=new Audio();VA.preload='auto';
 VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;updVO()};
-const PENDING=new Set(['title','gaps','map1','dice','o3','end']);
+const PENDING=new Set(['title','dice','o3','end']);
 function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{VO.speaking=false;updVO();if(done)done()};
  VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
 function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
