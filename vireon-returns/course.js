@@ -128,12 +128,12 @@ function answerDice(i){
  const d=ST.dice,c=TXT.cases[d.cur];if(d.lock)return;clearInterval(timerId);d.tries++;
  const btns=scr().querySelectorAll('.opt');
  if(i===c.a){btns[i].classList.add('good');d.res[d.cur]=d.tries===1?true:true;d.lock=true;btns.forEach(b=>b.disabled=true);
-  fb('ok',L(TXT.correct),L(c.f[i])+' <b>How to confirm it:</b> '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()});return}
+  fb('ok',L(TXT.correct),L(c.f[i])+' <b>Next: how would you confirm it?</b>',L(TXT.cont),()=>askConfirm(c));return}
  if(i>=0)btns[i].classList.add('bad');
  const msg=i<0?L(TXT.timeup):L(c.f[i]);
  if(d.tries<2){btns.forEach(b=>b.disabled=true);fb('no',i<0?L(TXT.timeup):L(TXT.incorrect),msg,L(TXT.again),()=>{btns.forEach((b,k)=>{if(!b.classList.contains('bad'))b.disabled=false});startTimer()})}
  else{d.res[d.cur]=false;d.lock=true;btns.forEach(b=>b.disabled=true);btns[c.a].classList.add('good');
-  fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(c.f[c.a])+' <b>How to confirm it:</b> '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})}
+  fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(c.f[c.a])+' <b>Next: how would you confirm it?</b>',L(TXT.cont),()=>askConfirm(c))}
 }
 /* 6 & 8 WRONG vs RIGHT + REMEMBER */
 function wr(t,w,wy,r,ry,list,nx,tag){
@@ -152,7 +152,7 @@ R.o3=()=>{
  scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
  <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> knowing where the problem starts is only half the job. If each area works on its own and nobody sees the status of the others, the returns come back. Here you practice building a team plan that actually works, with a weekly check so the team can adjust.'}</div>
+ <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> knowing where the problem starts is only half the job. <b>The case:</b> Vendor B\'s fragile items break inside boxes that arrive intact, and returns are at 11%. Four people see it differently. Your job is to build <b>one plan the whole team can work from</b>, with a weekly check so the team can adjust.'}</div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
   <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.jpg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
@@ -215,3 +215,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;closePop();const f=$('.fb');if(f)f.remove();if(SCREENS[cur]==='dice'){clearInterval(timerId)}render()});
  render();
 });
+
+/* dice step 2: choose how to confirm the likely cause */
+function askConfirm(c){const d=ST.dice;
+ const opts=[{t:L(c.v),ok:true},{t:'Ask the vendor if everything is fine, and close the case if they say yes.',ok:false},{t:"Wait for next quarter's scorecard to see if the number changes.",ok:false}];
+ const order=[[0,1,2],[1,0,2],[2,1,0],[1,2,0]][d.cur%4];
+ const rb=document.getElementById('roll');if(rb){rb.disabled=true;rb.classList.remove('gogo')}const box=scr().querySelector('.opts');const tm=scr().querySelector('.timer');if(tm)tm.remove();
+ box.innerHTML='<div class="cq"><b>Step 2:</b> How would you confirm it before the team acts?</div>'+order.map(k=>`<button class="opt cf" data-k="${k}"><span class="n">${"ABC"[order.indexOf(k)]}</span>${opts[k].t}</button>`).join('');
+ box.querySelectorAll('.cf').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=opts[k].ok;box.querySelectorAll('.cf').forEach(x=>x.disabled=true);
+  b.classList.add(ok?'good':'bad');if(!ok)box.querySelector('.cf[data-k="0"]').classList.add('good');
+  fb(ok?'ok':'no',ok?L(TXT.correct):L(TXT.incorrect),ok?'Yes. Gather evidence and talk to the people involved before the team decides on a fix.':'That is not evidence. A yes from the vendor, or waiting a quarter, does not confirm anything. The right way: '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})});
+}

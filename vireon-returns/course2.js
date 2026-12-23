@@ -93,7 +93,7 @@ R.o1=()=>{
  const mv=e=>{const r=board.getBoundingClientRect(),k=sc();lx=Math.max(0,Math.min(board.offsetWidth,(e.clientX-r.left)/k));ly=Math.max(0,Math.min(board.offsetHeight,(e.clientY-r.top)/k));place()};
  board.onpointerdown=e=>{drag=true;board.setPointerCapture(e.pointerId);mv(e)};board.onpointermove=mv;board.onpointerup=()=>{drag=false};
  scr().querySelectorAll('.qmark').forEach((q,ii)=>q.onclick=ev=>{ev.stopPropagation();const i=+q.dataset.i;lx=CLUES[i].x;ly=CLUES[i].y;place()});
- scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{s.e.add(+e.dataset.e);R.o1();refreshNext()});
+ scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{const had=s.e.size;s.e.add(+e.dataset.e);R.o1();refreshNext();if(had<2&&s.e.size===2)fb('ok','Remember this','A green SLA only measures timing. Look for the hidden signals: the return rate, the top return reason, records with no reason code and complaints. They show you <b>where to look</b>. They do not tell you the cause yet.',L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()})});
 };
 
 /* DICE: big die, same format */
