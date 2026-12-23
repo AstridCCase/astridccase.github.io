@@ -47,6 +47,7 @@ R.gaps=()=>{
   <div class="amcap" id="amcap">${amStep?L(AMT.steps[Math.min(amStep,6)-1]):''}</div>
   ${amStep===0?`<div class="amintro"><img src="img/truck.jpg" alt=""><div class="aitext"><small>WHY ARE YOU HERE?</small><b>Three numbers are below target</b><div class="aik"><span><em>68%</em>On-time delivery<i>target 90%</i></span><span><em>12%</em>Error rate<i>target under 5%</i></span><span><em>74%</em>Compliance<i>target 95%</i></span></div></div></div>`:''}
   ${amStep===0?`<button class="btn gogo amgo" id="amgo">▶ ${lang==='es'?'Ver cómo crece el mapa':'Watch the map grow'}</button>`:''}
+  ${done?`<div class="amnext fade"><b>Next: you make the decisions.</b> In the next sections you will face real vendor cases. Use this map to decide: look behind the number, confirm it with evidence, and fix it as a team. Pay attention.</div>`:''}
   ${done?`<button class="btn d amre" id="amre">↻ ${lang==='es'?'Ver otra vez':'Watch again'}</button>`:''}</div></div>`;
  const svgEl=$('#amsvg');for(let s=0;s<6;s++)if(s<amStep)svgEl.classList.add('on'+s);
  if(amStep===6)ST.gaps=new Set([0,1,2]);
@@ -62,3 +63,52 @@ R.gaps=()=>{
 };
 NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used action mapping. Press Watch the map grow, and follow it step by step.",
  es:"¿Por qué estás aquí? Nuestros números están debajo de la meta. Las entregas a tiempo están en sesenta y ocho por ciento, la tasa de error en doce por ciento y el cumplimiento en setenta y cuatro por ciento. Para decidir qué enseñar en este curso usamos el mapeo de acciones de Cathy Moore. Presiona Ver cómo crece el mapa y síguelo paso a paso."};
+
+/* After the map: case scenario. Learners do the math behind the goal (deduction) and find the pattern across vendors (induction). */
+const CQ=[
+ {k:'Step 1 · Calculate', q:'What is Vendor B\'s return rate last month?',
+  tool:'<b>Rule:</b> return rate = items returned ÷ items shipped × 100',
+  o:['2.2%','11%','22%','97%'],a:1,
+  hint:'Divide the returned items by the shipped items: 220 ÷ 2,000. Then multiply by 100.',
+  why:'220 ÷ 2,000 = 0.11, and 0.11 × 100 = <b>11%</b>. The 97% is the SLA: it measures timing, not returns.'},
+ {k:'Step 2 · Calculate', q:'The goal is a return rate <b>under 5%</b>. With 2,000 items a month, what is the <b>most</b> returns Vendor B can have?',
+  tool:'<b>Rule:</b> 5% of 2,000 = 2,000 × 0.05. "Under 5%" means less than that number.',
+  o:['50','99','100','110'],a:1,
+  hint:'First find 5% of 2,000. "Under 5%" means you must stay below that number.',
+  why:'2,000 × 0.05 = 100. Under 5% means fewer than 100, so the most is <b>99 returns</b> a month.'},
+ {k:'Step 3 · Calculate', q:'Vendor B has 220 returns today. How many <b>fewer</b> returns a month does the team need to reach the goal?',
+  tool:'<b>Rule:</b> the gap = returns today − the most returns allowed',
+  o:['99','110','121','220'],a:2,
+  hint:'Take today\'s returns and subtract the most returns allowed from step 2.',
+  why:'220 − 99 = <b>121 fewer returns</b> a month. That is the size of the problem the team has to solve, and no SLA report shows it.'},
+ {k:'Step 4 · Find the pattern', q:'Look at all three vendors. What pattern do you see?',
+  tool:'<table class="ctab"><tr><th>Vendor</th><th>SLA on time</th><th>Return rate</th></tr><tr><td>A</td><td class="g">98%</td><td class="r">10%</td></tr><tr><td>B</td><td class="g">97%</td><td class="r">11%</td></tr><tr><td>C</td><td class="g">99%</td><td class="r">9%</td></tr></table>',
+  o:['A high SLA means few returns.','SLA and returns don\'t move together: a green SLA can hide a high return rate.','A vendor with a 99% SLA never has problems.','Returns depend only on Customer Service.'],a:1,
+  hint:'Compare the two columns. Do the vendors with the best SLA have the fewest returns?',
+  why:'All three vendors are green on the SLA, and all three are far above the 5% goal. From these cases you can build a rule: <b>a green SLA does not tell you the return rate. Always check it.</b>'}
+];
+const _gapsR=R.gaps;
+R.gaps=function(){_gapsR();calcPost()};
+function calcPost(){if(amStep<6)return;const c=ST.calc||(ST.calc={started:false,i:0,tries:0,done:false,ok:[]});
+ const w=document.querySelector('.amwrap');if(!w)return;
+ if(!c.started){const n=document.querySelector('.amnext');
+  if(n)n.innerHTML='<b>Next: a case scenario.</b> Use this map to do the math behind the goal. Pay attention to the numbers.<br><button class="btn gogo" id="calcgo">Start the case ▶</button>';const cp=$('#amcap');if(cp)cp.style.display='none';
+  const g=$('#calcgo');if(g)g.onclick=()=>{c.started=true;R.gaps()};return}
+ const q=CQ[Math.min(c.i,CQ.length-1)];
+ const hw=document.querySelector('.pad .how');if(hw)hw.innerHTML='<b>How to do it:</b> Read the case on the left. Answer each step in order, using the rule in the orange box. You have 2 tries per step.';const h2=document.querySelector('.pad .hdr h2');if(h2)h2.textContent='Why are you here? Case scenario: do the math';
+ w.innerHTML=`<div class="calc fade"><div class="cctx"><div class="dk">Case scenario · Vendor B</div><div class="cnum"><span><em>2,000</em>fragile items shipped last month</span><span><em>220</em>items returned</span><span class="gr"><em>97%</em>SLA on time · green</span></div>
+  <p class="small">The business goal from the map: <b>vendor returns under 5% in 90 days</b>. Before the team acts, you need to know how big the gap is.</p>
+  <div class="csteps">${CQ.map((x,i)=>`<i class="${c.ok[i]===true?'ok':c.ok[i]===false?'no':i===c.i&&!c.done?'cur':''}">${i+1}</i>`).join('')}</div></div>
+  <div class="cq2">${c.done?`<div class="cdone"><h3>Case complete</h3><p>You found the real size of the problem: an <b>11%</b> return rate, a limit of <b>99</b> returns a month, and a gap of <b>121</b> returns, all hidden behind a green SLA.</p><p>In the next sections you will use this logic to decide where to look, how to confirm it, and how to fix it as a team.</p><button class="btn d" id="calcmap">↻ See the map again</button></div>`
+  :`<div class="tag n">${q.k} · ${c.i+1} of ${CQ.length}</div><h3>${q.q}</h3><div class="ctool">${q.tool}</div>
+  <div class="dopts">${q.o.map((o,i)=>`<button class="opt dopt cqo" data-i="${i}"><span class="n">${'ABCD'[i]}</span>${o}</button>`).join('')}</div>`}</div></div>`;
+ const m=$('#calcmap');if(m)m.onclick=()=>{c.started=false;R.gaps()};
+ w.querySelectorAll('.cqo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.a;w.querySelectorAll('.cqo').forEach(x=>x.disabled=true);
+  b.classList.add(ok?'good':'bad');c.tries++;
+  const nextQ=()=>{c.i++;c.tries=0;if(c.i>=CQ.length){c.done=true;refreshNext();R.gaps();
+     fb('ok','Remember this','Do the math behind the goal. <b>Return rate = returned ÷ shipped.</b> Compare it with the target to see the size of the gap. When several vendors are green on the SLA but high on returns, the rule is clear: a green number can hide the real problem.'+learned('gaps'),L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()})}else R.gaps()};
+  if(ok){c.ok[c.i]=c.tries===1;fb('ok',L(TXT.correct),q.why,L(TXT.cont),nextQ)}
+  else if(c.tries<2){fb('no',L(TXT.incorrect),'<b>Hint:</b> '+q.hint,L(TXT.again),()=>{w.querySelectorAll('.cqo').forEach(x=>{if(!x.classList.contains('bad'))x.disabled=false})})}
+  else{c.ok[c.i]=false;w.querySelectorAll('.cqo')[q.a].classList.add('good');fb('no',L(TXT.sorry),q.why,L(TXT.cont),nextQ)}
+ });
+}

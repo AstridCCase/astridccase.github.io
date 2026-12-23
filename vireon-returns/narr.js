@@ -85,6 +85,7 @@ function showCase(){pop('A real case: green reports, red reality',
 '<p class="refi" style="font-size:14px;color:#33403d"><b>Mattel, 2007.</b> In August and September 2007, Mattel recalled more than 20 million toys. Most of the recalled toys had a magnet design problem. The other part of the recall was lead paint, and that part is a supplier story: Mattel\'s supplier subcontracted the painting, and the subcontractor used paint from a supplier that was not authorized, instead of the approved paint.</p>'+
 '<p class="refi" style="font-size:14px;color:#33403d"><b>Why it matters here:</b> the reports looked fine, but the spec was not checked where the work was actually done. Afterwards, safety checks were strengthened at the supplier and subcontractor level. It is the same pattern as Vendor B in this course: a green report, a spec nobody verified, and a problem that shows up later as returns.</p>'+
 '<p class="refi" style="font-size:14px;color:#33403d"><b>The name for it:</b> the "watermelon effect." Service reports are green on the outside, but the real service, and the experience of the people who receive it, is red on the inside.</p>'+
+'<div class="cnotes"><b>After you read it, take notes and bring them to the online meeting:</b><ol><li>What looked fine in the reports?</li><li>What was not checked, and where was the work really done?</li><li>Which of your vendors could have the same risk, and what would you check first?</li></ol></div>'+
 '<p class="refi"><a href="https://www.gsb.stanford.edu/faculty-research/case-studies/unsafe-children-mattels-toy-recalls-supply-chain-management" target="_blank">Read the Stanford case study</a> · <a href="https://www.computerweekly.com/opinion/Watermelon-SLAs-making-sense-of-green-and-red-alerts" target="_blank">Read about watermelon SLAs</a></p>')}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rcase,.rcase')){e.preventDefault();showCase()}});
 
@@ -100,3 +101,12 @@ function chSetup(k){chList=[];const spec=CH[k];if(!spec)return;
  spec.forEach(([sel,at])=>{scr().querySelectorAll(sel).forEach(el=>{if(at>0){el.classList.add('chw');chList.push([el,at])}})});VA.ontimeupdate=chTick}
 function chTick(){const t=VA.currentTime;chList.forEach(([el,at])=>{if(t>=at&&el.classList.contains('chw')){el.classList.remove('chw');el.classList.add('chin')}})}
 function chAll(){chList.forEach(([el])=>{el.classList.remove('chw')});chList=[];VA.ontimeupdate=null}
+
+/* Exit: thank-you screen for everyone, pass or not */
+document.addEventListener('click',e=>{if(e.target.id!=='exitc')return;stopClip();updVO();
+ const fn=ST.first||'';const pass=ST.quiz.done&&ST.quiz.score>=5;
+ const o=document.createElement('div');o.id='bye';o.innerHTML=`<div class="byebox"><div class="byek">VIREON ENERGY</div><h2>Thank you${fn?', '+fn:''}!</h2><p>${pass?'You completed <b>Reducing Returns Through Discovery Metrics</b>. Your certificate is saved in the LMS.':'Thank you for your time and your work. The course stays open in the LMS, and your manager will reach out to plan your next step.'}</p><p>Your next step: bring one real vendor case to your team\'s 30-day check-in.</p><p class="byes">You can close this window now.</p></div>`;
+ document.getElementById('stage').appendChild(o);
+ try{if(window.parent&&window.parent!==window)window.parent.postMessage({vireon:'exit',pass},'*')}catch(_){}
+ try{window.close()}catch(_){}
+});

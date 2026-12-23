@@ -10,7 +10,7 @@ const ST={t:new Set(),g:{tries:0,done:false,map:{},sel:null,res:null},
 let cur=0, timerId=null;
 const SCREENS=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'];
 const unlocked=()=>({
- title:true, game:ST.g.done, gaps:ST.gaps.size===3, o1:ST.o1.m.size===4&&!!(ST.o1.d&&ST.o1.d.done),
+ title:true, game:ST.g.done, gaps:ST.gaps.size===3&&!!(ST.calc&&ST.calc.done), o1:ST.o1.m.size===4&&!!(ST.o1.d&&ST.o1.d.done),
  dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done&&(ST.quiz.score>=5||ST.quiz.att>=2), end:true})[SCREENS[cur]];
 function how(t){return `<div class="how"><b>${L(TXT.howto)}</b> ${t}</div>`}
 function remind(){return `<div class="remind" onclick="openJA()">${L(TXT.remindJA)} ▸</div>`}
@@ -65,7 +65,7 @@ R.game=()=>{
   s.onclick=put;s.ondragover=e=>{e.preventDefault();s.classList.add('hot')};s.ondragleave=()=>s.classList.remove('hot');s.ondrop=e=>{e.preventDefault();put()}});
  $('#chk').onclick=()=>{
   g.res={};let all=true;TXT.roles.forEach((r,i)=>{g.res[r.id]=g.map[r.id]===i;if(!g.res[r.id])all=false});g.tries++;R.game();
-  if(all){g.done=true;fb('ok',L(TXT.correct),L(TXT.gOk),L(TXT.cont),refreshNext)}
+  if(all){g.done=true;fb('ok',L(TXT.correct),L(TXT.gOk)+learned('game'),L(TXT.cont),refreshNext)}
   else if(g.tries<2){fb('no',L(TXT.incorrect),L(TXT.gNo),L(TXT.again),()=>{for(const k in g.map)if(!g.res[k])delete g.map[k];g.res=null;R.game()})}
   else{fb('no',L(TXT.incorrect),L(TXT.sorry),L(TXT.cont),()=>{TXT.roles.forEach((r,i)=>g.map[r.id]=i);g.res=Object.fromEntries(TXT.roles.map(r=>[r.id,true]));g.done=true;R.game();refreshNext()})}
  };
@@ -168,10 +168,10 @@ R.o3=()=>{
  scr().querySelectorAll('.pill').forEach(p=>p.onclick=()=>{if(s.done)return;s[p.dataset.k]=+p.dataset.i;R.o3()});
  const sub=$('#sub');if(sub)sub.onclick=()=>{
   s.tries++;const ok=s.a===0&&s.o===0&&s.m===0;
-  if(ok){s.ok=true;s.done=true;R.o3();fb('ok',L(TXT.correct),L(TXT.o3ok),L(TXT.cont),refreshNext);return}
+  if(ok){s.ok=true;s.done=true;R.o3();fb('ok',L(TXT.correct),L(TXT.o3ok)+learned('o3'),L(TXT.cont),refreshNext);return}
   const why=[];if(s.a===1)why.push(L(TXT.o3bad.a1));if(s.a===2)why.push(L(TXT.o3bad.a2));if(s.o!==0)why.push(L(TXT.o3bad.own));if(s.m!==0)why.push(L(TXT.o3bad.met));
   if(s.tries<2)fb('no',L(TXT.incorrect),why.join(' '),L(TXT.again),()=>{});
-  else{s.a=0;s.o=0;s.m=0;s.ok=true;s.done=true;R.o3();fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(TXT.o3ok),L(TXT.cont),refreshNext)}
+  else{s.a=0;s.o=0;s.m=0;s.ok=true;s.done=true;R.o3();fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(TXT.o3ok)+learned('o3'),L(TXT.cont),refreshNext)}
  };
 };
 /* 9 QUIZ */
@@ -208,7 +208,7 @@ R.end=()=>{
   :''}
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
- <button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button> <button class="btn rcase" style="margin-top:8px">A real case</button></div>
+ <button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button> <button class="btn rcase" style="margin-top:8px">A real case</button> <button class="btn gogo" id="exitc" style="margin-top:8px">Exit the course ▶</button></div>
  <img src="img/haley.jpg" style="position:absolute;right:40px;top:24px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2)" alt="">`;
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };
@@ -232,5 +232,16 @@ function askConfirm(c){const d=ST.dice;
  box.innerHTML='<div class="cq"><b>Step 2:</b> How would you confirm it before the team acts?</div>'+order.map(k=>`<button class="opt cf" data-k="${k}"><span class="n">${"ABC"[order.indexOf(k)]}</span>${opts[k].t}</button>`).join('');
  box.querySelectorAll('.cf').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=opts[k].ok;box.querySelectorAll('.cf').forEach(x=>x.disabled=true);
   b.classList.add(ok?'good':'bad');if(!ok)box.querySelector('.cf[data-k="0"]').classList.add('good');
-  fb(ok?'ok':'no',ok?L(TXT.correct):L(TXT.incorrect),ok?'Yes. Gather evidence and talk to the people involved before the team decides on a fix.':'That is not evidence. A yes from the vendor, or waiting a quarter, does not confirm anything. The right way: '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})});
+  fb(ok?'ok':'no',ok?L(TXT.correct):L(TXT.incorrect),ok?'Yes. Gather evidence and talk to the people involved before the team decides on a fix.':'That is not evidence. A yes from the vendor, or waiting a quarter, does not confirm anything. The right way: '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext();if(Object.keys(d.res).length===4)setTimeout(()=>learnFb('dice'),300)})});
 }
+
+/* "In this section you learned" summaries */
+const LEARN={
+ game:['Warm-up','what each of the 4 roles (vendor, sourcing manager, regional manager, customer) is responsible for, so the team knows who does what before solving a case'],
+ gaps:['Why you are here','the business goal (vendor returns under 5% in 90 days), the three actions that reach it, and how to do the math behind the goal: return rate, the limit and the gap'],
+ o1:['Objective 1: Identify the warning signs','that a green SLA only measures timing, which hidden signals to look for (return rate, top reasons, records with no reason code, complaints), and to look behind the number before you decide'],
+ dice:['Objective 2: Select where to investigate and how to confirm it','to use the data to choose where the problem most likely starts, and to confirm it with evidence (sample returns, the onboarding file, the contract) before the team acts'],
+ o3:['Objective 3: Plan a team fix','to build one plan with a fix at the source, the whole team on one shared tracker with a clear lead, and one metric you check every week']
+};
+function learned(k){const x=LEARN[k];return `<br><span class="learn"><b>In this section you learned</b> (${x[0]}): ${x[1]}.</span>`}
+function learnFb(k,cb){const x=LEARN[k];fb('ok','Section complete',`<b>In this section you learned</b> (${x[0]}): ${x[1]}.`,L(TXT.cont),cb||(()=>{const f=document.querySelector('.fb');if(f)f.remove()}))}

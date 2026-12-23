@@ -137,7 +137,7 @@ function decWire(){const d=ST.o1.d;if(!d)return;
   if(o.ok||d.tries>=2){d.done=true}
   R.o1();refreshNext();
   if(d.done){const right=o.ok;setTimeout(()=>fb(right?'ok':'no',right?L(TXT.correct):L(TXT.sorry),
-   (right?'':'The right move was to look behind the 98% before deciding. ')+'<b>Remember this:</b> the green target is not the whole story. Behind a good number, problems can creep up that nobody sees: returns, reasons, missing records and complaints. Don\'t trust one number. Look behind it, then decide.',
+   (right?'':'The right move was to look behind the 98% before deciding. ')+'<b>Remember this:</b> the green target is not the whole story. Behind a good number, problems can creep up that nobody sees: returns, reasons, missing records and complaints. Don\'t trust one number. Look behind it, then decide.'+learned('o1'),
    L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()}),2200)}
  });
  const ag=$('#dagain');if(ag)ag.onclick=()=>{d.last=null;R.o1()};
