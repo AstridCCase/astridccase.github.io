@@ -31,7 +31,7 @@ function go(i){clearInterval(timerId);cur=i;closePop();render();}
 function render(){chrome();R[SCREENS[cur]]();}
 function pop(h,b){closePop();const d=document.createElement('div');d.className='pop';d.id='pop';d.innerHTML=`<div class="box fade"><button class="x" onclick="closePop()">×</button><h3>${h}</h3>${b}</div>`;d.onclick=e=>{if(e.target===d)closePop()};$('#stage').appendChild(d)}
 function closePop(){const p=$('#pop');if(p)p.remove()}
-function fb(kind,title,text,btn,cb){const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
+function fb(kind,title,text,btn,cb){if(ST.name&&(title===L(TXT.correct)||title===L(TXT.incorrect)))title=title+', '+ST.name;const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
 function openJA(){
  const b=`<div class="ja"><ol style="list-style:none;margin-left:0">${TXT.jaSteps.map((s,i)=>`<li><span class="num">${i+1}</span>${L(s)}</li>`).join('')}</ol>
  <table><tr><th>${L(TXT.jaTh[0])}</th><th>${L(TXT.jaTh[1])}</th></tr>${TXT.jaRows.map(r=>`<tr><td>${L(r[0])}</td><td><b>${L(r[1])}</b></td></tr>`).join('')}</table></div>`;
@@ -191,9 +191,9 @@ R.quiz=()=>{
 R.end=()=>{
  const q=ST.quiz,pass=q.done&&q.score>=5;
  scr().innerHTML=`<div class="pad fade" style="padding-top:18px">
- ${pass?`<div class="cert"><div class="small" style="letter-spacing:3px;font-weight:800">VIREON ENERGY</div><h2>${L(TXT.certT)}</h2><div class="nm" id="nm">${ST.name||'&nbsp;'}</div><p>${L(TXT.certB)}</p>
+ ${pass?`<div class="cert"><div class="small" style="letter-spacing:3px;font-weight:800">VIREON ENERGY</div><h2>${L(TXT.certT)}</h2><div class="nm" id="nm">${ST.name||(lang==='es'?'Participante':'Learner')}</div><p>${L(TXT.certB)}</p>
   <p class="small" style="margin-top:6px">${L(TXT.qt)}: <b class="blink" style="color:#3f8f3a">${q.score}/6</b></p></div>
-  <div style="text-align:center;margin-top:10px"><input id="nmi" placeholder="${L(TXT.yourName)}" value="${ST.name}"></div>`
+`
   :`<div class="res"><div class="score no">${q.score} / 6</div><p>${L(TXT.noComp)}</p><button class="btn gogo" style="margin-top:12px" onclick="go(8)">${L(TXT.retry)}</button></div>`}
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>

@@ -1,10 +1,10 @@
 /* v2 screens: pastel scene, gauges, discovery lens, big dice */
-function sceneBg(extra='',ph='truck'){return `<div class="bg ph" style="background-image:url(img/${ph}.jpg)"><div class="veil"></div>${extra}</div>`}
+function sceneBg(){return `<div class="bg plain"></div>`}
 const trucks=()=>`<div class="truck t1">${TRUCK('#5fae8f')}</div><div class="truck t2">${TRUCK('#7d9bd6')}</div>`;
 
 /* TITLE */
 R.title=()=>{
- scr().innerHTML=`<div class="bg ph" style="background-image:url(img/warehouse.jpg)"><div class="veil"></div></div><img class="thero fade" src="img/team.jpg" alt="">
+ scr().innerHTML=`<div class="bg plain"></div><img class="thero fade" src="img/team.jpg" alt="">
  <div class="tcard fade">
   <div class="tkick">VIREON ENERGY</div>
   <h1 class="ttl1">${L(TXT.course)}</h1>
@@ -14,8 +14,20 @@ R.title=()=>{
  </div>
  <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.jpg" alt=""></div>`;
  scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
- $('#st').onclick=()=>go(1);
+  $('#st').onclick=askName;
 };
+function askName(){
+ const es=lang==='es';
+ pop(es?'Antes de empezar':'Before you start',`<p>${es?'Para recibir tu certificado necesitas:':'To earn your certificate you need to:'}</p>
+ <ol><li>${es?'Completar las 10 pantallas en orden.':'Complete all 10 screens in order.'}</li><li>${es?'Terminar cada actividad (Siguiente se desbloquea al terminar).':'Finish every activity (Next unlocks when you do).'}</li><li>${es?'Obtener 80% o más en la evaluación final (5 de 6).':'Score 80% or more on the final check (5 of 6).'}</li></ol>
+ <p style="margin-top:8px">${es?'Consejo: revisa la guía rápida antes de responder.':'Tip: review the job aid before you answer.'}</p>
+ <p style="margin-top:12px"><b>${es?'¿Cómo te llamas?':'What is your name?'}</b></p>
+ <div style="display:flex;gap:10px;margin-top:6px"><input id="nmIn" maxlength="40" value="${ST.name||''}" placeholder="${es?'Tu nombre':'Your name'}" style="flex:1;font-size:18px;padding:10px 12px;border:2px solid #c9c5b8;border-radius:10px"><button class="btn gogo" id="nmGo">${es?'Continuar':'Continue'} ▶</button></div>
+ <p class="small" id="nmErr" style="margin-top:6px"></p>`);
+ const go1=()=>{const v=$('#nmIn').value.trim();if(!v){$('#nmErr').textContent=es?'Escribe tu nombre para continuar.':'Type your name to continue.';return}
+  ST.name=v.replace(/[<>&"]/g,'');closePop();go(1);setTimeout(()=>fb('info',(es?'¡Hola, ':'Hi, ')+ST.name+'!',es?'Este nombre aparecerá en tu certificado. ¡Vamos!':'This is the name on your certificate. Let\'s go!',L(TXT.cont),()=>{}),300)};
+ $('#nmGo').onclick=go1;$('#nmIn').onkeydown=e=>{if(e.key==='Enter')go1()};setTimeout(()=>$('#nmIn').focus(),50);
+}
 
 /* GAPS: gauges */
 const GAUGES=[
@@ -87,10 +99,10 @@ R.dice=()=>{
   <button class="btn ${c&&!d.lock?'':'gogo'} rollbig" id="roll" ${(c&&!d.lock)||solved===4||d.rolling?'disabled':''}>${solved?L(TXT.rollAgain):L(TXT.roll)}</button>
   <div class="chips">${TXT.cases.map((_,i)=>`<span class="${d.res[i]===true?'ok':d.res[i]===false?'no':''}">${i+1}</span>`).join('')}</div>
   ${solved===4?`<div class="tag g blink" style="margin-top:8px">${L(TXT.allCases)}</div>`:''}</div>
- <div class="case2">${c?`<div class="cpanel slidein"><div class="tag" style="margin-bottom:6px">${L(TXT.rolled)} ${d.cur+1}</div><h3>${L(c.t)}</h3><div class="cb">${L(c.c)}</div>
+ <div class="case2">${c?`<div class="cpanel slidein"><img class="cimg" src="img/case${d.cur+1}.jpg" alt=""><div class="tag" style="margin-bottom:6px">${L(TXT.rolled)} ${d.cur+1}</div><h3>${L(c.t)}</h3><div class="cb">${L(c.c)}</div>
   ${d.lock?'':'<div class="timer"><i id="tm"></i></div>'}
   <div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}" ${d.lock?'disabled':''}><span class="n">0${i+1}</span>${L(o)}</button>`).join('')}</div></div>`
-  :`<div class="cwait">${TXT.cases.map((k,i)=>`<div class="ctok ${i in d.res?'done':''}"><span>${i+1}</span>${L(k.t)}</div>`).join('')}<p>${lang==='es'?'Cada número es un caso real de proveedor.':'Each number is a real vendor case.'}</p></div>`}</div>`;
+  :`<div class="cwait">${TXT.cases.map((k,i)=>`<div class="ctok ${i in d.res?'done':''}" style="background-image:linear-gradient(90deg,#fff 45%,rgba(255,255,255,.2)),url(img/case${i+1}.jpg)"><span>${i+1}</span>${L(k.t)}</div>`).join('')}<p>${lang==='es'?'Cada número es un caso real de proveedor.':'Each number is a real vendor case.'}</p></div>`}</div>`;
  $('#roll').onclick=rollDice;
  scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerDice(+b.dataset.i));
  if(c&&!d.lock)startTimer();
