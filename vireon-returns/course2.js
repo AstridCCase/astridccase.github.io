@@ -1,0 +1,97 @@
+/* v2 screens: pastel scene, gauges, discovery lens, big dice */
+function sceneBg(extra=''){return `<div class="bg">${SCENE}${extra}</div>`}
+const trucks=()=>`<div class="truck t1">${TRUCK('#5fae8f')}</div><div class="truck t2">${TRUCK('#7d9bd6')}</div>`;
+
+/* TITLE */
+R.title=()=>{
+ scr().innerHTML=`${sceneBg(trucks())}
+ <div class="tcard fade">
+  <div class="tkick">VIREON ENERGY</div>
+  <h1 class="ttl1">${L(TXT.course)}</h1>
+  <p class="tsub">${lang==='es'?'Un curso de descubrimiento para gerentes de abastecimiento y regionales':'A discovery course for sourcing and regional managers'}</p>
+  <div class="tpills">${TXT.tcards.map((c,i)=>`<button class="tp ${ST.t.has(i)?'seen':''}" data-i="${i}"><span class="tn">${i+1}</span>${L(c.k)}</button>`).join('')}</div>
+  <button class="btn gogo" id="st">${L(TXT.start)}</button>
+ </div>
+ <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.svg" alt=""></div>`;
+ scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
+ $('#st').onclick=()=>go(1);
+};
+
+/* GAPS: gauges */
+const GAUGES=[
+ {n:TXT.bars[0].n,v:68,t:90,max:100,unit:'%',good:'up',m:{en:'22 points below target. Late parts slow every station build.',es:'22 puntos debajo de la meta. Las piezas tarde retrasan cada estación.'}},
+ {n:TXT.bars[1].n,v:12,t:5,max:25,unit:'%',good:'down',m:{en:'More than twice the target. Every error becomes a return.',es:'Más del doble de la meta. Cada error se vuelve una devolución.'}},
+ {n:TXT.bars[2].n,v:74,t:95,max:100,unit:'%',good:'up',m:{en:'21 points below target. Specs and contracts are not being followed.',es:'21 puntos debajo de la meta. No se siguen las especificaciones ni los contratos.'}}];
+function gaugeSVG(g,run){
+ const ang=v=>-90+180*Math.min(v,g.max)/g.max;
+ const pt=(v,r)=>{const a=(ang(v)-90)*Math.PI/180;return [110+r*Math.cos(a),120+r*Math.sin(a)]};
+ const [tx,ty]=pt(g.t,92),[tx2,ty2]=pt(g.t,70);
+ return `<svg viewBox="0 0 220 140" class="gsvg"><path d="M20 120 A90 90 0 0 1 200 120" fill="none" stroke="#ece7da" stroke-width="18" stroke-linecap="round"/>
+ <path d="M20 120 A90 90 0 0 1 200 120" fill="none" stroke="${run?'#f6b24a':'#ece7da'}" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${run?100*Math.min(g.v,g.max)/g.max:0} 100" style="transition:stroke-dasharray 1.4s ease"/>
+ <line x1="${tx2}" y1="${ty2}" x2="${tx}" y2="${ty}" stroke="#2f6f5e" stroke-width="5" stroke-linecap="round"/>
+ <g class="needle" style="transform:rotate(${run?ang(g.v):-90}deg)"><line x1="110" y1="120" x2="110" y2="44" stroke="#3b3f4a" stroke-width="5" stroke-linecap="round"/></g><circle cx="110" cy="120" r="9" fill="#3b3f4a"/></svg>`;
+}
+R.gaps=()=>{
+ const done=ST.gaps.size===3;
+ scr().innerHTML=`${sceneBg()}<div class="pad fade">
+ <div class="hdr"><h2>${L(TXT.gapTitle)}</h2></div>
+ ${how(lang==='es'?'Presiona <b>Revisar</b> en cada medidor para ver el número real frente a la meta. Revisa los 3 para desbloquear Siguiente.':'Press <b>Run check</b> on each gauge to see the real number against the target. Run all 3 to unlock Next.')}
+ <div class="gauges">${GAUGES.map((g,i)=>{const run=ST.gaps.has(i);return `<div class="gauge ${run?'run':''}">
+  <div class="gk">${L(g.n)}</div>${gaugeSVG(g,run)}
+  <div class="gv ${run?'blink':''}">${run?g.v+g.unit:'?'}</div><div class="gt">${lang==='es'?'Meta':'Target'}: ${g.good==='down'?(lang==='es'?'menos de ':'under '):''}${g.t}${g.unit}</div>
+  ${run?`<p class="gm fade">${L(g.m)}</p>`:`<button class="btn gogo gbtn" data-i="${i}">${lang==='es'?'Revisar':'Run check'}</button>`}</div>`}).join('')}</div>
+ ${done?`<div class="gnotes fade"><div><b>${lang==='es'?'Lo que encontramos':'What we found'}</b>${lang==='es'?'Con el modelo BEM y grupos focales: los problemas no se reportan y los registros de devolución están incompletos o mal capturados. Se reacciona al síntoma, no a la causa.':'With the BEM model and focus groups: issues go unreported and return records are incomplete or entered incorrectly. People react to the symptom, not the cause.'}</div>
+ <div><b>${lang==='es'?'Después del curso':'After this course'}</b>${lang==='es'?'Discusión en línea en el LMS y reuniones de seguimiento con las partes interesadas para cerrar cada brecha.':'Online discussion in the LMS and check-in meetings with stakeholders to close every gap.'}</div></div>`:''}
+ </div>`;
+ scr().querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{ST.gaps.add(+b.dataset.i);R.gaps();refreshNext()});
+};
+
+/* OBJ 1: discovery lens */
+const CLUES=[{x:150,y:110},{x:430,y:95},{x:560,y:200},{x:250,y:220}];
+R.o1=()=>{
+ const s=ST.o1;const all=s.m.size===4;
+ scr().innerHTML=`${sceneBg()}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${lang==='es'?'La lupa del descubrimiento':'The discovery lens'}</h2></div>
+ <div class="obj"><span>${L(TXT.o1p)}</span><span>${L(TXT.o1o)}</span></div>
+ ${how(lang==='es'?'Arrastra la <b>lupa</b> sobre el tablero del Proveedor A. Encuentra las 4 pistas escondidas debajo del verde. Luego presiona el Ejemplo y el Contraejemplo.':'Drag the <b>lens</b> over Vendor A\'s scorecard. Find the 4 clues hidden under the green. Then press the Example and the Non-example.')}
+ <div class="lenswrap ${all?'o1all':''}">
+  <div class="board" id="board">
+   <div class="surf"><div class="sh">${L(TXT.vendorA)}</div><div class="bigok">SLA 98%</div><div class="ok2">✓ ${lang==='es'?'En orden':'On track'}</div>
+    <div class="fakerows"><i></i><i></i><i></i></div></div>
+   <div class="hid" id="hid"><div class="sh">${L(TXT.vendorA)} · ${lang==='es'?'datos de descubrimiento':'discovery data'}</div>
+    ${TXT.mets.map((m,i)=>`<div class="clue ${s.m.has(i)?'got':''}" style="left:${CLUES[i].x-80}px;top:${CLUES[i].y-38}px"><div class="ck">${L(m.k)}</div><div class="cv ${m.c}">${m.v}</div><div class="cs">${L(m.s)}</div></div>`).join('')}</div>
+   <div class="lens" id="lens"><span></span></div>
+  </div>
+  <div class="found"><div class="fh">${lang==='es'?'Pistas encontradas':'Clues found'} <b>${s.m.size}/4</b></div>
+   ${TXT.mets.map((m,i)=>`<div class="fi ${s.m.has(i)?'on fade':''}">${s.m.has(i)?`<b>${L(m.k)} · ${m.v}</b><br>${L(m.r)}`:'<span>?</span>'}</div>`).join('')}</div>
+ </div>
+ ${all?`<div class="exs fade"><div class="ex y ${s.e.has(0)?'':'closed'}" data-e="0" data-hint="${L(TXT.exHint)}"><h3>${L(TXT.ex)}</h3><p>${L(TXT.exT)}<br><b>${L(TXT.exWhy)}</b></p></div>
+ <div class="ex n ${s.e.has(1)?'':'closed'}" data-e="1" data-hint="${L(TXT.exHint)}" style="background:#5a6b85"><h3>${L(TXT.nex)}</h3><p>${L(TXT.nexT)}<br><b>${L(TXT.nexWhy)}</b></p></div></div>`:''}
+ </div>`;
+ const board=$('#board'),hid=$('#hid'),lens=$('#lens');
+ let lx=s.lx??80,ly=s.ly??80;const R0=78;
+ const place=()=>{lens.style.left=(lx-R0)+'px';lens.style.top=(ly-R0)+'px';hid.style.clipPath=`circle(${R0-4}px at ${lx}px ${ly}px)`;
+  CLUES.forEach((c,i)=>{if(!s.m.has(i)&&Math.hypot(c.x-lx,c.y-ly)<46){s.m.add(i);s.lx=lx;s.ly=ly;R.o1();refreshNext()}})};
+ place();
+ let drag=false;const sc=()=>board.getBoundingClientRect().width/board.offsetWidth;
+ const mv=e=>{if(!drag)return;const r=board.getBoundingClientRect(),k=sc();lx=Math.max(0,Math.min(board.offsetWidth,(e.clientX-r.left)/k));ly=Math.max(0,Math.min(board.offsetHeight,(e.clientY-r.top)/k));place()};
+ board.onpointerdown=e=>{drag=true;board.setPointerCapture(e.pointerId);mv(e)};board.onpointermove=mv;board.onpointerup=()=>{drag=false};
+ scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{s.e.add(+e.dataset.e);R.o1();refreshNext()});
+};
+
+/* DICE: big die, same format */
+R.dice=()=>{
+ const d=ST.dice;const c=d.cur!=null?TXT.cases[d.cur]:null;const solved=Object.keys(d.res).length;
+ scr().innerHTML=`${sceneBg()}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o2)}</span><h2>${L(TXT.o2t)}</h2></div>
+ <div class="obj"><span>${L(TXT.o2o)}</span></div>${how(L(TXT.o2how))}</div>
+ <div class="table2"><div class="felt">${cubeHTML()}</div>
+  <button class="btn ${c&&!d.lock?'':'gogo'} rollbig" id="roll" ${(c&&!d.lock)||solved===4||d.rolling?'disabled':''}>${solved?L(TXT.rollAgain):L(TXT.roll)}</button>
+  <div class="chips">${TXT.cases.map((_,i)=>`<span class="${d.res[i]===true?'ok':d.res[i]===false?'no':''}">${i+1}</span>`).join('')}</div>
+  ${solved===4?`<div class="tag g blink" style="margin-top:8px">${L(TXT.allCases)}</div>`:''}</div>
+ <div class="case2">${c?`<div class="cpanel slidein"><div class="tag" style="margin-bottom:6px">${L(TXT.rolled)} ${d.cur+1}</div><h3>${L(c.t)}</h3><div class="cb">${L(c.c)}</div>
+  ${d.lock?'':'<div class="timer"><i id="tm"></i></div>'}
+  <div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}" ${d.lock?'disabled':''}><span class="n">0${i+1}</span>${L(o)}</button>`).join('')}</div></div>`
+  :`<div class="cwait">${TXT.cases.map((k,i)=>`<div class="ctok ${i in d.res?'done':''}"><span>${i+1}</span>${L(k.t)}</div>`).join('')}<p>${lang==='es'?'Cada número es un caso real de proveedor.':'Each number is a real vendor case.'}</p></div>`}</div>`;
+ $('#roll').onclick=rollDice;
+ scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerDice(+b.dataset.i));
+ if(c&&!d.lock)startTimer();
+};
