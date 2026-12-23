@@ -32,7 +32,7 @@ function playClip(name,done){try{VA.pause()}catch(e){}VA.onended=()=>{VO.speakin
  VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
 function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
 function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k)}
-function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);const nx=document.getElementById('nx');if(nx){nx.classList.toggle('vlock',VO.speaking);if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}}
+function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);document.querySelectorAll('#nx,#st,#nmStart').forEach(x=>x.classList.toggle('vlock',VO.speaking));if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}
  document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
  document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
  const tr=document.getElementById('trn');if(tr){tr.hidden=!VO.open;tr.querySelector('p').textContent=narrText()}}
@@ -54,7 +54,9 @@ document.addEventListener('pointerdown',()=>{if(!VO_ready){VO_ready=true;speak()
 const _render=render;render=function(){_render();updVO();if(VO_ready)speak()};
 window.addEventListener('DOMContentLoaded',setupVO);
 
-document.addEventListener('click',e=>{const nx=e.target.closest&&e.target.closest('#nx');if(!nx||!VO.speaking)return;
- e.stopImmediatePropagation();e.preventDefault();let m=document.getElementById('vwait');
+function showWait(){let m=document.getElementById('vwait');
  if(!m){m=document.createElement('div');m.id='vwait';document.getElementById('stage').appendChild(m)}
- m.textContent='Please listen until the narration finishes. Then you can move on.';m.classList.remove('show');void m.offsetWidth;m.classList.add('show')},true);
+ m.textContent='Please listen until the narration finishes. Then you can move on.';m.classList.remove('show');void m.offsetWidth;m.classList.add('show')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nx,#st,#nmStart');if(!b||!VO.speaking)return;
+ e.stopImmediatePropagation();e.preventDefault();showWait()},true);
+(function(){const _go=go;go=function(i){if(VO.speaking&&i>cur){showWait();return}return _go(i)}})();

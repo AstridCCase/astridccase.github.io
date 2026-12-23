@@ -30,7 +30,7 @@ function askName(){
    <div style="font-family:Oswald;font-size:38px;color:#c27400;margin:10px 0 16px;border-bottom:2px solid #e4e0d2;padding-bottom:6px">${ST.name}</div>
    <div style="display:flex;gap:10px"><button class="btn d" id="nmEdit">${es?'Cambiar':'Change it'}</button><button class="btn gogo" id="nmStart">${es?'¡Vamos!':'Let\'s go!'} ▶</button></div>`);
   $('#nmEdit').onclick=askName;$('#nmStart').onclick=()=>{closePop();go(1)}};
- $('#nmGo').onclick=go1;$('#nmIn').onkeydown=e=>{if(e.key==='Enter')go1()};setTimeout(()=>$('#nmIn').focus(),50);
+ $('#nmGo').onclick=go1;$('#nmIn').onkeydown=e=>{if(e.key==='Enter')go1()};setTimeout(()=>{const f=$('#nmIn');if(f)f.focus()},50);
 }
 
 /* GAPS: gauges */
