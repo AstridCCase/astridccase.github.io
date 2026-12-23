@@ -43,8 +43,8 @@ R.title=()=>{
  <h1>${L(TXT.welcome)}</h1><div class="sub">${L(TXT.course)}</div>
  <div class="t-cards">${TXT.tcards.map((c,i)=>`<button class="${ST.t.has(i)?'seen':''}" data-i="${i}">${L(c.k)}<span>${L(TXT.press)}</span></button>`).join('')}</div>
  <div class="t-start"><button class="btn gogo" id="st">${L(TXT.start)}</button></div></div>
- <img class="t-haley fade" src="img/haley_hips.png" alt="">
- <div class="bubble b fade" style="right:300px;top:150px;width:300px">${L(TXT.haleyHi)}</div>`;
+ <img class="t-haley fade" src="img/haley.svg" alt="">
+ <div class="bubble l fade" style="right:330px;top:300px;width:300px">${L(TXT.haleyHi)}</div>`;
  scr().querySelectorAll('.t-cards button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
  $('#st').onclick=()=>go(1);
 };
@@ -53,9 +53,9 @@ R.game=()=>{
  const g=ST.g;
  scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag">${lang==='es'?'Calentamiento':'Warm-up'}</span><h2>${L(TXT.gTitle)}</h2></div>
  ${how(L(TXT.gHow))}
- <div class="descs">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}</div>
- <div class="roles" style="margin-top:14px">${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):(di!=null?'':'');
-  return `<div class="role"><div class="face"><img src="img/${r.img}.png" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
+ <div class="ggrid">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}
+ ${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):'';
+  return `<div class="role"><div class="face"><img src="img/${r.img}.svg" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
  <div style="text-align:center;margin-top:12px"><button class="btn d" id="chk" ${Object.keys(g.map).length<4||g.done?'disabled':''}>${L(TXT.check)}</button></div></div>`;
  scr().querySelectorAll('.desc').forEach(d=>{d.onclick=()=>{g.sel=+d.dataset.i;R.game()};d.ondragstart=e=>{g.sel=+d.dataset.i;e.dataTransfer.setData('text','x')}});
  scr().querySelectorAll('.slot').forEach(s=>{const put=()=>{if(g.done)return;const id=s.dataset.r;if(g.sel==null){if(g.map[id]!=null){delete g.map[id];g.res=null;R.game()}return}
@@ -108,7 +108,7 @@ R.dice=()=>{
  <div class="case">${c?`<div class="tag" style="margin-bottom:6px">${L(TXT.rolled)} ${d.cur+1}</div><h3 style="font-size:22px;color:#1e3b36;margin-bottom:6px">${L(c.t)}</h3><div class="cb">${L(c.c)}</div>
   ${d.lock?'':'<div class="timer"><i id="tm"></i></div>'}
   <div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}" ${d.lock?'disabled':''}><span class="n">0${i+1}</span>${L(o)}</button>`).join('')}</div>`
-  :`<img src="img/haley_hands.png" style="height:300px;margin:20px 0 0 140px" alt=""><div class="bubble l" style="position:absolute;left:470px;top:40px;width:330px">${lang==='es'?'Cada número del dado es un caso real. ¿Listo? ¡Lanza el dado!':'Each number on the die is a real case. Ready? Roll the dice!'}</div>`}</div>`;
+  :`<img src="img/haley.svg" style="width:230px;margin:30px 0 0 120px" alt=""><div class="bubble l" style="position:absolute;left:390px;top:70px;width:340px">${lang==='es'?'Cada número del dado es un caso real. ¿Listo? ¡Lanza el dado!':'Each number on the die is a real case. Ready? Roll the dice!'}</div>`}</div>`;
  $('#roll').onclick=rollDice;
  scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerDice(+b.dataset.i));
  if(c&&!d.lock)startTimer();
@@ -152,7 +152,7 @@ R.o3=()=>{
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
-  <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.png" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
+  <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.svg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
   <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 5%':'Target: under 5%'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
  <div>
  ${s.v.size===4?`<div class="builder fade">
@@ -198,7 +198,7 @@ R.end=()=>{
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
  <p class="small" style="margin-top:8px">${L(TXT.noComp)}</p></div>
- <img src="img/haley_hands.png" style="position:absolute;right:20px;top:20px;height:150px" alt="">`;
+ <img src="img/haley.svg" style="position:absolute;right:40px;top:24px;width:130px" alt="">`;
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };
 /* boot */
