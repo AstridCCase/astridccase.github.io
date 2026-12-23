@@ -1,10 +1,10 @@
 /* v2 screens: pastel scene, gauges, discovery lens, big dice */
-function sceneBg(extra=''){return `<div class="bg">${SCENE}${extra}</div>`}
+function sceneBg(extra='',ph='truck'){return `<div class="bg ph" style="background-image:url(img/${ph}.jpg)"><div class="veil"></div>${extra}</div>`}
 const trucks=()=>`<div class="truck t1">${TRUCK('#5fae8f')}</div><div class="truck t2">${TRUCK('#7d9bd6')}</div>`;
 
 /* TITLE */
 R.title=()=>{
- scr().innerHTML=`${sceneBg(trucks())}
+ scr().innerHTML=`<div class="bg ph" style="background-image:url(img/warehouse.jpg)"><div class="veil"></div></div><img class="thero fade" src="img/team.jpg" alt="">
  <div class="tcard fade">
   <div class="tkick">VIREON ENERGY</div>
   <h1 class="ttl1">${L(TXT.course)}</h1>
@@ -12,7 +12,7 @@ R.title=()=>{
   <div class="tpills">${TXT.tcards.map((c,i)=>`<button class="tp ${ST.t.has(i)?'seen':''}" data-i="${i}"><span class="tn">${i+1}</span>${L(c.k)}</button>`).join('')}</div>
   <button class="btn gogo" id="st">${L(TXT.start)}</button>
  </div>
- <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.svg" alt=""></div>`;
+ <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.jpg" alt=""></div>`;
  scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
  $('#st').onclick=()=>go(1);
 };
@@ -33,7 +33,7 @@ function gaugeSVG(g,run){
 }
 R.gaps=()=>{
  const done=ST.gaps.size===3;
- scr().innerHTML=`${sceneBg()}<div class="pad fade">
+ scr().innerHTML=`${sceneBg('','truck')}<div class="pad fade">
  <div class="hdr"><h2>${L(TXT.gapTitle)}</h2></div>
  ${how(lang==='es'?'Presiona <b>Revisar</b> en cada medidor para ver el número real frente a la meta. Revisa los 3 para desbloquear Siguiente.':'Press <b>Run check</b> on each gauge to see the real number against the target. Run all 3 to unlock Next.')}
  <div class="gauges">${GAUGES.map((g,i)=>{const run=ST.gaps.has(i);return `<div class="gauge ${run?'run':''}">
@@ -50,7 +50,7 @@ R.gaps=()=>{
 const CLUES=[{x:150,y:110},{x:430,y:95},{x:560,y:200},{x:250,y:220}];
 R.o1=()=>{
  const s=ST.o1;const all=s.m.size===4;
- scr().innerHTML=`${sceneBg()}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${lang==='es'?'La lupa del descubrimiento':'The discovery lens'}</h2></div>
+ scr().innerHTML=`${sceneBg('','team')}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${lang==='es'?'La lupa del descubrimiento':'The discovery lens'}</h2></div>
  <div class="obj"><span>${L(TXT.o1p)}</span><span>${L(TXT.o1o)}</span></div>
  ${how(lang==='es'?'Arrastra la <b>lupa</b> sobre el tablero del Proveedor A. Encuentra las 4 pistas escondidas debajo del verde. Luego presiona el Ejemplo y el Contraejemplo.':'Drag the <b>lens</b> over Vendor A\'s scorecard. Find the 4 clues hidden under the green. Then press the Example and the Non-example.')}
  <div class="lenswrap ${all?'o1all':''}">
@@ -81,7 +81,7 @@ R.o1=()=>{
 /* DICE: big die, same format */
 R.dice=()=>{
  const d=ST.dice;const c=d.cur!=null?TXT.cases[d.cur]:null;const solved=Object.keys(d.res).length;
- scr().innerHTML=`${sceneBg()}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o2)}</span><h2>${L(TXT.o2t)}</h2></div>
+ scr().innerHTML=`${sceneBg('','warehouse')}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o2)}</span><h2>${L(TXT.o2t)}</h2></div>
  <div class="obj"><span>${L(TXT.o2o)}</span></div>${how(L(TXT.o2how))}</div>
  <div class="table2"><div class="felt">${cubeHTML()}</div>
   <button class="btn ${c&&!d.lock?'':'gogo'} rollbig" id="roll" ${(c&&!d.lock)||solved===4||d.rolling?'disabled':''}>${solved?L(TXT.rollAgain):L(TXT.roll)}</button>
