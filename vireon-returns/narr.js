@@ -29,7 +29,7 @@ function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?
 const VA=new Audio();VA.preload='auto';
 VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;updVO()};
 const PENDING=new Set(['title','dice','o3','end']);
-function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{VO.speaking=false;updVO();if(done)done()};
+function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{if(done){done()}else{VO.speaking=false;updVO()}};
  VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
 function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
 function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k)}

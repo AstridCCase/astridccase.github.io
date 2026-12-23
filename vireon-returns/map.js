@@ -51,13 +51,13 @@ R.gaps=()=>{
  const svgEl=$('#amsvg');for(let s=0;s<6;s++)if(s<amStep)svgEl.classList.add('on'+s);
  if(amStep===6)ST.gaps=new Set([0,1,2]);
  const play=()=>{clearTimeout(amTimer);
-  const next=()=>{if(SCREENS[cur]!=='gaps')return;const s=amStep;if(s>=6){ST.gaps=new Set([0,1,2]);refreshNext();R.gaps();return}
+  const next=()=>{if(SCREENS[cur]!=='gaps')return;const s=amStep;if(s>=6){ST.gaps=new Set([0,1,2]);VO.speaking=false;R.gaps();updVO();refreshNext();return}
    svgEl.classList.add('on'+s);tick(420+s*70);amStep=s+1;$('#amcap').textContent=L(AMT.steps[s]);$('#amcap').classList.remove('fade');void $('#amcap').offsetWidth;$('#amcap').classList.add('fade');
    let waited=false;const go2=()=>{if(waited)return;waited=true;amTimer=setTimeout(next,600)};
    if(VO.on){playClip('map'+(s+1),go2);setTimeout(go2,12000)}
    else amTimer=setTimeout(go2,2600)};
   next()};
- const b=$('#amgo');if(b)b.onclick=()=>{b.remove();play()};
+ const b=$('#amgo');if(b)b.onclick=()=>{b.remove();const ai=document.querySelector('.amintro');if(ai)ai.remove();play()};
  const r=$('#amre');if(r)r.onclick=()=>{amStep=0;R.gaps();setTimeout(()=>{const bb=$('#amgo');bb&&bb.click()},50)};
 };
 NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used action mapping. Press Watch the map grow, and follow it step by step.",
