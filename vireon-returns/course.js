@@ -10,7 +10,7 @@ const ST={t:new Set(),g:{tries:0,done:false,map:{},sel:null,res:null},
 let cur=0, timerId=null;
 const SCREENS=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'];
 const unlocked=()=>({
- title:true, game:ST.g.done, gaps:ST.gaps.size===3, o1:ST.o1.m.size===4&&ST.o1.e.size===2,
+ title:true, game:ST.g.done, gaps:ST.gaps.size===3, o1:ST.o1.m.size===4&&!!(ST.o1.d&&ST.o1.d.done),
  dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done&&(ST.quiz.score>=5||ST.quiz.att>=2), end:true})[SCREENS[cur]];
 function how(t){return `<div class="how"><b>${L(TXT.howto)}</b> ${t}</div>`}
 function remind(){return `<div class="remind" onclick="openJA()">${L(TXT.remindJA)} ▸</div>`}

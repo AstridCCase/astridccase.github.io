@@ -69,8 +69,8 @@ R.o1=()=>{
  scr().innerHTML=`${sceneBg('','team')}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${lang==='es'?'La lupa del descubrimiento':'The discovery lens'}</h2></div>
  <div class="obj"><span>${L(TXT.o1p)}</span><span>${L(TXT.o1o)}</span></div>
  ${all?'':`<div class="story">${lang==='es'?'<b>Por qué haces esto (acción 1 del mapa):</b> el tablero del Proveedor A dice <b>SLA 98% · En orden</b>. Pero las devoluciones de este proveedor siguen llegando. Un número verde puede esconder el problema real. La <b>lupa del descubrimiento</b> te deja ver los datos que el tablero no muestra.':'<b>Why you are doing this (action 1 on the map):</b> Vendor A\'s scorecard says <b>SLA 98% · On track</b>. But returns from this vendor keep coming in. A green number can hide the real problem. The <b>discovery lens</b> lets you see the data the scorecard does not show.'}</div>`}
- ${how(lang==='es'?'1. Mueve el mouse sobre el tablero. La <b>lupa sigue tu mouse</b>. 2. Pon la lupa sobre cada <b>?</b> naranja (o presiona el <b>?</b>). 3. Cada dato escondido aparece a la derecha con su explicación. 4. Cuando tengas los 4, presiona el <b>Ejemplo</b> verde y el <b>Contraejemplo</b> gris. Siguiente se desbloquea después.':'1. Move your mouse over the scorecard. The <b>lens follows your mouse</b>. 2. Put the lens on each orange <b>?</b> (or just press the <b>?</b>). 3. Each hidden number appears on the right with what it means. 4. When you have all 4, press the green <b>Example</b> and the gray <b>Non-example</b>. Next unlocks after that.')}
- <div class="lenswrap ${all?'o1all':''}">
+ ${how(lang==='es'?'1. Mueve el mouse sobre el tablero. La <b>lupa sigue tu mouse</b>. 2. Pon la lupa sobre cada <b>?</b> naranja (o presiona el <b>?</b>). 3. Cada dato escondido aparece a la derecha con su explicación. 4. Cuando tengas los 4, presiona el <b>Ejemplo</b> verde y el <b>Contraejemplo</b> gris. Siguiente se desbloquea después.':'1. Move your mouse over the scorecard. The <b>lens follows your mouse</b>. 2. Put the lens on each orange <b>?</b> (or just press the <b>?</b>). 3. Each hidden number appears on the right with what it means. 4. When you have all 4, a new vendor appears: decide what to do. Next unlocks after that.')}
+ <div class="lenswrap ${all?'o1all':''} ${ST.o1.d&&ST.o1.d.started?'gone':''}">
   <div class="board" id="board">
    <div class="surf"><div class="sh">${L(TXT.vendorA)}</div><div class="bigok">SLA 98%</div><div class="ok2">✓ ${lang==='es'?'En orden':'On track'}</div>
     <div class="fakerows"><i></i><i></i><i></i></div>${CLUES.map((c,i)=>s.m.has(i)?'':`<div class="qmark" data-i="${i}" style="left:${c.x-20}px;top:${c.y-20}px">?</div>`).join('')}</div>
@@ -81,8 +81,7 @@ R.o1=()=>{
   <div class="found"><div class="fh">${lang==='es'?'Pistas encontradas':'Clues found'} <b>${s.m.size}/4</b></div>
    ${TXT.mets.map((m,i)=>`<div class="fi ${s.m.has(i)?'on fade':''}">${s.m.has(i)?`<b>${L(m.k)} · ${m.v}</b><br>${L(m.r)}`:'<span>?</span>'}</div>`).join('')}</div>
  </div>
- ${all?`<div class="exs fade"><div class="ex y ${s.e.has(0)?'':'closed'}" data-e="0" data-hint="${L(TXT.exHint)}"><h3>${L(TXT.ex)}</h3><p>${L(TXT.exT)}<br><b>${L(TXT.exWhy)}</b></p></div>
- <div class="ex n ${s.e.has(1)?'':'closed'}" data-e="1" data-hint="${L(TXT.exHint)}" style="background:#5a6b85"><h3>${L(TXT.nex)}</h3><p>${L(TXT.nexT)}<br><b>${L(TXT.nexWhy)}</b></p></div></div>`:''}
+ ${all?(ST.o1.d&&ST.o1.d.started?decHTML():`<div class="dgo fade"><button class="btn gogo" id="dstart">Your turn: a new vendor ▶</button></div>`):''}
  </div>`;
  const board=$('#board'),hid=$('#hid'),lens=$('#lens');
  let lx=s.lx??80,ly=s.ly??80;const R0=78;
@@ -93,7 +92,7 @@ R.o1=()=>{
  const mv=e=>{const r=board.getBoundingClientRect(),k=sc();lx=Math.max(0,Math.min(board.offsetWidth,(e.clientX-r.left)/k));ly=Math.max(0,Math.min(board.offsetHeight,(e.clientY-r.top)/k));place()};
  board.onpointerdown=e=>{drag=true;board.setPointerCapture(e.pointerId);mv(e)};board.onpointermove=mv;board.onpointerup=()=>{drag=false};
  scr().querySelectorAll('.qmark').forEach((q,ii)=>q.onclick=ev=>{ev.stopPropagation();const i=+q.dataset.i;lx=CLUES[i].x;ly=CLUES[i].y;place()});
- scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{const had=s.e.size;s.e.add(+e.dataset.e);R.o1();refreshNext();if(had<2&&s.e.size===2)fb('ok','Remember this','A green SLA only measures timing. Look for the hidden signals: the return rate, the top return reason, records with no reason code and complaints. They show you <b>where to look</b>. They do not tell you the cause yet.',L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()})});
+ if(all){const ds=$('#dstart');if(ds)ds.onclick=()=>{ST.o1.d=ST.o1.d||{tries:0,done:false,last:null};ST.o1.d.started=true;R.o1()};decWire()}
 };
 
 /* DICE: big die, same format */
@@ -113,3 +112,33 @@ R.dice=()=>{
  scr().querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerDice(+b.dataset.i));
  if(c&&!d.lock)startTimer();
 };
+
+/* Objective 1 practice: a new all-green vendor. Show, don't tell. */
+const DEC={
+ q:'Your director asks: <b>"Vendor D looks great. Should we renew their contract for another year?"</b> What do you do?',
+ o:[{t:'Renew it. 98% on time means they are doing a great job.',ok:false,
+     c:'You trusted the green number. <b>90 days later:</b> Vendor D\'s return rate climbed from 3% to 9%, complaints are up 30%, and 4 in 10 return records have no reason code, so nobody saw it coming. The 98% only measured timing.'},
+    {t:'Renew it and give them a bonus for on-time delivery.',ok:false,
+     c:'You rewarded the only number that was green. <b>90 days later:</b> returns are at 9% and complaints are up 30%. The bonus paid for speed while quality got worse, and nobody was looking.'},
+    {t:'Before deciding, look behind the 98%: the return rate, the top return reasons, records with no reason code and complaints.',ok:true,
+     c:'Right. Behind the green, Vendor D\'s return rate went from 3% to 6% in two months and is still rising, and complaints are up 18%. You caught it early, before renewing, and now the team knows where to look.'},
+    {t:'Replace Vendor D right away, just to be safe.',ok:false,
+     c:'There is no evidence of a problem yet. Acting without data is as risky as trusting the green. First look behind the number, then decide.'}],
+ trend:[3,3,4,5,6,8,9]
+};
+function decHTML(){const d=ST.o1.d||(ST.o1.d={tries:0,done:false,last:null});
+ const res=d.last!=null?DEC.o[d.last]:null;
+ return `<div class="dec fade"><div class="dvend"><div class="dk">Your turn · a new vendor</div><div class="dn">Vendor D</div><div class="dbig">SLA 98%</div><div class="dok">✓ On track · on budget</div></div>
+ <div class="dq"><p>${DEC.q}</p>${res?`<div class="dres ${res.ok?'ok':'no'}"><div class="dbars">${(res.ok?DEC.trend.slice(0,5):DEC.trend).map((v,i)=>`<i style="height:${v*9}px;animation-delay:${i*0.15}s"><em>${v}%</em></i>`).join('')}<span>Return rate behind the 98%</span></div><p>${res.c}</p>
+  ${d.done?'':`<button class="btn gogo" id="dagain">Try again (2 of 2)</button>`}</div>`
+ :`<div class="dopts">${DEC.o.map((o,i)=>`<button class="opt dopt" data-i="${i}"><span class="n">${'ABCD'[i]}</span>${o.t}</button>`).join('')}</div>`}</div></div>`}
+function decWire(){const d=ST.o1.d;if(!d)return;
+ scr().querySelectorAll('.dopt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=DEC.o[i];d.tries++;d.last=i;
+  if(o.ok||d.tries>=2){d.done=true}
+  R.o1();refreshNext();
+  if(d.done){const right=o.ok;setTimeout(()=>fb(right?'ok':'no',right?L(TXT.correct):L(TXT.sorry),
+   (right?'':'The right move was to look behind the 98% before deciding. ')+'<b>Remember this:</b> the green target is not the whole story. Behind a good number, problems can creep up that nobody sees: returns, reasons, missing records and complaints. Don\'t trust one number. Look behind it, then decide.',
+   L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()}),2200)}
+ });
+ const ag=$('#dagain');if(ag)ag.onclick=()=>{d.last=null;R.o1()};
+}

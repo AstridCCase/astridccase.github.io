@@ -514,3 +514,24 @@ button{font-family:inherit;cursor:pointer;border:0}
 .nowlist li{margin:3px 0}
 .thx+.cert{margin-top:4px;padding:12px 20px}.thx~h3{margin-top:8px!important}
 .next3>div{padding:10px 14px!important;min-height:0!important}#refs,.res~.btn,.pad>.btn.rcase{padding:8px 16px!important;font-size:14px!important}
+/* Objective 1 decision: all-green vendor */
+.dec{display:grid;margin-top:6px;grid-template-columns:300px 1fr;gap:18px;padding:4px}
+.dvend{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.07);text-align:center}
+.dk{font:800 12px "Open Sans",sans-serif;letter-spacing:2px;color:#c26a12;text-transform:uppercase}
+.dn{font:700 26px Oswald,sans-serif;color:#1e3b36;margin-top:6px}
+.dbig{font:700 64px Oswald,sans-serif;color:#3f8f3a;line-height:1.1;margin-top:8px}
+.dok{font-weight:800;color:#3f8f3a}
+.dq{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.dq>p{font-size:16px;margin:0 0 10px;line-height:1.45}
+.dopts .opt{margin-bottom:8px}
+.dres p{font-size:15px;line-height:1.5;margin:10px 0}
+.dres.ok{border-left:6px solid #3f8f3a;padding-left:12px}.dres.no{border-left:6px solid #c26a12;padding-left:12px}
+.dbars{display:flex;align-items:flex-end;gap:8px;height:110px;position:relative;padding-bottom:18px}
+.dbars i{width:34px;background:#c26a12;border-radius:6px 6px 0 0;position:relative;animation:grow .6s ease both;transform-origin:bottom}
+.dres.ok .dbars i{background:#e0a64a}
+.dbars em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#33403d}
+.dbars span{position:absolute;left:0;bottom:0;font-size:11.5px;font-weight:700;color:#5d6b68}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.lenswrap.gone{display:none}
+.dgo{text-align:center;margin-top:10px}
+.dopts .opt{display:flex;width:100%;text-align:left}
