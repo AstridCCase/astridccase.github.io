@@ -13,7 +13,7 @@ R.title=()=>{
   <button class="btn ${ST.t.size>=TXT.tcards.length?'gogo':'stlock'}" id="st" ${ST.t.size>=TXT.tcards.length?'':'disabled'}>${L(TXT.start)}</button><p class="sthint" id="sth">${ST.t.size>=TXT.tcards.length?'You read everything. You can start the course.':'Open all 5 tabs first. Then you can start the course.'}</p>
  </div>
  <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.jpg" alt=""></div>`;
- scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');b.classList.remove('tblink');const all=ST.t.size>=TXT.tcards.length,st=$('#st');st.disabled=!all;st.classList.toggle('stlock',!all);st.classList.toggle('gogo',all);$('#sth').textContent=all?'You read everything. You can start the course.':'Open all 5 tabs first ('+ST.t.size+' of 5). Then you can start the course.';pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
+ scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');b.classList.remove('tblink');const all=ST.t.size>=TXT.tcards.length,st=$('#st');st.disabled=!all;st.classList.toggle('stlock',!all);st.classList.toggle('gogo',all);$('#sth').textContent=all?'You read everything. You can start the course.':'Open all 5 tabs first ('+ST.t.size+' of 5). Then you can start the course.';pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b));const bx=document.querySelector('#pop .box');if(bx){bx.classList.add('wipe');bx.querySelectorAll('h2,h3,p,li').forEach((e,k)=>{e.classList.add('wl');e.style.animationDelay=(0.45+k*0.12)+'s'})}});
   $('#st').onclick=askName;
 };
 function askName(){
