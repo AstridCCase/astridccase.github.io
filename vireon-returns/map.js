@@ -8,16 +8,16 @@ const AM={
  non:{x:920,y:300,w:240,h:170}};
 const AMT={
  goalH:{en:'Business goal',es:'Meta del negocio'},
- goal:{en:'Vendor returns under 3% in 45 days',es:'Devoluciones de proveedores menores a 3% en 45 días'},
- acts:[{en:'Read the discovery metrics, not just the SLA',es:'Leer las métricas de descubrimiento, no solo el SLA'},{en:'Find where the problem starts and who needs to be involved',es:'Encontrar dónde empieza el problema y quién debe participar'},{en:'Fix it as a team: shared tracker, one lead, one metric',es:'Resolverlo en equipo: tablero compartido, un líder, una métrica'}],
+ goal:{en:'Vendor returns under 5% in 90 days',es:'Devoluciones de proveedores menores a 3% en 45 días'},
+ acts:[{en:'Read the discovery metrics, not just the SLA',es:'Leer las métricas de descubrimiento, no solo el SLA'},{en:'Decide where to look first, then confirm it with evidence',es:'Encontrar dónde empieza el problema y quién debe participar'},{en:'Fix it as a team and check the numbers every week',es:'Resolverlo en equipo: tablero compartido, un líder, una métrica'}],
  hards:[{en:'Why it\'s hard: return records are incomplete or entered wrong',es:'Por qué cuesta: registros incompletos o mal capturados'},{en:'Why it\'s hard: roles are unclear and areas blame each other',es:'Por qué cuesta: los roles no están claros y las áreas se culpan'},{en:'Why it\'s hard: each area works alone; no one sees the others\' status',es:'Por qué cuesta: cada área trabaja sola; nadie ve el estado de los demás'}],
  pracs:[{en:'Practice: the discovery lens',es:'Práctica: la lupa del descubrimiento'},{en:'Practice: roll the dice, 4 vendor cases',es:'Práctica: lanza el dado, 4 casos'},{en:'Practice: build the fix in the warehouse',es:'Práctica: arma la solución en el almacén'}],
  trnH:{en:'Training intervention',es:'Intervención de capacitación'},
- trn:{en:'This course + the Root-Cause Map job aid',es:'Este curso + la guía Mapa de causa raíz'},
+ trn:{en:'This course + the job aid: Find it, fix it together',es:'Este curso + la guía Mapa de causa raíz'},
  nonH:{en:'Also needed (not training)',es:'También se necesita (no es capacitación)'},
- non:{en:'One standard for return records with required reason codes · spec check at onboarding · volume limits in contracts',es:'Un estándar para registros con motivo obligatorio · revisión de especificaciones al incorporar · límites de volumen en contratos'},
+ non:{en:'One standard for return records with required reason codes · a weekly vendor review · spec check at onboarding · volume limits in contracts',es:'Un estándar para registros con motivo obligatorio · revisión de especificaciones al incorporar · límites de volumen en contratos'},
  steps:[
-  {en:'We start with the business goal: vendor returns under three percent in forty-five days.',es:'Empezamos con la meta del negocio: devoluciones de proveedores menores a tres por ciento en cuarenta y cinco días.'},
+  {en:'We start with the business goal: vendor returns under five percent in ninety days.',es:'Empezamos con la meta del negocio: devoluciones de proveedores menores a tres por ciento en cuarenta y cinco días.'},
   {en:'Then we ask: what must people do on the job to reach it? Three actions.',es:'Luego preguntamos: ¿qué debe hacer la gente en el trabajo para lograrla? Tres acciones.'},
   {en:'For each action, why is it hard today? Incomplete records, unclear roles, and areas that work alone.',es:'Para cada acción, ¿por qué cuesta hoy? Registros incompletos, roles poco claros y áreas que trabajan solas.'},
   {en:'Each action gets realistic practice. These are the activities you will do in this course.',es:'Cada acción tiene práctica realista. Son las actividades que harás en este curso.'},

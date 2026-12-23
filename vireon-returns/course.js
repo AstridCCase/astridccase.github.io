@@ -128,12 +128,12 @@ function answerDice(i){
  const d=ST.dice,c=TXT.cases[d.cur];if(d.lock)return;clearInterval(timerId);d.tries++;
  const btns=scr().querySelectorAll('.opt');
  if(i===c.a){btns[i].classList.add('good');d.res[d.cur]=d.tries===1?true:true;d.lock=true;btns.forEach(b=>b.disabled=true);
-  fb('ok',L(TXT.correct),L(c.f[i]),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()});return}
+  fb('ok',L(TXT.correct),L(c.f[i])+' <b>How to confirm it:</b> '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()});return}
  if(i>=0)btns[i].classList.add('bad');
  const msg=i<0?L(TXT.timeup):L(c.f[i]);
  if(d.tries<2){btns.forEach(b=>b.disabled=true);fb('no',i<0?L(TXT.timeup):L(TXT.incorrect),msg,L(TXT.again),()=>{btns.forEach((b,k)=>{if(!b.classList.contains('bad'))b.disabled=false});startTimer()})}
  else{d.res[d.cur]=false;d.lock=true;btns.forEach(b=>b.disabled=true);btns[c.a].classList.add('good');
-  fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(c.f[c.a]),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})}
+  fb('no',L(TXT.incorrect),L(TXT.sorry)+' '+L(c.f[c.a])+' <b>How to confirm it:</b> '+L(c.v),L(TXT.cont),()=>{d.cur=null;d.lock=false;R.dice();refreshNext()})}
 }
 /* 6 & 8 WRONG vs RIGHT + REMEMBER */
 function wr(t,w,wy,r,ry,list,nx,tag){
@@ -148,15 +148,15 @@ R.r2=()=>wr(TXT.r2t,TXT.r2w,TXT.r2wy,TXT.r2r,TXT.r2ry,TXT.r2l,TXT.r2n,L(TXT.reme
 /* 7 OBJ 3 */
 R.o3=()=>{
  const s=ST.o3;const last=[...s.v].pop();
- const rate=s.ok?'2.8%':'11%';
+ const rate=s.ok?'4.6%':'11%';
  scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
  <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> finding the cause is only half the job. If each area works on its own and nobody sees the status of the others, the returns come back. Here you practice building a team plan that actually works.'}</div>
+ <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> knowing where the problem starts is only half the job. If each area works on its own and nobody sees the status of the others, the returns come back. Here you practice building a team plan that actually works, with a weekly check so the team can adjust.'}</div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
   <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.jpg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
-  <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 3%':'Target: under 3%'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
+  <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 3%':'Target: under 5% in 90 days'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
  <div>
  ${s.v.size===4?`<div class="builder fade">
   <div class="lb">${L(TXT.lAct)}</div><div class="pills">${TXT.acts.map((a,i)=>`<button class="pill ${s.a===i?'on':''}" data-k="a" data-i="${i}">${L(a)}</button>`).join('')}</div>
