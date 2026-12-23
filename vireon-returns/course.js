@@ -202,7 +202,7 @@ R.end=()=>{
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };
 /* boot */
-function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`}
+function fit(){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;const s=Math.min(w/1280,h/720)*0.98;$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);
 window.addEventListener('DOMContentLoaded',()=>{
  fit();

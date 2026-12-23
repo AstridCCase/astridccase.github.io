@@ -1,7 +1,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0f2420;overflow:hidden;font-family:"Open Sans",Arial,sans-serif;color:#1d2b28}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{width:1280px;height:720px;position:relative;background:#fbf8ef;transform-origin:center center;overflow:hidden;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;background:#fbf8ef;transform-origin:center center;overflow:hidden;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 h1,h2,h3,.osw{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;letter-spacing:.3px}
 button{font-family:inherit;cursor:pointer;border:0}
 /* top bar */
