@@ -53,7 +53,7 @@ R.gaps=()=>{
   const next=()=>{if(SCREENS[cur]!=='gaps')return;const s=amStep;if(s>=6){ST.gaps=new Set([0,1,2]);refreshNext();R.gaps();return}
    svgEl.classList.add('on'+s);tick(420+s*70);amStep=s+1;$('#amcap').textContent=L(AMT.steps[s]);$('#amcap').classList.remove('fade');void $('#amcap').offsetWidth;$('#amcap').classList.add('fade');
    let waited=false;const go2=()=>{if(waited)return;waited=true;amTimer=setTimeout(next,600)};
-   if(VO.on&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L(AMT.steps[s]));u.lang=lang==='es'?'es-US':'en-US';const v=pickVoice();if(v)u.voice=v;u.onend=go2;u.onerror=go2;speechSynthesis.speak(u);setTimeout(go2,9000)}
+   if(VO.on){playClip('map'+(s+1),go2);setTimeout(go2,12000)}
    else amTimer=setTimeout(go2,2600)};
   next()};
  const b=$('#amgo');if(b)b.onclick=()=>{b.remove();play()};

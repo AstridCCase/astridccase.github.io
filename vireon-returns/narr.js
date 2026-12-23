@@ -23,15 +23,15 @@ end:{en:"Congratulations, {n}! Here is your certificate. Now the real test begin
 };
 /* narrator */
 const VO={on:true,speaking:false,open:false};
-function narrText(){const k=SCREENS[cur];const t=NARR[k];if(!t)return '';return L(t).replace(/\{n\}/g,ST.first||(lang==='es'?'Hola':'Hi'))}
+function narrText(){const k=SCREENS[cur];const t=NARR[k];if(!t)return '';return L(t).replace(/\{n\}, (\w)/g,(m,c)=>c.toUpperCase()).replace(/, \{n\}!/g,'!').replace(/\{n\}/g,'')}
 function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?'es':'en';
  return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
-function speak(){
- if(!('speechSynthesis' in window))return;speechSynthesis.cancel();VO.speaking=false;updVO();
- if(!VO.on)return;const t=narrText();if(!t)return;
- const u=new SpeechSynthesisUtterance(t);u.lang=lang==='es'?'es-US':'en-US';const v=pickVoice();if(v)u.voice=v;u.rate=1;
- u.onstart=()=>{VO.speaking=true;updVO()};u.onend=u.onerror=()=>{VO.speaking=false;updVO()};speechSynthesis.speak(u);
-}
+const VA=new Audio();VA.preload='auto';
+VA.onplay=()=>{VO.speaking=true;updVO()};VA.onended=VA.onpause=VA.onerror=()=>{VO.speaking=false;updVO()};
+function playClip(name,done){try{VA.pause()}catch(e){}VA.onended=()=>{VO.speaking=false;updVO();if(done)done()};
+ VA.src='audio/'+name+'.mp3';VA.currentTime=0;const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
+function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
+function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k)}
 function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);
  document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
  document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
@@ -42,10 +42,10 @@ function setupVO(){
  top.insertBefore(w,jab);
  const tr=document.createElement('div');tr.id='trn';tr.hidden=true;tr.innerHTML='<button class="x" id="trX">×</button><b>Transcript</b><p></p>';document.getElementById('stage').appendChild(tr);
  document.getElementById('voP').onclick=()=>{VO.on=true;speak()};
- document.getElementById('voT').onclick=()=>{VO.on=!VO.on;if(!VO.on){speechSynthesis.cancel();VO.speaking=false}else speak();updVO()};
+ document.getElementById('voT').onclick=()=>{VO.on=!VO.on;if(!VO.on)stopClip();else speak();updVO()};
  document.getElementById('voR').onclick=()=>{VO.open=!VO.open;updVO()};
  document.getElementById('trX').onclick=()=>{VO.open=false;updVO()};
- if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+ 
  updVO();
 }
 /* hook into render: speak after each screen renders (after first user gesture) */
