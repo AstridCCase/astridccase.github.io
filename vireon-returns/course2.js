@@ -9,11 +9,11 @@ R.title=()=>{
   <div class="tkick">VIREON ENERGY</div>
   <h1 class="ttl1">${L(TXT.course)}</h1>
   <p class="tsub">${lang==='es'?'Un curso de descubrimiento para gerentes de abastecimiento y regionales':'A discovery course for sourcing and regional managers'}</p>
-  <div class="tpills">${TXT.tcards.map((c,i)=>`<button class="tp ${ST.t.has(i)?'seen':''}" data-i="${i}"><span class="tn">${i+1}</span>${L(c.k)}</button>`).join('')}</div>
-  <button class="btn gogo" id="st">${L(TXT.start)}</button>
+  <div class="tpills">${TXT.tcards.map((c,i)=>`<button class="tp ${ST.t.has(i)?'seen':'tblink'}" data-i="${i}"><span class="tn">${i+1}</span>${L(c.k)}</button>`).join('')}</div>
+  <button class="btn ${ST.t.size>=TXT.tcards.length?'gogo':'stlock'}" id="st" ${ST.t.size>=TXT.tcards.length?'':'disabled'}>${L(TXT.start)}</button><p class="sthint" id="sth">${ST.t.size>=TXT.tcards.length?'You read everything. You can start the course.':'Open all 5 tabs first. Then you can start the course.'}</p>
  </div>
  <div class="host fade"><div class="bubble r">${L(TXT.haleyHi)}</div><img src="img/haley.jpg" alt=""></div>`;
- scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
+ scr().querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ST.t.add(i);b.classList.add('seen');b.classList.remove('tblink');const all=ST.t.size>=TXT.tcards.length,st=$('#st');st.disabled=!all;st.classList.toggle('stlock',!all);st.classList.toggle('gogo',all);$('#sth').textContent=all?'You read everything. You can start the course.':'Open all 5 tabs first ('+ST.t.size+' of 5). Then you can start the course.';pop(L(TXT.tcards[i].h),L(TXT.tcards[i].b))});
   $('#st').onclick=askName;
 };
 function askName(){
@@ -56,7 +56,7 @@ R.gaps=()=>{
   <div class="gk">${L(g.n)}</div>${gaugeSVG(g,run)}
   <div class="gv ${run?'blink':''}">${run?g.v+g.unit:'?'}</div><div class="gt">${lang==='es'?'Meta':'Target'}: ${g.good==='down'?(lang==='es'?'menos de ':'under '):''}${g.t}${g.unit}</div>
   ${run?`<p class="gm fade">${L(g.m)}</p>`:`<button class="btn gogo gbtn" data-i="${i}">${lang==='es'?'Revisar':'Run check'}</button>`}</div>`}).join('')}</div>
- ${done?`<div class="gnotes fade"><div><b>${lang==='es'?'El mapa de acción':'The action map'}</b>${lang==='es'?'Con el mapeo de acciones de Cathy Moore partimos de la meta del negocio: <b>menos de 3% de devoluciones en 45 días</b>. Luego mapeamos lo que la gente debe <b>hacer</b>: leer los datos, encontrar la causa y resolverla en equipo. Los problemas no se reportan y los registros están incompletos, así que practicarás esas acciones.':'Using Cathy Moore\'s action mapping, we started with the business goal: <b>returns under 3% in 45 days</b>. Then we mapped what people need to <b>do</b>: spot the warning signs, decide where to look, confirm it, and fix it as a team week by week. Issues go unreported and records are incomplete, so you will practice those actions.'}</div>
+ ${done?`<div class="gnotes fade"><div><b>${lang==='es'?'El mapa de acción':'The action map'}</b>${lang==='es'?'Con el mapeo de acciones de Cathy Moore partimos de la meta del negocio: <b>menos de 3% de devoluciones en 45 días</b>. Luego mapeamos lo que la gente debe <b>hacer</b>: leer los datos, encontrar la causa y resolverla en equipo. Los problemas no se reportan y los registros están incompletos, así que practicarás esas acciones.':'Using action mapping, we started with the business goal: <b>returns under 5% in 90 days</b>. Then we mapped what people need to <b>do</b>: spot the warning signs, decide where to look, confirm it, and fix it as a team week by week. Issues go unreported and records are incomplete, so you will practice those actions.'}</div>
  <div><b>${lang==='es'?'Después del curso':'After this course'}</b>${lang==='es'?'Discusión en línea en el LMS y reuniones de seguimiento con las partes interesadas para cerrar cada brecha.':'Online discussion in the LMS and check-in meetings with stakeholders to close every gap.'}</div></div>`:''}
  </div>`;
  scr().querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{ST.gaps.add(+b.dataset.i);R.gaps();refreshNext()});

@@ -200,7 +200,7 @@ R.end=()=>{
   :`<div class="res"><div class="score no">${q.score} / 6</div><p>${L(TXT.noComp)}</p><button class="btn gogo" style="margin-top:12px" onclick="go(8)">${L(TXT.retry)}</button></div>`}
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
- <p class="small" style="margin-top:8px">${L(TXT.noComp)}</p></div>
+ <p class="small" style="margin-top:8px">${L(TXT.noComp)}</p><button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button></div>
  <img src="img/haley.jpg" style="position:absolute;right:40px;top:24px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2)" alt="">`;
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };

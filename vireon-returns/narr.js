@@ -28,12 +28,12 @@ function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?
  return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
 const VA=new Audio();VA.preload='auto';
 VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;updVO()};
-const PENDING=new Set(['title','map1','dice','o3','end']);
+const PENDING=new Set(['title','gaps','map1','dice','o3','end']);
 function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{VO.speaking=false;updVO();if(done)done()};
  VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
 function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
 function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k)}
-function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);document.querySelectorAll('#nx,#st,#nmStart').forEach(x=>x.classList.toggle('vlock',VO.speaking));vBlock(VO.speaking);if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}
+function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);document.querySelectorAll('#nx,#st,#nmStart').forEach(x=>x.classList.toggle('vlock',VO.speaking));vBlock(VO.speaking);{const sg=document.getElementById('stage');if(sg)sg.classList.toggle('vtalk',VO.speaking)}if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}
  document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
  document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
  const tr=document.getElementById('trn');if(tr){tr.hidden=!VO.open;tr.querySelector('p').textContent=narrText()}}
@@ -67,3 +67,13 @@ function vBlock(on){const st=document.getElementById('stage'),sc=document.getEle
  if(!o){o=document.createElement('div');o.id='vblock';o.innerHTML='<span>Listen first. The activity unlocks when the narration ends.</span>';
   ['click','mousedown','pointerdown','touchstart','dragstart'].forEach(ev=>o.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();if(ev==='click'){const s=o.querySelector('span');s.classList.remove('pulse');void s.offsetWidth;s.classList.add('pulse')}}));st.appendChild(o)}
  o.style.top=sc.offsetTop+'px';o.style.height=sc.offsetHeight+'px';o.hidden=!on}
+
+const REFS=['Chevalier, R. (2003). Updating the behavior engineering model. <i>Performance Improvement, 42</i>(5), 8–14.',
+'Gilbert, T. F. (1978). <i>Human competence: Engineering worthy performance.</i> McGraw-Hill.',
+"Kirkpatrick, J. D., & Kirkpatrick, W. K. (2016). <i>Kirkpatrick's four levels of training evaluation.</i> ATD Press.",
+'Langley, G. J., Moen, R. D., Nolan, K. M., Nolan, T. W., Norman, C. L., & Provost, L. P. (2009). <i>The improvement guide: A practical approach to enhancing organizational performance</i> (2nd ed.). Jossey-Bass.',
+'Mager, R. F., & Pipe, P. (1997). <i>Analyzing performance problems: Or, you really oughta wanna</i> (3rd ed.). Center for Effective Performance.',
+'Merrill, M. D. (2002). First principles of instruction. <i>Educational Technology Research and Development, 50</i>(3), 43–59.',
+'Moore, C. (2017). <i>Map it: The hands-on guide to strategic training design.</i> Montesa Press.',
+'Rossett, A. (1987). <i>Training needs assessment.</i> Educational Technology Publications.'];
+document.addEventListener('click',e=>{if(e.target.id==='refs'){pop('References','<p class="small">This course was designed with action mapping, built on a needs assessment that used the Behavior Engineering Model, and is evaluated with Kirkpatrick\'s four levels.</p><ul class="refl">'+REFS.map(r=>'<li>'+r+'</li>').join('')+'</ul>')}});

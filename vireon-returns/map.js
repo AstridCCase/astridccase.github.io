@@ -42,7 +42,7 @@ R.gaps=()=>{
  svg+=nodeBox(AM.non.x,AM.non.y,AM.non.w,AM.non.h,'non',`<small>${L(AMT.nonH)}</small>${L(AMT.non)}`,5);
  scr().innerHTML=`${sceneBg()}<div class="pad fade">
  <div class="hdr"><h2>${lang==='es'?'¿Por qué estás aquí? El mapa de acción':'Why are you here? The action map'}</h2></div>
- ${how(lang==='es'?'Presiona <b>Ver cómo crece el mapa</b>. El mapa se arma paso a paso, como lo diseñamos con el método de Cathy Moore: de la meta del negocio a lo que la gente debe hacer, por qué cuesta, la práctica y la solución. Escucha o lee cada paso.':'Press <b>Watch the map grow</b>. The map builds step by step, the way we designed this course with Cathy Moore\'s action mapping: from the business goal, to what people must do, why it is hard, the practice and the solution. Listen to or read each step.')}
+ ${how(lang==='es'?'Presiona <b>Ver cómo crece el mapa</b>. El mapa se arma paso a paso, como lo diseñamos con el método de Cathy Moore: de la meta del negocio a lo que la gente debe hacer, por qué cuesta, la práctica y la solución. Escucha o lee cada paso.':'1. Listen to the introduction. 2. When it ends, the <b>Watch the map grow</b> button appears: press it. 3. The map builds one step at a time: the business goal, what people must do on the job, why it is hard, the practice in this course and the fixes that are not training. Listen to or read each step.')}
  <div class="amwrap"><svg viewBox="0 0 1180 500" class="amsvg" id="amsvg">${svg}</svg>
   <div class="amcap" id="amcap">${amStep?L(AMT.steps[Math.min(amStep,6)-1]):''}</div>
   ${amStep===0?`<button class="btn gogo amgo" id="amgo">▶ ${lang==='es'?'Ver cómo crece el mapa':'Watch the map grow'}</button>`:''}
@@ -59,5 +59,5 @@ R.gaps=()=>{
  const b=$('#amgo');if(b)b.onclick=()=>{b.remove();play()};
  const r=$('#amre');if(r)r.onclick=()=>{amStep=0;R.gaps();setTimeout(()=>{const bb=$('#amgo');bb&&bb.click()},50)};
 };
-NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used Cathy Moore's action mapping. Press Watch the map grow, and follow it step by step.",
+NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used action mapping. Press Watch the map grow, and follow it step by step.",
  es:"¿Por qué estás aquí? Nuestros números están debajo de la meta. Las entregas a tiempo están en sesenta y ocho por ciento, la tasa de error en doce por ciento y el cumplimiento en setenta y cuatro por ciento. Para decidir qué enseñar en este curso usamos el mapeo de acciones de Cathy Moore. Presiona Ver cómo crece el mapa y síguelo paso a paso."};
