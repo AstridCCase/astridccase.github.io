@@ -18,14 +18,18 @@ R.title=()=>{
 };
 function askName(){
  const es=lang==='es';
- pop(es?'Antes de empezar':'Before you start',`<p>${es?'Para recibir tu certificado necesitas:':'To earn your certificate you need to:'}</p>
+ pop(es?'¡Hola! Antes de empezar':'Hello! Before you start',`<p>${es?'Para recibir tu certificado necesitas:':'To earn your certificate you need to:'}</p>
  <ol><li>${es?'Completar las 10 pantallas en orden.':'Complete all 10 screens in order.'}</li><li>${es?'Terminar cada actividad (Siguiente se desbloquea al terminar).':'Finish every activity (Next unlocks when you do).'}</li><li>${es?'Obtener 80% o más en la evaluación final (5 de 6).':'Score 80% or more on the final check (5 of 6).'}</li></ol>
  <p style="margin-top:8px">${es?'Consejo: revisa la guía rápida antes de responder.':'Tip: review the job aid before you answer.'}</p>
- <p style="margin-top:12px"><b>${es?'¿Cómo te llamas?':'What is your name?'}</b></p>
- <div style="display:flex;gap:10px;margin-top:6px"><input id="nmIn" maxlength="40" value="${ST.name||''}" placeholder="${es?'Tu nombre':'Your name'}" style="flex:1;font-size:18px;padding:10px 12px;border:2px solid #c9c5b8;border-radius:10px"><button class="btn gogo" id="nmGo">${es?'Continuar':'Continue'} ▶</button></div>
+ <p style="margin-top:14px;font-size:19px"><b>${es?'¿Cuál es tu nombre y apellido? Así lo pondremos en tu certificado.':'What is your first and last name? We\'ll put it on your certificate.'}</b></p>
+ <div style="display:flex;gap:10px;margin-top:8px"><input id="nmIn" maxlength="50" value="${ST.name||''}" placeholder="${es?'Nombre y apellido':'First and last name'}" style="flex:1;font-size:18px;padding:10px 12px;border:2px solid #c9c5b8;border-radius:10px"><button class="btn gogo" id="nmGo">${es?'Listo':'Done'} ▶</button></div>
  <p class="small" id="nmErr" style="margin-top:6px"></p>`);
- const go1=()=>{const v=$('#nmIn').value.trim();if(!v){$('#nmErr').textContent=es?'Escribe tu nombre para continuar.':'Type your name to continue.';return}
-  ST.name=v.replace(/[<>&"]/g,'');closePop();go(1);setTimeout(()=>fb('info',(es?'¡Hola, ':'Hi, ')+ST.name+'!',es?'Este nombre aparecerá en tu certificado. ¡Vamos!':'This is the name on your certificate. Let\'s go!',L(TXT.cont),()=>{}),300)};
+ const go1=()=>{const v=$('#nmIn').value.trim().replace(/[<>&"]/g,'');if(!v){$('#nmErr').textContent=es?'Escribe tu nombre y apellido para continuar.':'Type your first and last name to continue.';return}
+  ST.name=v;ST.first=v.split(/\s+/)[0];
+  pop((es?'¡Hola, ':'Hi, ')+ST.first+'!',`<p style="font-size:19px">${es?'Este nombre aparecerá en tu certificado:':'This is the name that will go on your certificate:'}</p>
+   <div style="font-family:Oswald;font-size:38px;color:#c27400;margin:10px 0 16px;border-bottom:2px solid #e4e0d2;padding-bottom:6px">${ST.name}</div>
+   <div style="display:flex;gap:10px"><button class="btn d" id="nmEdit">${es?'Cambiar':'Change it'}</button><button class="btn gogo" id="nmStart">${es?'¡Vamos!':'Let\'s go!'} ▶</button></div>`);
+  $('#nmEdit').onclick=askName;$('#nmStart').onclick=()=>{closePop();go(1)}};
  $('#nmGo').onclick=go1;$('#nmIn').onkeydown=e=>{if(e.key==='Enter')go1()};setTimeout(()=>$('#nmIn').focus(),50);
 }
 

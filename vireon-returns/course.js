@@ -31,7 +31,7 @@ function go(i){clearInterval(timerId);cur=i;closePop();render();}
 function render(){chrome();R[SCREENS[cur]]();}
 function pop(h,b){closePop();const d=document.createElement('div');d.className='pop';d.id='pop';d.innerHTML=`<div class="box fade"><button class="x" onclick="closePop()">×</button><h3>${h}</h3>${b}</div>`;d.onclick=e=>{if(e.target===d)closePop()};$('#stage').appendChild(d)}
 function closePop(){const p=$('#pop');if(p)p.remove()}
-function fb(kind,title,text,btn,cb){if(ST.name&&(title===L(TXT.correct)||title===L(TXT.incorrect)))title=title+', '+ST.name;const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
+function fb(kind,title,text,btn,cb){if(ST.name&&(title===L(TXT.correct)||title===L(TXT.incorrect)))title=title+', '+(ST.first||ST.name);const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
 function openJA(){
  const b=`<div class="ja"><ol style="list-style:none;margin-left:0">${TXT.jaSteps.map((s,i)=>`<li><span class="num">${i+1}</span>${L(s)}</li>`).join('')}</ol>
  <table><tr><th>${L(TXT.jaTh[0])}</th><th>${L(TXT.jaTh[1])}</th></tr>${TXT.jaRows.map(r=>`<tr><td>${L(r[0])}</td><td><b>${L(r[1])}</b></td></tr>`).join('')}</table></div>`;
