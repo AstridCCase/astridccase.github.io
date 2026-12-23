@@ -56,7 +56,7 @@ R.gaps=()=>{
   <div class="gk">${L(g.n)}</div>${gaugeSVG(g,run)}
   <div class="gv ${run?'blink':''}">${run?g.v+g.unit:'?'}</div><div class="gt">${lang==='es'?'Meta':'Target'}: ${g.good==='down'?(lang==='es'?'menos de ':'under '):''}${g.t}${g.unit}</div>
   ${run?`<p class="gm fade">${L(g.m)}</p>`:`<button class="btn gogo gbtn" data-i="${i}">${lang==='es'?'Revisar':'Run check'}</button>`}</div>`}).join('')}</div>
- ${done?`<div class="gnotes fade"><div><b>${lang==='es'?'Lo que encontramos':'What we found'}</b>${lang==='es'?'Con el modelo BEM y grupos focales: los problemas no se reportan y los registros de devolución están incompletos o mal capturados. Se reacciona al síntoma, no a la causa.':'With the BEM model and focus groups: issues go unreported and return records are incomplete or entered incorrectly. People react to the symptom, not the cause.'}</div>
+ ${done?`<div class="gnotes fade"><div><b>${lang==='es'?'El mapa de acción':'The action map'}</b>${lang==='es'?'Con el mapeo de acciones de Cathy Moore partimos de la meta del negocio: <b>menos de 5% de devoluciones en 60 días</b>. Luego mapeamos lo que la gente debe <b>hacer</b>: leer los datos, encontrar la causa y nombrar al responsable. Los problemas no se reportan y los registros están incompletos, así que practicarás esas acciones.':'Using Cathy Moore\'s action mapping, we started with the business goal: <b>returns under 5% in 60 days</b>. Then we mapped what people need to <b>do</b>: read the data, find the cause and name the owner. Issues go unreported and records are incomplete, so you will practice those actions.'}</div>
  <div><b>${lang==='es'?'Después del curso':'After this course'}</b>${lang==='es'?'Discusión en línea en el LMS y reuniones de seguimiento con las partes interesadas para cerrar cada brecha.':'Online discussion in the LMS and check-in meetings with stakeholders to close every gap.'}</div></div>`:''}
  </div>`;
  scr().querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{ST.gaps.add(+b.dataset.i);R.gaps();refreshNext()});
@@ -68,11 +68,12 @@ R.o1=()=>{
  const s=ST.o1;const all=s.m.size===4;
  scr().innerHTML=`${sceneBg('','team')}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o1)}</span><h2>${lang==='es'?'La lupa del descubrimiento':'The discovery lens'}</h2></div>
  <div class="obj"><span>${L(TXT.o1p)}</span><span>${L(TXT.o1o)}</span></div>
- ${how(lang==='es'?'Arrastra la <b>lupa</b> sobre el tablero del Proveedor A. Encuentra las 4 pistas escondidas debajo del verde. Luego presiona el Ejemplo y el Contraejemplo.':'Drag the <b>lens</b> over Vendor A\'s scorecard. Find the 4 clues hidden under the green. Then press the Example and the Non-example.')}
+ ${all?'':`<div class="story">${lang==='es'?'<b>Por qué haces esto (acción 1 del mapa):</b> el tablero del Proveedor A dice <b>SLA 98% · En orden</b>. Pero las devoluciones de este proveedor siguen llegando. Un número verde puede esconder el problema real. La <b>lupa del descubrimiento</b> te deja ver los datos que el tablero no muestra.':'<b>Why you are doing this (action 1 on the map):</b> Vendor A\'s scorecard says <b>SLA 98% · On track</b>. But returns from this vendor keep coming in. A green number can hide the real problem. The <b>discovery lens</b> lets you see the data the scorecard does not show.'}</div>`}
+ ${how(lang==='es'?'1. Mueve el mouse sobre el tablero. La <b>lupa sigue tu mouse</b>. 2. Pon la lupa sobre cada <b>?</b> naranja (o presiona el <b>?</b>). 3. Cada dato escondido aparece a la derecha con su explicación. 4. Cuando tengas los 4, presiona el <b>Ejemplo</b> verde y el <b>Contraejemplo</b> gris. Siguiente se desbloquea después.':'1. Move your mouse over the scorecard. The <b>lens follows your mouse</b>. 2. Put the lens on each orange <b>?</b> (or just press the <b>?</b>). 3. Each hidden number appears on the right with what it means. 4. When you have all 4, press the green <b>Example</b> and the gray <b>Non-example</b>. Next unlocks after that.')}
  <div class="lenswrap ${all?'o1all':''}">
   <div class="board" id="board">
    <div class="surf"><div class="sh">${L(TXT.vendorA)}</div><div class="bigok">SLA 98%</div><div class="ok2">✓ ${lang==='es'?'En orden':'On track'}</div>
-    <div class="fakerows"><i></i><i></i><i></i></div></div>
+    <div class="fakerows"><i></i><i></i><i></i></div>${CLUES.map((c,i)=>s.m.has(i)?'':`<div class="qmark" data-i="${i}" style="left:${c.x-20}px;top:${c.y-20}px">?</div>`).join('')}</div>
    <div class="hid" id="hid"><div class="sh">${L(TXT.vendorA)} · ${lang==='es'?'datos de descubrimiento':'discovery data'}</div>
     ${TXT.mets.map((m,i)=>`<div class="clue ${s.m.has(i)?'got':''}" style="left:${CLUES[i].x-80}px;top:${CLUES[i].y-38}px"><div class="ck">${L(m.k)}</div><div class="cv ${m.c}">${m.v}</div><div class="cs">${L(m.s)}</div></div>`).join('')}</div>
    <div class="lens" id="lens"><span></span></div>
@@ -86,11 +87,12 @@ R.o1=()=>{
  const board=$('#board'),hid=$('#hid'),lens=$('#lens');
  let lx=s.lx??80,ly=s.ly??80;const R0=78;
  const place=()=>{lens.style.left=(lx-R0)+'px';lens.style.top=(ly-R0)+'px';hid.style.clipPath=`circle(${R0-4}px at ${lx}px ${ly}px)`;
-  CLUES.forEach((c,i)=>{if(!s.m.has(i)&&Math.hypot(c.x-lx,c.y-ly)<46){s.m.add(i);s.lx=lx;s.ly=ly;R.o1();refreshNext()}})};
+  CLUES.forEach((c,i)=>{if(!s.m.has(i)&&Math.hypot(c.x-lx,c.y-ly)<60){s.m.add(i);s.lx=lx;s.ly=ly;R.o1();refreshNext()}})};
  place();
  let drag=false;const sc=()=>board.getBoundingClientRect().width/board.offsetWidth;
- const mv=e=>{if(!drag)return;const r=board.getBoundingClientRect(),k=sc();lx=Math.max(0,Math.min(board.offsetWidth,(e.clientX-r.left)/k));ly=Math.max(0,Math.min(board.offsetHeight,(e.clientY-r.top)/k));place()};
+ const mv=e=>{const r=board.getBoundingClientRect(),k=sc();lx=Math.max(0,Math.min(board.offsetWidth,(e.clientX-r.left)/k));ly=Math.max(0,Math.min(board.offsetHeight,(e.clientY-r.top)/k));place()};
  board.onpointerdown=e=>{drag=true;board.setPointerCapture(e.pointerId);mv(e)};board.onpointermove=mv;board.onpointerup=()=>{drag=false};
+ scr().querySelectorAll('.qmark').forEach((q,ii)=>q.onclick=ev=>{ev.stopPropagation();const i=+q.dataset.i;lx=CLUES[i].x;ly=CLUES[i].y;place()});
  scr().querySelectorAll('.ex').forEach(e=>e.onclick=()=>{s.e.add(+e.dataset.e);R.o1();refreshNext()});
 };
 
@@ -98,7 +100,7 @@ R.o1=()=>{
 R.dice=()=>{
  const d=ST.dice;const c=d.cur!=null?TXT.cases[d.cur]:null;const solved=Object.keys(d.res).length;
  scr().innerHTML=`${sceneBg('','warehouse')}<div class="pad fade">${remind()}<div class="hdr"><span class="tag n">${L(TXT.o2)}</span><h2>${L(TXT.o2t)}</h2></div>
- <div class="obj"><span>${L(TXT.o2o)}</span></div>${how(L(TXT.o2how))}</div>
+ <div class="obj"><span>${L(TXT.o2o)}</span></div><div class="story">${lang==='es'?'<b>Por qué haces esto (acción 2 del mapa):</b> cuando las devoluciones suben, la tentación es culpar al almacén o a Servicio al Cliente. Estos 4 casos reales te entrenan a buscar dónde empieza el problema antes de nombrar a un responsable.':'<b>Why you are doing this (action 2 on the map):</b> when returns go up, the easy move is to blame the warehouse or Customer Service. These 4 real cases train you to look for where the problem starts before you name an owner.'}</div>${how(L(TXT.o2how))}</div>
  <div class="table2"><div class="felt">${cubeHTML()}</div>
   <button class="btn ${c&&!d.lock?'':'gogo'} rollbig" id="roll" ${(c&&!d.lock)||solved===4||d.rolling?'disabled':''}>${solved?L(TXT.rollAgain):L(TXT.roll)}</button>
   <div class="chips">${TXT.cases.map((_,i)=>`<span class="${d.res[i]===true?'ok':d.res[i]===false?'no':''}">${i+1}</span>`).join('')}</div>

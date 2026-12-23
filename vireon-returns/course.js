@@ -52,7 +52,7 @@ R.title=()=>{
 R.game=()=>{
  const g=ST.g;
  scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag">${lang==='es'?'Calentamiento':'Warm-up'}</span><h2>${L(TXT.gTitle)}</h2></div>
- ${how(L(TXT.gHow))}
+ <div class="story">${lang==='es'?'<b>Por qué haces esto:</b> para encontrar al responsable de un problema (acción 2 del mapa), primero necesitas saber qué le toca a cada rol. Si no, culpas al equipo equivocado.':'<b>Why you are doing this:</b> to find who owns a problem (action 2 on the map), you first need to know what each role is responsible for. Otherwise you blame the wrong team.'}</div>${how(L(TXT.gHow))}
  <div class="ggrid">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}
  ${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):'';
   return `<div class="role"><div class="face"><img src="img/${r.img}.jpg" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
@@ -150,6 +150,7 @@ R.o3=()=>{
  scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
  <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
+ <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si nadie es responsable de la solución y nadie la mide, las devoluciones regresan. Aquí practicas armar un plan que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> finding the cause is only half the job. If nobody owns the fix and nobody measures it, the returns come back. Here you practice building a plan that actually works.'}</div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
   <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.jpg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>

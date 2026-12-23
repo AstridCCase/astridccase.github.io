@@ -1,0 +1,55 @@
+/* Narration scripts (spoken + readable). {n} = learner's first name */
+const NARR={
+title:{en:"Welcome to Vireon Energy. Returns from our vendors keep rising, even when the scorecard looks green. In this course you will learn to read the data, find the real cause, and fix it at the source. Open the five boxes to see who the course is for and what you need. Then press Start the course.",
+ es:"Bienvenido a Vireon Energy. Las devoluciones de nuestros proveedores siguen subiendo, aunque el tablero se vea en verde. En este curso vas a aprender a leer los datos, encontrar la causa real y corregirla desde el origen. Abre los cinco recuadros para ver para quién es el curso y lo que necesitas. Luego presiona Comenzar el curso."},
+game:{en:"{n}, every return problem starts with one of four roles: the vendor, the sourcing manager, the regional manager, or the customer. If you don't know who owns what, you will blame the wrong team. In this warm-up, match each description to the right role. Press a dark box, then press the person it describes. When all four are matched, press Check.",
+ es:"{n}, cada problema de devoluciones empieza con uno de cuatro roles: el proveedor, el gerente de abastecimiento, el gerente regional o el cliente. Si no sabes quién es responsable de qué, vas a culpar al equipo equivocado. En este calentamiento, relaciona cada descripción con el rol correcto. Presiona un recuadro oscuro y luego a la persona que describe. Cuando estén los cuatro, presiona Revisar."},
+gaps:{en:"Why are you here? Because three numbers are below target. On-time delivery, error rate and compliance. Press Run check on each gauge to see how far we are from the goal. Our business goal is simple: vendor returns under five percent in sixty days.",
+ es:"¿Por qué estás aquí? Porque tres números están debajo de la meta: entregas a tiempo, tasa de error y cumplimiento. Presiona Revisar en cada medidor para ver qué tan lejos estamos. Nuestra meta de negocio es sencilla: devoluciones de proveedores menores a cinco por ciento en sesenta días."},
+o1:{en:"{n}, here is the problem. Vendor A's scorecard says ninety-eight percent on time, on track. So everyone thinks Vendor A is fine. But the scorecard only measures timing. It does not show how many items come back, or why. That is why we use discovery metrics: the numbers behind the green. Move your mouse over the scorecard. The lens follows your mouse. Put it on each orange question mark, or press it, to uncover the four hidden numbers. Read what each one means on the right. Then open the example and the non-example.",
+ es:"{n}, este es el problema. El tablero del Proveedor A dice noventa y ocho por ciento a tiempo, en orden. Así que todos creen que el Proveedor A está bien. Pero el tablero solo mide el tiempo. No muestra cuántos artículos regresan ni por qué. Por eso usamos métricas de descubrimiento: los números detrás del verde. Mueve el mouse sobre el tablero. La lupa sigue tu mouse. Ponla sobre cada signo de interrogación naranja, o presiónalo, para descubrir los cuatro datos escondidos. Lee lo que significa cada uno a la derecha. Luego abre el ejemplo y el contraejemplo."},
+dice:{en:"Now you know how to read the data. Let's practice finding the root cause. Each number on the die is a real vendor case. Roll the dice, read the case, and choose the root cause before the timer ends. Remember: complaints and refunds are symptoms. Look for where the problem starts. You have two tries per case.",
+ es:"Ya sabes leer los datos. Vamos a practicar cómo encontrar la causa raíz. Cada número del dado es un caso real de proveedor. Lanza el dado, lee el caso y elige la causa raíz antes de que se acabe el tiempo. Recuerda: las quejas y los reembolsos son síntomas. Busca dónde empieza el problema. Tienes dos intentos por caso."},
+r1:{en:"Let's compare. The wrong way reacts to the symptom and spreads blame. The right way reads the data, finds where the problem starts, and names one owner. Remember these three ideas before you continue.",
+ es:"Comparemos. La forma incorrecta reacciona al síntoma y reparte culpas. La forma correcta lee los datos, encuentra dónde empieza el problema y nombra un responsable. Recuerda estas tres ideas antes de continuar."},
+o3:{en:"{n}, finding the cause is only half the job. If nobody owns the fix, the returns come back. In the Vireon warehouse, four people see the Vendor B problem from different angles. Press each person to hear what they see. Then build the fix: one action, one owner, and one metric. Watch the projected return rate. A strong plan brings it under five percent.",
+ es:"{n}, encontrar la causa es solo la mitad del trabajo. Si nadie es responsable de la solución, las devoluciones regresan. En el almacén de Vireon, cuatro personas ven el problema del Proveedor B desde distintos ángulos. Presiona a cada persona para escuchar lo que ve. Luego arma la solución: una acción, un responsable y una métrica. Observa la tasa de devolución proyectada. Un buen plan la baja a menos de cinco por ciento."},
+r2:{en:"A weak plan has no owner, no date and no number. A strong plan fixes the problem where it starts, names one owner, and measures the result. Next is the final check.",
+ es:"Un plan débil no tiene responsable, fecha ni número. Un plan sólido corrige el problema donde empieza, nombra un responsable y mide el resultado. Sigue la evaluación final."},
+quiz:{en:"Final check. Six questions. You need five correct, eighty percent, to earn your certificate. Take your time, and review the job aid if you need it.",
+ es:"Evaluación final. Seis preguntas. Necesitas cinco correctas, ochenta por ciento, para recibir tu certificado. Tómate tu tiempo y revisa la guía rápida si la necesitas."},
+end:{en:"Congratulations, {n}! Here is your certificate. Now the real test begins. In thirty days, bring one vendor case to your check-in, with an owner, an action and a metric. In sixty days, we will check the numbers: vendor returns under five percent.",
+ es:"¡Felicidades, {n}! Aquí está tu certificado. Ahora empieza la prueba real. En treinta días, lleva un caso de proveedor a tu reunión de seguimiento, con responsable, acción y métrica. En sesenta días revisaremos los números: devoluciones de proveedores menores a cinco por ciento."}
+};
+/* narrator */
+const VO={on:true,speaking:false,open:false};
+function narrText(){const k=SCREENS[cur];const t=NARR[k];if(!t)return '';return L(t).replace(/\{n\}/g,ST.first||(lang==='es'?'Hola':'Hi'))}
+function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?'es':'en';
+ return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
+function speak(){
+ if(!('speechSynthesis' in window))return;speechSynthesis.cancel();VO.speaking=false;updVO();
+ if(!VO.on)return;const t=narrText();if(!t)return;
+ const u=new SpeechSynthesisUtterance(t);u.lang=lang==='es'?'es-US':'en-US';const v=pickVoice();if(v)u.voice=v;u.rate=1;
+ u.onstart=()=>{VO.speaking=true;updVO()};u.onend=u.onerror=()=>{VO.speaking=false;updVO()};speechSynthesis.speak(u);
+}
+function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);
+ document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
+ document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
+ const tr=document.getElementById('trn');if(tr){tr.hidden=!VO.open;tr.querySelector('p').textContent=narrText()}}
+function setupVO(){
+ const top=document.getElementById('top');const jab=document.getElementById('jab');
+ const w=document.createElement('div');w.id='vo';w.innerHTML=`<button class="tbtn" id="voP" title="Replay">↻</button><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="tbtn" id="voT"></button><button class="tbtn" id="voR"></button>`;
+ top.insertBefore(w,jab);
+ const tr=document.createElement('div');tr.id='trn';tr.hidden=true;tr.innerHTML='<button class="x" id="trX">×</button><b>Transcript</b><p></p>';document.getElementById('stage').appendChild(tr);
+ document.getElementById('voP').onclick=()=>{VO.on=true;speak()};
+ document.getElementById('voT').onclick=()=>{VO.on=!VO.on;if(!VO.on){speechSynthesis.cancel();VO.speaking=false}else speak();updVO()};
+ document.getElementById('voR').onclick=()=>{VO.open=!VO.open;updVO()};
+ document.getElementById('trX').onclick=()=>{VO.open=false;updVO()};
+ if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+ updVO();
+}
+/* hook into render: speak after each screen renders (after first user gesture) */
+let VO_ready=false;
+document.addEventListener('pointerdown',()=>{if(!VO_ready){VO_ready=true;speak()}},{once:true});
+const _render=render;render=function(){_render();updVO();if(VO_ready)speak()};
+window.addEventListener('DOMContentLoaded',setupVO);
