@@ -411,3 +411,20 @@ button{font-family:inherit;cursor:pointer;border:0}
 .role .face{height:100px}.role .face img{height:100px}
 .role .slot{min-height:84px;font-size:12.5px}
 .ggrid .desc{min-height:76px;font-size:12.5px}
+/* centering + list formatting */
+.pad.vc{display:flex;flex-direction:column;justify-content:center}
+.pop .box ol,.pop .box ul{margin:8px 0 0 0;padding-left:28px}
+.pop .box li{margin:6px 0;padding-left:4px}
+.pop .box{width:820px}
+/* job aid v2 */
+.ja2 .jahead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ja2 .jahead img{width:96px;height:64px;object-fit:cover;border-radius:10px}
+.ja2 .jahead p{font-size:16px;color:#3a4450}
+.jagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jastep{display:flex;gap:12px;align-items:flex-start;background:#f4f6f9;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
+.jastep .num{flex:none;width:30px;height:30px;border-radius:50%;background:#f39200;color:#1d1406;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0}
+.ja2 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+.ja2 th{background:#1e3b36;color:#fff;text-align:left;padding:9px 12px}
+.ja2 td{padding:8px 12px;border-bottom:1px solid #e4e7ee;vertical-align:middle}
+.jaw{display:flex;align-items:center;gap:10px}
+.jaw img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}

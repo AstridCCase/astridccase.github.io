@@ -33,8 +33,10 @@ function pop(h,b){closePop();const d=document.createElement('div');d.className='
 function closePop(){const p=$('#pop');if(p)p.remove()}
 function fb(kind,title,text,btn,cb){if(ST.name&&(title===L(TXT.correct)||title===L(TXT.incorrect)))title=title+', '+(ST.first||ST.name);const o=$('.fb');if(o)o.remove();const d=document.createElement('div');d.className='fb '+kind;d.innerHTML=`<div class="ft">${title}</div><p>${text}</p><button class="${kind==='ok'||btn===L(TXT.cont)?'gogo':''}">${btn}</button>`;d.querySelector('button').onclick=()=>{d.remove();cb&&cb()};scr().appendChild(d)}
 function openJA(){
- const b=`<div class="ja"><ol style="list-style:none;margin-left:0">${TXT.jaSteps.map((s,i)=>`<li><span class="num">${i+1}</span>${L(s)}</li>`).join('')}</ol>
- <table><tr><th>${L(TXT.jaTh[0])}</th><th>${L(TXT.jaTh[1])}</th></tr>${TXT.jaRows.map(r=>`<tr><td>${L(r[0])}</td><td><b>${L(r[1])}</b></td></tr>`).join('')}</table></div>`;
+ const imgs=['vendor','sourcing','sourcing','vendor',''];
+ const b=`<div class="ja2"><div class="jahead"><img src="img/team.jpg" alt=""><p>${lang==='es'?'Usa estos 4 pasos antes de responder. Las devoluciones se corrigen en equipo.':'Use these 4 steps before you answer. Returns get fixed as a team.'}</p></div>
+ <div class="jagrid">${TXT.jaSteps.map((s,i)=>`<div class="jastep"><span class="num">${i+1}</span><div>${L(s)}</div></div>`).join('')}</div>
+ <table><tr><th>${L(TXT.jaTh[0])}</th><th>${L(TXT.jaTh[1])}</th></tr>${TXT.jaRows.map((r,i)=>`<tr><td>${L(r[0])}</td><td><div class="jaw">${imgs[i]?`<img src="img/${imgs[i]}.jpg" alt="">`:''}<b>${L(r[1])}</b></div></td></tr>`).join('')}</table></div>`;
  pop(L(TXT.jaT),b)}
 const R={};
 /* 1 TITLE */
@@ -52,7 +54,7 @@ R.title=()=>{
 R.game=()=>{
  const g=ST.g;
  scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag">${lang==='es'?'Calentamiento':'Warm-up'}</span><h2>${L(TXT.gTitle)}</h2></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto:</b> para encontrar al responsable de un problema (acción 2 del mapa), primero necesitas saber qué le toca a cada rol. Si no, culpas al equipo equivocado.':'<b>Why you are doing this:</b> to find who owns a problem (action 2 on the map), you first need to know what each role is responsible for. Otherwise you blame the wrong team.'}</div>${how(L(TXT.gHow))}
+ <div class="story">${lang==='es'?'<b>Por qué haces esto:</b> para resolver un problema en equipo (acción 2 del mapa), primero necesitas saber qué le toca a cada rol. Si no, se culpan entre áreas en vez de trabajar juntos.':'<b>Why you are doing this:</b> to solve a problem as a team (action 2 on the map), you first need to know what each role is responsible for. Otherwise areas blame each other instead of working together.'}</div>${how(L(TXT.gHow))}
  <div class="ggrid">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}
  ${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):'';
   return `<div class="role"><div class="face"><img src="img/${r.img}.jpg" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
@@ -135,7 +137,7 @@ function answerDice(i){
 }
 /* 6 & 8 WRONG vs RIGHT + REMEMBER */
 function wr(t,w,wy,r,ry,list,nx,tag){
- scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag g">${tag}</span><h2>${L(t)}</h2></div>
+ scr().innerHTML=`<div class="pad fade vc"><div class="hdr"><span class="tag g">${tag}</span><h2>${L(t)}</h2></div>
  <div class="wr"><div class="c w"><h3>✗ ${lang==='es'?'Forma incorrecta':'Wrong way'}</h3><p>${L(w)}</p><div class="why">${L(wy)}</div></div>
  <div class="c r"><h3>✓ ${lang==='es'?'Forma correcta':'Right way'}</h3><p>${L(r)}</p><div class="why">${L(ry)}</div></div></div>
  <div class="rem"><h3>${L(TXT.remember)}</h3><ol>${list.map(x=>`<li>${L(x)}</li>`).join('')}</ol></div>
@@ -146,15 +148,15 @@ R.r2=()=>wr(TXT.r2t,TXT.r2w,TXT.r2wy,TXT.r2r,TXT.r2ry,TXT.r2l,TXT.r2n,L(TXT.reme
 /* 7 OBJ 3 */
 R.o3=()=>{
  const s=ST.o3;const last=[...s.v].pop();
- const rate=s.ok?'4%':'11%';
+ const rate=s.ok?'2.8%':'11%';
  scr().innerHTML=`<div class="wh"></div><div class="whp fade">${remind()}
  <div class="hdr"><span class="tag n">${L(TXT.o3)}</span><h2>${L(TXT.o3t)}</h2></div>
  <div class="obj"><span>${L(TXT.o3o)}</span></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si nadie es responsable de la solución y nadie la mide, las devoluciones regresan. Aquí practicas armar un plan que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> finding the cause is only half the job. If nobody owns the fix and nobody measures it, the returns come back. Here you practice building a plan that actually works.'}</div>
+ <div class="story">${lang==='es'?'<b>Por qué haces esto (acción 3 del mapa):</b> encontrar la causa es solo la mitad del trabajo. Si cada área trabaja por su lado y nadie ve el estado de los demás, las devoluciones regresan. Aquí practicas armar un plan en equipo que de verdad funcione.':'<b>Why you are doing this (action 3 on the map):</b> finding the cause is only half the job. If each area works on its own and nobody sees the status of the others, the returns come back. Here you practice building a team plan that actually works.'}</div>
  ${how(L(TXT.o3how))}
  <div class="o3g"><div>
   <div class="rolebar">${TXT.roles.map(r=>`<button class="rb ${s.v.has(r.id)?'seen':''} ${s.v.has(r.id)?'':'blink'}" data-r="${r.id}"><img src="img/${r.img}.jpg" alt=""><div>${L(r.n)}</div></button>`).join('')}</div>
-  <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 5%':'Target: under 5%'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
+  <div class="quote">${last?`<b>${L(TXT.roles.find(r=>r.id===last).n)}:</b> ${L(TXT.views.find(v=>v.id===last).q)}`:`<span class="small">${L(TXT.pressRole)}</span>`}</div><div class="meter2"><div class="small" style="font-weight:800;flex:1">${L(TXT.proj)} · ${lang==='es'?'Proveedor B':'Vendor B'}<br>${lang==='es'?'Meta: menos de 3%':'Target: under 3%'}</div><div class="big ${s.ok?'ok blink':''}">${rate}</div></div></div>
  <div>
  ${s.v.size===4?`<div class="builder fade">
   <div class="lb">${L(TXT.lAct)}</div><div class="pills">${TXT.acts.map((a,i)=>`<button class="pill ${s.a===i?'on':''}" data-k="a" data-i="${i}">${L(a)}</button>`).join('')}</div>
