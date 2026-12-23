@@ -199,14 +199,16 @@ R.quiz=()=>{
 /* 10 END */
 R.end=()=>{
  const q=ST.quiz,pass=q.done&&q.score>=5;
- scr().innerHTML=`<div class="pad fade" style="padding-top:18px">
+ const fn=ST.first||ST.name||'';scr().innerHTML=`<div class="pad fade" style="padding-top:18px">
+ <div class="thx ${pass?'ok':'no'}"><b>${pass?`Thank you${fn?', '+fn:''}! You completed the course.`:`Thank you for your work${fn?', '+fn:''}.`}</b><span>${pass?'Here is your certificate. Your next step is below: the real work starts with your team.':'You did not get the certificate yet. Here is what happens now.'}</span></div>
+ ${!pass?`<ol class="nowlist"><li><b>The course stays open</b> in the LMS, so you can come back to it.</li><li><b>Your manager gets a reminder</b> and will set a short time to talk with you.</li><li><b>Review the job aid</b> and the answers you missed in the final check.</li><li><b>Join your team's 30-day check-in</b> and bring one real vendor case. Practice on real work counts.</li></ol>`:''}
  ${pass?`<div class="cert"><div class="small" style="letter-spacing:3px;font-weight:800">VIREON ENERGY</div><h2>${L(TXT.certT)}</h2><div class="nm" id="nm">${ST.name||(lang==='es'?'Participante':'Learner')}</div><p>${L(TXT.certB)}</p>
   <p class="small" style="margin-top:6px">${L(TXT.qt)}: <b class="blink" style="color:#3f8f3a">${q.score}/6</b></p></div>
 `
-  :`<div class="res"><div class="score no">${q.score} / 6</div><p style="font-weight:700">Not completed yet</p><p>${L(TXT.noComp)}</p></div>`}
+  :''}
  <h3 style="margin-top:14px;font-size:24px;color:#1e3b36">${L(TXT.nextT)}</h3>
  <div class="next3">${TXT.n3.map(n=>`<div><b>${L(n.h)}</b>${L(n.b)}</div>`).join('')}</div>
- ${pass?`<p class="small" style="margin-top:8px">${L(TXT.noComp)}</p>`:''}<button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button> <button class="btn rcase" style="margin-top:8px">A real case</button></div>
+ <button class="btn" id="refs" style="margin-top:8px;background:#1e3b36;color:#fff">References</button> <button class="btn rcase" style="margin-top:8px">A real case</button></div>
  <img src="img/haley.jpg" style="position:absolute;right:40px;top:24px;width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2)" alt="">`;
  const ni=$('#nmi');if(ni)ni.oninput=()=>{ST.name=ni.value;$('#nm').textContent=ni.value||'\u00a0'};
 };

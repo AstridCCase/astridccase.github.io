@@ -501,3 +501,16 @@ button{font-family:inherit;cursor:pointer;border:0}
 /* "Listen first" label lives in the top bar, never over content */
 #vblock{z-index:21!important}
 #vblock span{position:fixed!important;top:13px!important;right:18px!important;left:auto!important;bottom:auto!important;transform:none!important;font-size:12px!important;padding:6px 12px!important;right:14px!important}
+
+/* segmenting: parts appear as the voice reaches them */
+.chw{opacity:0!important;transform:translateY(12px);pointer-events:none}
+.chin{animation:chIn .7s ease both}
+@keyframes chIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.thx{display:flex;flex-direction:column;gap:2px;padding:12px 18px;border-radius:14px;margin:0 160px 10px 0;color:#fff}
+.thx.ok{background:#3f8f3a}.thx.no{background:#1e3b36;border-left:6px solid #f39200}
+.thx b{font:700 24px Oswald,sans-serif}.thx span{font-size:15px}
+.nowlist{background:#fff;border-radius:14px;padding:12px 18px 12px 42px;margin:0 160px 6px 0;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.nowlist li{margin:3px 0}
+.thx+.cert{margin-top:4px;padding:12px 20px}.thx~h3{margin-top:8px!important}
+.next3>div{padding:10px 14px!important;min-height:0!important}#refs,.res~.btn,.pad>.btn.rcase{padding:8px 16px!important;font-size:14px!important}

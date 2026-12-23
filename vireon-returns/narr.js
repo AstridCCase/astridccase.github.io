@@ -27,12 +27,12 @@ function narrText(){const k=SCREENS[cur];const t=NARR[k];if(!t)return '';return 
 function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?'es':'en';
  return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
 const VA=new Audio();VA.preload='auto';
-VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;updVO()};
+VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;chAll();updVO()};
 const PENDING=new Set(['title','dice','o3','end']);
-function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{if(done){done()}else{VO.speaking=false;updVO()}};
- VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;updVO();if(done)setTimeout(done,2600)})}
-function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false}
-function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k)}
+function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{if(done){done()}else{VO.speaking=false;chAll();updVO()}};
+ VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;chAll();updVO();if(done)setTimeout(done,2600)})}
+function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false;chAll()}
+function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k);if(VO.speaking&&!PENDING.has(k))chSetup(k)}
 function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);document.querySelectorAll('#nx,#st,#nmStart').forEach(x=>x.classList.toggle('vlock',VO.speaking));vBlock(VO.speaking);{const sg=document.getElementById('stage');if(sg)sg.classList.toggle('vtalk',VO.speaking)}if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}
  document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
  document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
@@ -64,7 +64,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 function vBlock(on){const st=document.getElementById('stage'),sc=document.getElementById('scr');if(!st||!sc)return;
  let o=document.getElementById('vblock');
- if(!o){o=document.createElement('div');o.id='vblock';o.innerHTML='<span>Listen first. Unlocks when the voice ends.</span>';
+ if(!o){o=document.createElement('div');o.id='vblock';o.innerHTML='<span>Listen first</span>';
   ['click','mousedown','pointerdown','touchstart','dragstart'].forEach(ev=>o.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();if(ev==='click'){const s=o.querySelector('span');s.classList.remove('pulse');void s.offsetWidth;s.classList.add('pulse')}}));st.appendChild(o)}
  o.style.top=sc.offsetTop+'px';o.style.height=sc.offsetHeight+'px';o.hidden=!on}
 
@@ -87,3 +87,16 @@ function showCase(){pop('A real case: green reports, red reality',
 '<p class="refi" style="font-size:14px;color:#33403d"><b>The name for it:</b> the "watermelon effect." Service reports are green on the outside, but the real service, and the experience of the people who receive it, is red on the inside.</p>'+
 '<p class="refi"><a href="https://www.gsb.stanford.edu/faculty-research/case-studies/unsafe-children-mattels-toy-recalls-supply-chain-management" target="_blank">Read the Stanford case study</a> · <a href="https://www.computerweekly.com/opinion/Watermelon-SLAs-making-sense-of-green-and-red-alerts" target="_blank">Read about watermelon SLAs</a></p>')}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rcase,.rcase')){e.preventDefault();showCase()}});
+
+/* Segmenting (Clark & Mayer): show each part when the voice reaches it */
+const CH={
+ game:[['.story',0],['.role:has(.slot[data-r="vendor"])',3.5],['.role:has(.slot[data-r="sourcing"])',4.5],['.role:has(.slot[data-r="regional"])',5.8],['.role:has(.slot[data-r="customer"])',7.1],['.how',13.2],['.desc',14.6],['.ggrid+div',20]],
+ o1:[['.obj',0],['.story',0.5],['.lenswrap .board',8.6],['.how',19.2],['.lenswrap .found',28.5]],
+ r1:[['.wr .c.w',1.3],['.wr .c.r',4.7],['.rem',10.2],['.pad>p',12]],
+ r2:[['.wr .c.w',0.1],['.wr .c.r',5.6],['.rem',12],['.pad>p',13.6]]
+};
+let chList=[];
+function chSetup(k){chList=[];const spec=CH[k];if(!spec)return;
+ spec.forEach(([sel,at])=>{scr().querySelectorAll(sel).forEach(el=>{if(at>0){el.classList.add('chw');chList.push([el,at])}})});VA.ontimeupdate=chTick}
+function chTick(){const t=VA.currentTime;chList.forEach(([el,at])=>{if(t>=at&&el.classList.contains('chw')){el.classList.remove('chw');el.classList.add('chin')}})}
+function chAll(){chList.forEach(([el])=>{el.classList.remove('chw')});chList=[];VA.ontimeupdate=null}
