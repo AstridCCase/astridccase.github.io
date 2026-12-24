@@ -20,17 +20,17 @@ tcards:[
 ],
 haleyHi:{en:"Hi, I'm Haley, Sourcing Manager. Returns are up and nobody agrees on why. Let's find out together.",es:"Hola, soy Haley, gerente de abastecimiento. Las devoluciones subieron y nadie se pone de acuerdo en por qué. Vamos a descubrirlo juntos."},
 // game
-gTitle:{en:"Warm-up game: Who Owns What?",es:"Juego de calentamiento: ¿Quién es responsable de qué?"},
+gTitle:{en:"Warm-up game: Who Does What?",es:"Juego de calentamiento: ¿Quién es responsable de qué?"},
 gHow:{en:"Press a dark box, then press the role it describes. Match all 4, then press <b>Check</b>. You have 2 tries.",es:"Presiona un recuadro oscuro y luego presiona el rol que describe. Relaciona los 4 y presiona <b>Revisar</b>. Tienes 2 intentos."},
 check:{en:"Check",es:"Revisar"},
 roles:[
  {id:"vendor",img:"vendor",n:{en:"Vendor",es:"Proveedor"},d:{en:"External supplier of approved components. Works within the spec, but sourcing decisions can affect it.",es:"Proveedor externo de componentes aprobados. Trabaja dentro de la especificación, pero las decisiones de abastecimiento lo afectan."}},
- {id:"sourcing",img:"sourcing",n:{en:"Sourcing Manager",es:"Gerente de abastecimiento"},d:{en:"Internal owner of specs and vendor coordination. Decisions here shape product alignment and documentation.",es:"Responsable interno de las especificaciones y de la coordinación con proveedores. Sus decisiones definen la alineación del producto y la documentación."}},
+ {id:"sourcing",img:"sourcing",n:{en:"Sourcing Manager",es:"Gerente de abastecimiento"},d:{en:"Leads specs and vendor coordination. Decisions here shape product alignment and documentation.",es:"Responsable interno de las especificaciones y de la coordinación con proveedores. Sus decisiones definen la alineación del producto y la documentación."}},
  {id:"regional",img:"regional",n:{en:"Regional Manager",es:"Gerente regional"},d:{en:"Field lead who watches performance and returns, and raises problems that keep coming back.",es:"Líder de campo que vigila el desempeño y las devoluciones, y reporta los problemas que se repiten."}},
  {id:"customer",img:"customer",n:{en:"Customer",es:"Cliente"},d:{en:"End user who reports fit issues, delays or missing parts. Their feedback drives return trends.",es:"Usuario final que reporta problemas de ajuste, retrasos o piezas faltantes. Sus comentarios mueven las tendencias de devolución."}}
 ],
 gOk:{en:"All 4 roles are right. Keep these roles in mind: every return problem in this course needs all of them working as one team.",es:"Los 4 roles están correctos. Recuerda estos roles: cada problema de devoluciones de este curso necesita a todos trabajando como un solo equipo."},
-gNo:{en:"Some matches are wrong (marked in orange). Hint: the sourcing manager owns specs; the regional manager watches the field.",es:"Algunas respuestas están mal (marcadas en naranja). Pista: el gerente de abastecimiento es responsable de las especificaciones; el gerente regional vigila el campo."},
+gNo:{en:"Some matches are wrong (marked in orange). Hint: the sourcing manager leads specs and contracts; the regional manager watches the field.",es:"Algunas respuestas están mal (marcadas en naranja). Pista: el gerente de abastecimiento es responsable de las especificaciones; el gerente regional vigila el campo."},
 // gaps
 gapTitle:{en:"Why are you here? The gaps",es:"¿Por qué estás aquí? Las brechas"},
 gapHow:{en:"Press each card to flip it. Read all 3 to unlock Next.",es:"Presiona cada recuadro para voltearlo. Lee los 3 para desbloquear Siguiente."},

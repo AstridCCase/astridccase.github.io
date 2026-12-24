@@ -2,7 +2,7 @@
 const NARR={
 title:{en:"Welcome to Vireon Energy. Returns from our vendors keep rising, even when the scorecard looks green. A scorecard can't tell you why. It can only tell you where to look. In this course you will practice spotting the warning signs, confirming what is really happening, and fixing it as a team, week by week. Open the three boxes to see who the course is for, the goal and what happens next. Then press Start the course.",
  es:"Bienvenido a Vireon Energy. Las devoluciones de nuestros proveedores siguen subiendo, aunque el tablero se vea en verde. En este curso vas a aprender a leer los datos, encontrar la causa real y corregirla desde el origen. Abre los cinco recuadros para ver para quién es el curso y lo que necesitas. Luego presiona Comenzar el curso."},
-game:{en:"{n}, every return problem starts with one of four roles: the vendor, the sourcing manager, the regional manager, or the customer. If you don't know what each role does, teams blame each other instead of working together. In this warm-up, match each description to the right role. Press a dark box, then press the person it describes. When all four are matched, press Check.",
+game:{en:"{n}, every return problem starts with one of four roles: the vendor, the sourcing manager, the regional manager, or the customer. In this warm-up, match each description to the right role. Press a dark box, then press the person it describes. When all four are matched, press Check.",
  es:"{n}, cada problema de devoluciones empieza con uno de cuatro roles: el proveedor, el gerente de abastecimiento, el gerente regional o el cliente. Si no sabes qué hace cada rol, las áreas se culpan en vez de trabajar juntas. En este calentamiento, relaciona cada descripción con el rol correcto. Presiona un recuadro oscuro y luego a la persona que describe. Cuando estén los cuatro, presiona Revisar."},
 gaps:{en:"Why are you here? Because three numbers are below target. On-time delivery, error rate and compliance. Press Run check on each gauge to see how far we are from the goal. Our business goal: vendor returns under three percent in forty-five days.",
  es:"¿Por qué estás aquí? Porque tres números están debajo de la meta: entregas a tiempo, tasa de error y cumplimiento. Presiona Revisar en cada medidor para ver qué tan lejos estamos. Nuestra meta de negocio: devoluciones de proveedores menores a tres por ciento en cuarenta y cinco días."},
@@ -91,7 +91,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rc
 
 /* Segmenting (Clark & Mayer): show each part when the voice reaches it */
 const CH={
- game:[['.story',0],['.role:has(.slot[data-r="vendor"])',3.5],['.role:has(.slot[data-r="sourcing"])',4.5],['.role:has(.slot[data-r="regional"])',5.8],['.role:has(.slot[data-r="customer"])',7.1],['.how',13.2],['.desc',14.6],['.ggrid+div',20]],
+ game:[['.story',0],['.role:has(.slot[data-r="vendor"])',3.5],['.role:has(.slot[data-r="sourcing"])',4.5],['.role:has(.slot[data-r="regional"])',5.8],['.role:has(.slot[data-r="customer"])',7.1],['.how',8.2],['.desc',9.6],['.ggrid+div',15]],
  o1:[['.obj',0],['.story',0.5],['.lenswrap .board',8.6],['.how',19.2],['.lenswrap .found',28.5]],
  r1:[['.wr .c.w',1.3],['.wr .c.r',4.7],['.rem',10.2],['.pad>p',12]],
  r2:[['.wr .c.w',0.1],['.wr .c.r',5.6],['.rem',12],['.pad>p',13.6]]

@@ -54,7 +54,7 @@ R.title=()=>{
 R.game=()=>{
  const g=ST.g;
  scr().innerHTML=`<div class="pad fade"><div class="hdr"><span class="tag">${lang==='es'?'Calentamiento':'Warm-up'}</span><h2>${L(TXT.gTitle)}</h2></div>
- <div class="story">${lang==='es'?'<b>Por qué haces esto:</b> para resolver un problema en equipo (acción 2 del mapa), primero necesitas saber qué le toca a cada rol. Si no, se culpan entre áreas en vez de trabajar juntos.':'<b>Why you are doing this:</b> to solve a problem as a team (action 2 on the map), you first need to know what each role is responsible for. Otherwise areas blame each other instead of working together.'}</div>${how(L(TXT.gHow))}
+ <div class="story">${lang==='es'?'<b>Por qué haces esto:</b> para resolver un problema en equipo (acción 2 del mapa), primero necesitas saber qué le toca a cada rol. Si no, se culpan entre áreas en vez de trabajar juntos.':'<b>Why you are doing this:</b> Vireon is moving to a 100% team approach. Everyone knows what the others do and contributes beyond their own role, and that is also how people grow and get promoted here. Before you solve any case, learn what each role brings to the team.'}</div>${how(L(TXT.gHow))}
  <div class="ggrid">${TXT.roles.map((r,i)=>`<div class="desc ${Object.values(g.map).includes(i)?'used':''} ${g.sel===i?'sel':''}" data-i="${i}" draggable="true">${L(r.d)}</div>`).join('')}
  ${shuffleFixed().map(ri=>{const r=TXT.roles[ri];const di=g.map[r.id];const cls=g.res?(g.res[r.id]?'ok':'bad'):'';
   return `<div class="role"><div class="face"><img src="img/${r.img}.jpg" alt=""></div><div class="lab">${L(r.n)}</div><div class="slot ${cls}" data-r="${r.id}">${di!=null?L(TXT.roles[di].d):'<span class="small">+</span>'}</div></div>`}).join('')}</div>
@@ -237,7 +237,7 @@ function askConfirm(c){const d=ST.dice;
 
 /* "In this section you learned" summaries */
 const LEARN={
- game:['Warm-up','what each of the 4 roles (vendor, sourcing manager, regional manager, customer) is responsible for, so the team knows who does what before solving a case'],
+ game:['Warm-up','what each of the 4 roles (vendor, sourcing manager, regional manager, customer) brings to the team, so everyone knows what the others do and can contribute beyond their own role'],
  gaps:['Why you are here','the business goal (vendor returns under 5% in 90 days), the three actions that reach it, and how to do the math behind the goal: return rate, the limit and the gap'],
  o1:['Objective 1: Identify the warning signs','that a green SLA only measures timing, which hidden signals to look for (return rate, top reasons, records with no reason code, complaints), and to look behind the number before you decide'],
  dice:['Objective 2: Select where to investigate and how to confirm it','to use the data to choose where the problem most likely starts, and to confirm it with evidence (sample returns, the onboarding file, the contract) before the team acts'],
