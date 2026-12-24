@@ -566,3 +566,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .calc .cnum em{font-size:24px}.calc .cnum span{padding:6px 12px}.cq2 .dopts .opt{padding:8px 12px;margin-bottom:6px}.cq2 h3{font-size:17px}.ctool{margin:4px 0 8px}.calc{height:auto}
 .amwrap .amre{top:-2px!important;bottom:auto!important;right:0!important}.amnext{width:640px}
 .amnext{left:0!important;transform:none!important;width:262px!important;bottom:0!important;font-size:13px}.amnext .btn{margin:8px 0 0!important}
+/* role photos: show the whole face */
+.role .face img[src*="sourcing"]{object-position:50% 30%!important}
+.role .face img[src*="regional"]{object-position:50% 26%!important}
+.role .face img[src*="vendor"]{object-position:50% 30%!important}
+.role .face img[src*="customer"]{object-position:50% 35%!important}
+.g4 .role .face,.ggrid .role .face{height:138px!important}
+.g4 .role .face img,.ggrid .role .face img{height:138px!important}
