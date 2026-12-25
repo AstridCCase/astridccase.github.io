@@ -587,3 +587,5 @@ button{font-family:inherit;cursor:pointer;border:0}
 .rqp{padding:4px 12px!important;font-size:14px!important;background:#fff!important;color:#1e3b36!important;border:2px solid #fff!important;animation:blink 1.4s ease-in-out infinite}
 .rqp.bad{background:#f6dcc2!important;border-color:#c26a12!important;animation:none;opacity:.7}
 .nt{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.nt th{text-align:left;background:#1e3b36;color:#fff;padding:6px 10px}.nt th:last-child{background:#3f8f3a}.nt td{padding:6px 10px;border-bottom:1px solid #e8ebef;vertical-align:top}.nt td:first-child{color:#8a5a1c}.nt td:last-child{font-weight:700;color:#1e3b36}
+.amres{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:7;background:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center;font-size:16px;border-top:6px solid #f39200}.amres div{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#vwait{max-width:520px;white-space:normal}

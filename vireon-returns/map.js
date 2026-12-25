@@ -46,6 +46,7 @@ R.gaps=()=>{
  <div class="amwrap"><svg viewBox="0 0 1180 500" class="amsvg" id="amsvg">${svg}</svg>
   <div class="amcap" id="amcap">${amStep?L(AMT.steps[Math.min(amStep,6)-1]):''}</div>
   ${amStep===0?`<div class="amintro"><img src="img/truck.jpg" alt=""><div class="aitext"><small>WHY ARE YOU HERE?</small><b>Three numbers are below target</b><div class="aik"><span><em>68%</em>On-time delivery<i>target 90%</i></span><span><em>12%</em>Error rate<i>target under 5%</i></span><span><em>74%</em>Compliance<i>target 95%</i></span></div></div></div>`:''}
+  ${amStep>0&&amStep<6?`<div class="amres fade"><b>Welcome back.</b> You stopped at step ${amStep} of 6.<div><button class="btn gogo" id="amcont">▶ Continue the map</button><button class="btn d" id="amrst">↻ Start the map again</button></div></div>`:''}
   ${amStep===0?`<button class="btn gogo amgo" id="amgo">▶ ${lang==='es'?'Ver cómo crece el mapa':'Watch the map grow'}</button>`:''}
   ${done?`<div class="amnext fade"><b>Next: you make the decisions.</b> In the next sections you will face real vendor cases. Use this map to decide: look behind the number, confirm it with evidence, and fix it as a team. Pay attention.</div>`:''}
   ${done?`<button class="btn d amre" id="amre">↻ ${lang==='es'?'Ver otra vez':'Watch again'}</button>`:''}</div></div>`;
@@ -59,6 +60,8 @@ R.gaps=()=>{
    else amTimer=setTimeout(go2,2600)};
   next()};
  const b=$('#amgo');if(b)b.onclick=()=>{b.remove();const ai=document.querySelector('.amintro');if(ai)ai.remove();play()};
+ const ac=$('#amcont');if(ac)ac.onclick=()=>{document.querySelector('.amres').remove();play()};
+ const ar=$('#amrst');if(ar)ar.onclick=()=>{amStep=0;R.gaps();setTimeout(()=>{const bb=$('#amgo');bb&&bb.click()},50)};
  const r=$('#amre');if(r)r.onclick=()=>{amStep=0;R.gaps();setTimeout(()=>{const bb=$('#amgo');bb&&bb.click()},50)};
 };
 NARR.gaps={en:"Why are you here? Our numbers are below target. On-time delivery is sixty-eight percent, the error rate is twelve percent, and compliance is seventy-four percent. To decide what this course should teach, we used action mapping. Press Watch the map grow, and follow it step by step.",

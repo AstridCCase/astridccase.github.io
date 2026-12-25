@@ -29,10 +29,17 @@ function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?
 const VA=new Audio();VA.preload='auto';
 VA.onplay=()=>{VO.speaking=true;updVO()};VA.onerror=()=>{VO.speaking=false;chAll();updVO()};
 const PENDING=new Set(['title','dice','o3','end']);
-function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{if(done){done()}else{VO.speaking=false;chAll();updVO()}};
+function playClip(name,done){if(PENDING.has(name)){VO.speaking=false;updVO();if(done)setTimeout(done,3500);return}try{VA.pause()}catch(e){}VA.onended=()=>{if(done){done()}else{if(curClip&&name===curClip)HEARD.add(curClip);VO.speaking=false;chAll();updVO()}};
  VA.src='audio/'+name+'.mp3';VA.currentTime=0;VO.speaking=true;updVO();const p=VA.play();if(p&&p.catch)p.catch(()=>{VO.speaking=false;chAll();updVO();if(done)setTimeout(done,2600)})}
 function stopClip(){try{VA.pause()}catch(e){}VO.speaking=false;chAll()}
-function speak(){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;playClip(k);if(VO.speaking&&!PENDING.has(k))chSetup(k)}
+const HEARD=new Set();let curClip=null;
+function speak(force){stopClip();updVO();if(!VO.on)return;const k=SCREENS[cur];if(!NARR[k])return;
+ if(HEARD.has(k)&&!force){if(!document.querySelector('.amres'))backNote();return}
+ curClip=k;playClip(k);if(VO.speaking&&!PENDING.has(k))chSetup(k)}
+function backNote(){let m=document.getElementById('vwait');if(!m){m=document.createElement('div');m.id='vwait';document.getElementById('stage').appendChild(m)}
+ m.textContent='Welcome back. Your progress on this page is saved. Press ↻ at the top to hear the introduction again.';m.classList.remove('show');void m.offsetWidth;m.classList.add('show')}
+/* preload every clip so the voice starts right away */
+(function(){const names=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'].concat(['map1','map2','map3','map4','map5','map6']);window._pre=names.map(x=>{const a=new Audio();a.preload='auto';a.src='audio/'+x+'.mp3';return a})})();
 function updVO(){const w=document.getElementById('vo');if(!w)return;w.classList.toggle('talk',VO.speaking);document.querySelectorAll('#nx,#st,#nmStart').forEach(x=>x.classList.toggle('vlock',VO.speaking));vBlock(VO.speaking);{const sg=document.getElementById('stage');if(sg)sg.classList.toggle('vtalk',VO.speaking)}if(!VO.speaking){const m=document.getElementById('vwait');if(m)m.remove()}
  document.getElementById('voT').textContent=VO.on?(lang==='es'?'Voz: sí':'Voice: on'):(lang==='es'?'Voz: no':'Voice: off');
  document.getElementById('voR').textContent=lang==='es'?'Leer':'Read it';
@@ -42,8 +49,8 @@ function setupVO(){
  const w=document.createElement('div');w.id='vo';w.innerHTML=`<button class="tbtn" id="voP" title="Replay">↻</button><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="tbtn" id="voT"></button><button class="tbtn" id="voR"></button>`;
  top.insertBefore(w,jab);
  const tr=document.createElement('div');tr.id='trn';tr.hidden=true;tr.innerHTML='<button class="x" id="trX">×</button><b>Transcript</b><p></p>';document.getElementById('stage').appendChild(tr);
- document.getElementById('voP').onclick=()=>{VO.on=true;speak()};
- document.getElementById('voT').onclick=()=>{VO.on=!VO.on;if(!VO.on)stopClip();else speak();updVO()};
+ document.getElementById('voP').onclick=()=>{VO.on=true;speak(true)};
+ document.getElementById('voT').onclick=()=>{VO.on=!VO.on;if(!VO.on)stopClip();else speak(true);updVO()};
  document.getElementById('voR').onclick=()=>{VO.open=!VO.open;updVO()};
  document.getElementById('trX').onclick=()=>{VO.open=false;updVO()};
  
