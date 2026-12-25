@@ -6,12 +6,13 @@ const ST={t:new Set(),g:{tries:0,done:false,map:{},sel:null,res:null},
   gaps:new Set(),o1:{m:new Set(),e:new Set()},
   dice:{order:[],cur:null,tries:0,res:{},rolling:false,face:1,ans:null,lock:false},
   o3:{v:new Set(),a:null,o:null,m:null,tries:0,done:false,ok:false},
-  quiz:{i:0,score:0,ans:[],pick:[],done:false,att:1},name:''};
+  quiz:{i:0,score:0,ans:[],pick:[],done:false,att:1},rq:{r1:[],r2:[]},name:''};
+let key='r1';
 let cur=0, timerId=null;
 const SCREENS=['title','game','gaps','o1','dice','r1','o3','r2','quiz','end'];
 const unlocked=()=>({
  title:true, game:ST.g.done, gaps:ST.gaps.size===3&&!!(ST.calc&&ST.calc.done), o1:ST.o1.m.size===4&&!!(ST.o1.d&&ST.o1.d.done),
- dice:Object.keys(ST.dice.res).length===4, r1:true, o3:ST.o3.done, r2:true, quiz:ST.quiz.done&&(ST.quiz.score>=5||ST.quiz.att>=2), end:true})[SCREENS[cur]];
+ dice:Object.keys(ST.dice.res).length===4, r1:RQ.r1.every((_,j)=>ST.rq.r1[j]&&ST.rq.r1[j].done), o3:ST.o3.done, r2:RQ.r2.every((_,j)=>ST.rq.r2[j]&&ST.rq.r2[j].done), quiz:ST.quiz.done&&(ST.quiz.score>=5||ST.quiz.att>=2), end:true})[SCREENS[cur]];
 function how(t){return `<div class="how"><b>${L(TXT.howto)}</b> ${t}</div>`}
 function remind(){return `<div class="remind" onclick="openJA()">${L(TXT.remindJA)} ▸</div>`}
 function chrome(){
@@ -140,11 +141,31 @@ function wr(t,w,wy,r,ry,list,nx,tag){
  scr().innerHTML=`<div class="pad fade vc"><div class="hdr"><span class="tag g">${tag}</span><h2>${L(t)}</h2></div>
  <div class="wr"><div class="c w"><h3>✗ ${lang==='es'?'Forma incorrecta':'Wrong way'}</h3><p>${L(w)}</p><div class="why">${L(wy)}</div></div>
  <div class="c r"><h3>✓ ${lang==='es'?'Forma correcta':'Right way'}</h3><p>${L(r)}</p><div class="why">${L(ry)}</div></div></div>
- <div class="rem"><h3>${L(TXT.remember)}</h3><ol>${list.map(x=>`<li>${L(x)}</li>`).join('')}</ol></div>
+ <div class="rem rq"><h3>Your conclusion<small>Complete each sentence</small></h3><div class="rql">${rqHTML(key)}</div></div>
  <p style="margin-top:12px;font-weight:700;color:#1e3b36">${L(nx)}</p></div>`;
+ rqWire(key);
 }
-R.r1=()=>wr(TXT.r1t,TXT.r1w,TXT.r1wy,TXT.r1r,TXT.r1ry,TXT.r1l,TXT.r1n,L(TXT.remember));
-R.r2=()=>wr(TXT.r2t,TXT.r2w,TXT.r2wy,TXT.r2r,TXT.r2ry,TXT.r2l,TXT.r2n,L(TXT.remember));
+/* Learners build their own conclusion: choose the word that completes each sentence */
+const RQ={
+ r1:[{pre:'Complaints and refunds are',o:['symptoms','the cause'],a:0,post:'.',h:'Look at the wrong way: it reacted to complaints and refunds, and returns kept coming back.'},
+     {pre:'The data tells you',o:['what the cause is','where to look first'],a:1,post:'.',h:'Look at the right way: the 11% pointed to packaging, but they still checked before deciding.'},
+     {pre:'Before the team acts, confirm the cause with',o:['evidence and the people involved','the vendor\'s word'],a:0,post:'.',h:'Look at the right way: they checked the onboarding file and tested boxes with the warehouse.'}],
+ r2:[{pre:'Fix the problem where it',o:['shows up','starts'],a:1,post:', not where people complain.',h:'Look at the strong plan: the vendor updates the spec at the source.'},
+     {pre:'The whole team works from',o:['one shared tracker','their own lists'],a:0,post:', with one clear lead.',h:'Look at the weak plan: one person worked alone and nobody knew the status.'},
+     {pre:'Check the return rate every',o:['quarter','week'],a:1,post:' and adjust until the fix holds.',h:'Look at the strong plan: the team reviews the tracker every Monday.'}]
+};
+function rqHTML(key){const st=ST.rq[key];return RQ[key].map((q,i)=>{const s=st[i]||{t:0,done:false};
+ return `<div class="rqi ${s.done?(s.ok?'ok':'no'):''}"><span class="rqn">${i+1}</span><div>${q.pre} ${s.done?`<b class="rqa">${q.o[q.a]}</b>`:`<span class="rqb">______</span>`}${q.post}
+  ${s.done?'':`<div class="rqo">${q.o.map((o,k)=>`<button class="pill rqp" data-q="${i}" data-k="${k}">${o}</button>`).join('')}</div>`}</div></div>`}).join('')}
+function rqWire(key){const st=ST.rq[key];
+ scr().querySelectorAll('.rqp').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,k=+b.dataset.k,q=RQ[key][i];st[i]=st[i]||{t:0,done:false};st[i].t++;
+  if(k===q.a){st[i].done=true;st[i].ok=st[i].t===1}else if(st[i].t>=2){st[i].done=true;st[i].ok=false}
+  else{b.classList.add('bad');b.disabled=true;fb('no','Not quite','<b>Hint:</b> '+q.h,L(TXT.again),()=>{const f=document.querySelector('.fb');if(f)f.remove()});return}
+  const box=scr().querySelector('.rql');box.innerHTML=rqHTML(key);rqWire(key);
+  if(RQ[key].every((_,j)=>st[j]&&st[j].done)){refreshNext();fb('ok','Your conclusion','You built it yourself: '+RQ[key].map(x=>x.pre+' <b>'+x.o[x.a]+'</b>'+x.post).join(' '),L(TXT.cont),()=>{const f=document.querySelector('.fb');if(f)f.remove()})}
+ });}
+R.r1=()=>{key='r1';wr(TXT.r1t,TXT.r1w,TXT.r1wy,TXT.r1r,TXT.r1ry,TXT.r1l,TXT.r1n,L(TXT.remember))};
+R.r2=()=>{key='r2';wr(TXT.r2t,TXT.r2w,TXT.r2wy,TXT.r2r,TXT.r2ry,TXT.r2l,TXT.r2n,L(TXT.remember))};
 /* 7 OBJ 3 */
 R.o3=()=>{
  const s=ST.o3;const last=[...s.v].pop();

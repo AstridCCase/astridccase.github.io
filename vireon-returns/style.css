@@ -573,3 +573,17 @@ button{font-family:inherit;cursor:pointer;border:0}
 .role .face img[src*="customer"]{object-position:50% 35%!important}
 .g4 .role .face,.ggrid .role .face{height:138px!important}
 .g4 .role .face img,.ggrid .role .face img{height:138px!important}
+
+/* build-your-own conclusion */
+.rem.rq{display:grid;grid-template-columns:190px 1fr;align-items:start}
+.rem.rq h3 small{display:block;font:600 13px "Open Sans",sans-serif;color:#cfe6d8;margin-top:4px;letter-spacing:0;text-transform:none}
+.rql{display:flex;flex-direction:column;gap:8px}
+.rqi{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:#fff}
+.rqn{flex:none;width:24px;height:24px;border-radius:50%;background:#f39200;color:#1d1406;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:1px}
+.rqi.ok .rqn{background:#8dc63f}.rqi.no .rqn{background:#c26a12;color:#fff}
+.rqb{color:#ffc46b;font-weight:800;letter-spacing:1px}
+.rqa{color:#ffc46b}
+.rqo{display:inline-flex;gap:8px;margin-left:8px;vertical-align:middle}
+.rqp{padding:4px 12px!important;font-size:14px!important;background:#fff!important;color:#1e3b36!important;border:2px solid #fff!important;animation:blink 1.4s ease-in-out infinite}
+.rqp.bad{background:#f6dcc2!important;border-color:#c26a12!important;animation:none;opacity:.7}
+.nt{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.nt th{text-align:left;background:#1e3b36;color:#fff;padding:6px 10px}.nt th:last-child{background:#3f8f3a}.nt td{padding:6px 10px;border-bottom:1px solid #e8ebef;vertical-align:top}.nt td:first-child{color:#8a5a1c}.nt td:last-child{font-weight:700;color:#1e3b36}
