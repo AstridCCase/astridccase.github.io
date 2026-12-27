@@ -1,6 +1,6 @@
 /* Narration scripts (spoken + readable). {n} = learner's first name */
 const NARR={
-title:{en:"Welcome to Vireon Energy. Returns from our vendors keep rising, even when the scorecard looks green. A scorecard can't tell you why. It can only tell you where to look. In this course you will practice three skills: spotting the warning signs, choosing where to look and how to confirm it, and planning a team fix. Open the three boxes to see who the course is for, the goal and what happens next. Then press Start the course.",
+title:{en:"Welcome to Vireon Energy. Open the three boxes to see who the course is for, the goal and what happens next. Then press Start the course.",
  es:"Bienvenido a Vireon Energy. Las devoluciones de nuestros proveedores siguen subiendo, aunque el tablero se vea en verde. En este curso vas a aprender a leer los datos, encontrar la causa real y corregirla desde el origen. Abre los cinco recuadros para ver para quién es el curso y lo que necesitas. Luego presiona Comenzar el curso."},
 game:{en:"Every return problem starts with one of four roles: the vendor, the sourcing manager, the regional manager, or the customer. In this warm-up, match each description to the right role. Press a dark box, then press the person it describes. When all four are matched, press Check.",
  es:"{n}, cada problema de devoluciones empieza con uno de cuatro roles: el proveedor, el gerente de abastecimiento, el gerente regional o el cliente. Si no sabes qué hace cada rol, las áreas se culpan en vez de trabajar juntas. En este calentamiento, relaciona cada descripción con el rol correcto. Presiona un recuadro oscuro y luego a la persona que describe. Cuando estén los cuatro, presiona Revisar."},
@@ -27,7 +27,7 @@ function narrText(){const k=SCREENS[cur];const t=NARR[k];if(!t)return '';return 
 function pickVoice(){const vs=speechSynthesis.getVoices();const pre=lang==='es'?'es':'en';
  return vs.find(v=>v.lang.toLowerCase().startsWith(pre)&&/natural|neural|google|samantha|aria|jenny|paulina|monica/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(pre))}
 /* one ready-to-play audio element per clip: no loading delay when a screen or step starts */
-const AV='59';const POOL={};
+const AV='62';const POOL={};
 function clipEl(name){if(!POOL[name]){const a=new Audio();a.preload='auto';a.src='audio/'+name+'.mp3?v='+AV;try{a.load()}catch(e){}POOL[name]=a}return POOL[name]}
 let VA=clipEl('title');
 const PENDING=new Set([]);
