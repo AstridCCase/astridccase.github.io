@@ -179,7 +179,7 @@ button{font-family:inherit;cursor:pointer}
 /* call the stop */
 .cs .mon{position:absolute;left:70px;top:160px;width:1220px;height:690px;border:10px solid #fff;border-radius:22px;box-shadow:0 18px 40px rgba(120,90,40,.25);overflow:hidden;background:#000}
 .cs .img{position:absolute;inset:0;background-size:cover;transition:transform 6s linear,background-position .8s}
-.cs .rule{position:absolute;left:0;right:0;top:0;background:var(--y);padding:14px 24px 14px 250px;font-size:30px;font-weight:800;z-index:2;animation:up .35s}
+.cs .rule{position:absolute;left:0;right:0;top:0;background:var(--y);padding:14px 24px 14px 290px;font-size:30px;font-weight:800;z-index:2;animation:up .35s}
 .cs .rule small{display:block;font-size:18px;letter-spacing:.12em;color:#6b5000}
 .cs .rec{z-index:3;position:absolute;left:22px;top:18px;background:rgba(0,0,0,.6);color:#fff;font-size:22px;font-weight:800;padding:6px 14px;letter-spacing:.08em}
 .cs .rec i{color:#ff4b3a;font-style:normal;animation:bl 1s infinite}
@@ -475,6 +475,9 @@ button{font-family:inherit;cursor:pointer}
 #waitt{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);z-index:9999;background:#17324d;color:#fff;border-left:8px solid #f5b400;border-radius:10px;padding:14px 20px;font-size:18px;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .3s;font-family:inherit}
 #waitt.show{transform:translate(-50%,0);animation:wshake .4s}#waitt b{display:block;color:#f5b400;font-size:20px;margin-bottom:2px}#waitt span{font-weight:800;color:#f5b400}
 @keyframes wshake{25%{margin-left:-8px}75%{margin-left:8px}}
+
+/* keep text inside its frame */
+.fc .f,.fc .b{overflow:hidden}
 </style></head><body>
 <div class="stage" id="stage">
  <header class="top"><div class="logo"><i>S</i>SIERRA FORMING</div><div class="objb" id="objb"></div><div class="segs" id="segs"></div><div class="sp"></div><button class="tb" id="rsb"></button><button class="tb" id="ssb"></button><button class="tb on" id="snd" hidden style="display:none"></button><button class="tb" id="lng"></button></header>
@@ -1118,6 +1121,11 @@ function renderClaw(v){const D=CL[L];const W=1160,cols=["#f5b400","#ff8a3d","#5c
  $("grab").onclick=grab;document.onkeydown=e=>{if(S.scr==="claw"&&(e.code==="Space"||e.code==="ArrowDown")){e.preventDefault();grab()}}}
 
 /* ---------- frame ---------- */
+
+/* shrink text that would spill out of a fixed-size box */
+function fitText(){document.querySelectorAll("#stage .fc .f,#stage .fc .b").forEach(box=>{const els=[box,...box.querySelectorAll("*")].filter(e=>!(e instanceof SVGElement));els.forEach(e=>e.style.removeProperty("font-size"));const over=()=>box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;if(!over())return;const base=els.map(e=>parseFloat(getComputedStyle(e).fontSize));for(let k=.96;k>=.6&&over();k-=.04)els.forEach((e,n)=>e.style.setProperty("font-size",(base[n]*k).toFixed(1)+"px","important"))})}
+{const _render=render;render=function(){const r=_render.apply(this,arguments);requestAnimationFrame(fitText);return r}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitText);
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`translate(-50%,-50%) scale(${k})`}addEventListener("resize",fit);fit();
 const ring=document.createElement("div");ring.className="ring";document.body.appendChild(ring);addEventListener("pointermove",e=>{ring.style.left=e.clientX+"px";ring.style.top=e.clientY+"px"});
 render();
