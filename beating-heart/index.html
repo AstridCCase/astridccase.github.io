@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Beating Heart</title>
+<meta name="description" content="The Beating Heart: a practical atlas for first-year medical students. Designed and built from scratch by Astrid Case.">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Libre+Baskerville:wght@400;700&family=Special+Elite&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#2B3A3A;--paper:#F4ECD8;--ink:#2E2419;--muted:#6A5A45;--teal:#1F5C57;--cloth:#1D4843;--gold:#C9A24B;--mustard:#D9A43B;--orange:#C8602C;--line:#CDBB94;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--desk);background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:6px 6px;color:var(--ink);font-family:"Libre Baskerville",Georgia,serif}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+.type{font-family:"Special Elite","Courier New",monospace}
+.hand{font-family:Caveat,cursive}
+.cover{max-width:760px;margin:20px auto;background:var(--cloth);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px);border-radius:6px 14px 14px 6px;box-shadow:inset 18px 0 24px rgba(0,0,0,.35),0 24px 50px rgba(0,0,0,.45);padding:56px 48px;text-align:center;color:var(--gold);position:relative}
+.cover:before{content:"";position:absolute;inset:18px;border:2px solid rgba(201,162,75,.6);border-radius:4px;pointer-events:none}
+.cover .vol{font-family:"Special Elite",monospace;letter-spacing:.3em;font-size:14px;opacity:.9}
+.cover h1{font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(40px,7vw,76px);line-height:.95;margin:18px 0 10px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cover .sub{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(18px,2.4vw,24px);margin:0 0 26px;color:#E8D49A}
+.cover img{width:200px;max-width:60%;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 8px rgba(201,162,75,.15);display:block;margin:0 auto 26px;filter:sepia(.25)}
+.cover .meta{font-family:"Special Elite",monospace;font-size:15px;color:#E8D49A;margin:0 0 26px}
+.open{position:relative;min-height:54px;padding:0 30px;border-radius:30px;border:2px solid var(--gold);background:var(--gold);color:var(--cloth);font-family:"Special Elite",monospace;font-size:19px;cursor:pointer;letter-spacing:.06em}
+.open:hover{background:#E0BC62}
+.nudge{animation:nudge 1.6s infinite}@keyframes nudge{50%{box-shadow:0 0 0 7px rgba(217,164,59,.45)}}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+.tab{min-height:48px;padding:8px 16px 10px;border:none;border-radius:10px 10px 0 0;background:#C9B68C;color:#4A3C2A;font-family:"Special Elite",monospace;font-size:15px;cursor:pointer;box-shadow:inset 0 -6px 8px rgba(0,0,0,.08)}
+.tab b{display:block;font-size:11px;letter-spacing:.2em;opacity:.75;font-weight:400}
+.tab.cur{background:var(--paper);color:var(--ink);min-height:56px}
+.tab.done{background:#D8C89F}.tab.done:after{content:" ✓";color:var(--teal)}
+.tab:disabled{opacity:.55;cursor:not-allowed}
+.tools{display:flex;gap:8px;padding-bottom:8px}
+.key{min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:2px solid #1a2323;background:#F1E7CF;box-shadow:0 4px 0 #1a2323;font-family:"Special Elite",monospace;font-size:15px;cursor:pointer}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #1a2323}
+.key.on{background:var(--mustard)}
+.book{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);background:var(--paper);border-radius:0 8px 8px 8px;box-shadow:0 24px 50px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.book:before{content:"";position:absolute;top:0;bottom:0;left:51.9%;width:44px;margin-left:-22px;background:linear-gradient(90deg,transparent,rgba(80,55,20,.18) 45%,rgba(80,55,20,.28) 50%,rgba(80,55,20,.18) 55%,transparent);pointer-events:none;z-index:2}
+@media(max-width:960px){.book{grid-template-columns:1fr}.book:before{display:none}}
+.page{padding:26px 30px 24px;min-width:0;background-image:radial-gradient(rgba(120,90,40,.06) 1px,transparent 1.5px);background-size:9px 9px}
+.folio{font-family:"Special Elite",monospace;font-size:13px;letter-spacing:.2em;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px}
+.plate{position:relative;background:#FBF7EC;border:1px solid var(--line);outline:6px double #D9C9A3;outline-offset:6px;margin:12px;padding:6px}
+.plate video{width:100%;display:block;filter:sepia(.12) saturate(.95)}
+
+.caption{text-align:center;font-family:"Playfair Display",serif;font-style:italic;font-size:17px;margin:20px 0 6px}
+.caption b{font-style:normal;letter-spacing:.12em;font-family:"Special Elite",monospace;font-size:14px;font-weight:400;display:block;color:var(--muted)}
+h2.pt{font-family:"Playfair Display",serif;font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0 0 8px}
+.lead{font-size:17px;line-height:1.65;margin:0 0 12px}
+.idx{background:#FFFDF6;border:1px solid #D9CCAA;box-shadow:0 6px 14px rgba(60,40,10,.15);padding:16px 18px;background-image:linear-gradient(#FFFDF6 31px,#9DB7C9 31px,#9DB7C9 32px,#FFFDF6 32px);background-size:100% 32px;background-position:0 62px}
+.idx .hd{font-family:"Special Elite",monospace;font-size:13px;letter-spacing:.2em;color:var(--teal);margin-bottom:4px}
+.idx .nm{font-family:"Playfair Display",serif;font-size:30px;line-height:1.1;margin:0 0 6px}
+.idx p{font-family:"Special Elite",monospace;font-size:16px;line-height:32px;margin:0}
+.valve{background:#E6D9A8;padding:1px 6px;border-radius:3px}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:50px;padding:0 18px;border-radius:6px;border:2px solid var(--ink);background:#FFFDF6;font-family:"Special Elite",monospace;font-size:17px;cursor:pointer}
+.btn:hover{background:#F1E5C2}.btn.pri{background:var(--teal);border-color:var(--teal);color:#FFFDF6}.btn.pri:hover{background:#174A46}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.pgrid{grid-template-columns:1fr}}
+.pbox{border-top:3px solid var(--ink);padding-top:8px}
+.pbox h4{margin:0 0 4px;font-family:"Special Elite",monospace;font-size:14px;letter-spacing:.15em;color:var(--teal);font-weight:400}
+.pbox p{margin:0;font-size:15px;line-height:1.6}
+.objs{margin:16px 0 0;padding:12px 16px;background:#FFFDF6;border:1px dashed var(--ink)}
+.objs ol{margin:6px 0 0;padding-left:22px;font-size:16px;line-height:1.7}
+.objs details{margin-top:8px;font-size:14px}.objs summary{cursor:pointer;font-family:"Special Elite",monospace}
+.objs details ol{font-size:14px;line-height:1.6}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:10px}
+@media(max-width:420px){.tray{grid-template-columns:1fr}}
+.tag{position:relative;min-height:54px;display:flex;align-items:center;gap:8px;padding:8px 12px 8px 32px;background:#E9D3A0;border:1px solid #B8995A;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);font-family:"Special Elite",monospace;font-size:15px;cursor:grab;user-select:none;touch-action:none}
+.tag:before{content:"";position:absolute;left:14px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--paper);border:2px solid #8B6F36}
+.tag i{width:10px;height:10px;border-radius:2px;flex:none}
+.tag.sel{background:var(--mustard)}.tag.used{opacity:.3;cursor:default}
+.tag.drag{position:fixed;z-index:60;pointer-events:none;transform:rotate(-4deg)}
+.tag:focus-visible,.btn:focus-visible,.key:focus-visible,.tab:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.note{margin-top:14px;padding:10px 14px;background:#FFFDF6;border-left:5px solid var(--line);font-size:15px;line-height:1.55;min-height:58px}
+.note.ok{border-color:var(--teal);background:#EAF1EC}.note.no{border-color:var(--orange);background:#FBEBDD}
+.tally{font-family:"Special Elite",monospace;font-size:15px;margin-top:10px}
+.order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:"Special Elite",monospace;font-size:14px;margin:8px 0 12px}
+.order span{background:#FFFDF6;border:1px solid var(--line);padding:3px 8px}.order span.x{background:#E3EEE9;border-color:var(--teal)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips button{min-height:48px;border:2px solid var(--ink);background:#FFFDF6;font-family:"Special Elite",monospace;font-size:15px;cursor:pointer}
+.chips button.r{background:#E3EEE9;border-color:var(--teal);color:var(--teal)}.chips button.w{background:#FBEBDD;border-color:var(--orange)}
+.chart{background:#FFFDF6;border:1px solid #CFC2A0;padding:20px 16px 16px;position:relative;box-shadow:0 6px 14px rgba(60,40,10,.15);margin-top:22px}
+.chart:before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:26px;margin-left:-55px;background:#8D8D8D;border-radius:6px;box-shadow:inset 0 -4px 0 #6d6d6d}
+.chart .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:"Special Elite",monospace;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px}
+.chart .q{font-size:18px;line-height:1.55;margin:0}
+.margin{margin-top:20px;padding-top:10px;border-top:1px solid var(--line)}
+.margin h5{margin:0 0 4px;font-family:"Special Elite",monospace;font-weight:400;font-size:13px;letter-spacing:.2em;color:var(--muted)}
+.margin ol{margin:0;padding-left:24px}
+.margin li{font-family:Caveat,cursive;font-size:24px;line-height:1.2;color:#1E3F6E;margin-bottom:2px}
+.margin li.flash{background:#F5E3A6;outline:2px solid var(--mustard)}
+.keyb{display:flex;gap:14px;flex-wrap:wrap;font-family:"Special Elite",monospace;font-size:13px;margin-top:6px}.keyb i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}
+.strip{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:#F7E9E0;border-radius:4px;padding:8px 14px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.strip .hr{font-family:"Special Elite",monospace;font-size:26px;min-width:120px}.strip .hr small{font-size:13px}
+.strip canvas{flex:1 1 280px;min-width:0;height:60px;display:block}
+.rate{display:flex;gap:8px}
+.stamp{display:inline-block;transform:rotate(-8deg);border:4px double var(--teal);color:var(--teal);font-family:"Special Elite",monospace;font-size:26px;letter-spacing:.15em;padding:6px 14px;margin:14px 0 26px}
+.pc{margin:6px 0 0;padding-left:22px;font-size:15px;line-height:1.5;columns:2;column-gap:28px}.pc li{break-inside:avoid}.pc em{display:block;font-style:normal;font-family:"Special Elite",monospace;font-size:13px;color:var(--muted)}
+.foot{color:#CFC6AE;font-size:13px;text-align:center;margin-top:16px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFFDF6;font-family:"Special Elite",monospace;padding:12px 18px;border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:80;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.fbx{margin-top:14px;border:3px solid var(--line);background:#FFFDF6;padding:14px 16px}
+.fbx h4{margin:0 0 4px;font-family:"Playfair Display",serif;font-size:26px}
+.fbx p{margin:0;font-size:16px;line-height:1.55}
+.fbx.ok{border-color:var(--teal);background:#EAF1EC}.fbx.ok h4{color:var(--teal)}
+.fbx.no{border-color:var(--orange);background:#FBEBDD}.fbx.no h4{color:#9A4417}
+.ask{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+.ask .tag{font-size:19px;min-height:62px;padding-right:22px;min-width:260px}
+.ask .cnt{font-family:"Special Elite",monospace;font-size:15px;color:var(--muted)}
+.prog{height:8px;background:#E3D6B5;margin:10px 0 4px}.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.margin.quiet{display:none}
+.review,.real,.nextbox{margin-top:16px;padding:12px 16px;background:#FFFDF6;border:1px solid var(--line)}
+.review h4,.real h4,.nextbox h4{margin:0 0 6px;font-weight:400;font-size:13px;letter-spacing:.15em;color:var(--teal)}
+.review ol,.nextbox ol{margin:0;padding-left:22px;font-size:15px;line-height:1.5}.review li{margin-bottom:6px}
+.review li.ok::marker{color:var(--teal)}.review .rk{font-family:"Special Elite",monospace;font-size:13px}
+.real{border-left:5px solid var(--mustard)}.real ul{margin:0;padding-left:20px;font-size:15px;line-height:1.55}.real p{margin:8px 0 0;font-size:15px;font-weight:700}
+.free{margin:10px 0 0;font-size:15px;font-style:italic}
+.pick{margin-top:12px}.pick .chips{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pick .chips button{min-height:40px;font-size:13px}@media(max-width:560px){.pick .chips{grid-template-columns:1fr 1fr}}
+.plate{overflow:hidden}
+.zoomer{position:relative;transform-origin:0 0;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.zoomer svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.zcap{position:absolute;left:14px;bottom:14px;background:#2E2419;color:#FFFDF6;font-family:"Special Elite",monospace;font-size:17px;padding:8px 12px;z-index:3}
+.zbtn{position:absolute;right:14px;top:14px;z-index:3;min-height:40px;padding:0 12px;border:2px solid #2E2419;background:#FFFDF6;font-family:"Special Elite",monospace;font-size:14px;cursor:pointer}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px;font-size:15px;line-height:1.45}
+.facts dt{font-family:"Special Elite",monospace;color:var(--teal);font-size:13px;letter-spacing:.08em;padding-top:2px}
+.facts dd{margin:0}
+.skip{background:none;border:none;text-decoration:underline;font-family:"Special Elite",monospace;font-size:15px;cursor:pointer;color:var(--muted);min-height:44px}
+.pin circle.ring{fill:#FBF7EC;stroke:#2E2419;stroke-width:3}
+.pin text.num{font:24px "Special Elite",monospace;text-anchor:middle;dominant-baseline:central;fill:#2E2419}
+.pin.hot circle.ring{stroke:#D9A43B;stroke-width:7}
+.pin .pulse{fill:none;stroke:#D9A43B;stroke-width:4;animation:ring 1.6s infinite}
+@keyframes ring{0%{r:20;opacity:.9}100%{r:36;opacity:0}}
+.pin.done circle.ring{fill:#1F5C57;stroke:#1F5C57}.pin.done text.num{fill:#FFFDF6}.pin.done .pulse{display:none}
+.tagtx{font:20px "Special Elite",monospace;fill:#2E2419;paint-order:stroke;stroke:#FBF7EC;stroke-width:6px;stroke-linejoin:round}
+.spotp{animation:spotp 1.6s infinite}@keyframes spotp{0%{r:30;opacity:.9}100%{r:58;opacity:0}}
+.side{font:16px "Special Elite",monospace;fill:#6A5A45;letter-spacing:.1em}
+#pins{display:none}#plateSvg.tagging #pins{display:inline}
+</style>
+</head><body>
+<div class="wrap">
+ <section class="cover" id="cover"><button class="key" id="lang0" style="position:absolute;right:28px;top:28px;z-index:2">ES · Español</button>
+  <div class="vol"><span data-t="vol">VOL. I · CARDIOVASCULAR BLOCK</span></div>
+  <h1>The Beating Heart</h1>
+  <p class="sub"><span data-t="sub">A practical atlas for first-year medical students</span></p>
+  <img src="poster.jpg" alt="">
+  <p class="meta"><span data-t="meta">5 plates · about 12 minutes · design sample based on real work</span></p>
+  <button class="open nudge" id="openBtn"><span data-t="open">Open the atlas →</span></button>
+ </section>
+
+ <div id="atlas" hidden>
+  <div class="bar">
+   <div class="tabs">
+    <button class="tab cur" data-s="0"><span data-t="tab0"><b>PREFACE</b>Why this atlas</span></button>
+    <button class="tab" data-s="1" disabled><span data-t="tab1"><b>PLATE I</b>Learn the parts</span></button>
+    <button class="tab" data-s="2" disabled><span data-t="tab2"><b>PLATE II</b>Tag the specimen</span></button>
+    <button class="tab" data-s="3" disabled><span data-t="tab3"><b>PLATE III</b>Circulation</span></button>
+    <button class="tab" data-s="4" disabled><span data-t="tab4"><b>PLATE IV</b>Ward rounds</span></button>
+   </div>
+   <div class="tools"><button class="key" id="lang" aria-label="Español / English">ES · Español</button><button class="key" id="snd" aria-pressed="false">♪ Sound off</button><button class="key" id="reset"><span data-t="reset">↺ Start over</span></button></div>
+  </div>
+  <div class="book">
+   <div class="page">
+    <div class="folio"><span data-t="folL">THE BEATING HEART</span><span id="plateNo">PREFACE</span></div>
+    <div class="plate">
+     <div class="zoomer" id="zoomer"><video id="vid" src="heart.mp4" poster="poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+     <svg id="plateSvg" viewBox="0 0 960 960" role="img" aria-label="A realistic beating human heart, front view">
+      <text class="side" x="20" y="946" data-t="pr_l">PATIENT'S RIGHT</text><text class="side" x="940" y="946" text-anchor="end" data-t="pl_l">PATIENT'S LEFT</text>
+      <g id="spot" style="display:none"><circle id="spR" r="34" fill="none" stroke="#D9A43B" stroke-width="6"/><circle id="spP" r="34" fill="none" stroke="#D9A43B" stroke-width="4" class="spotp"/><circle id="spD" r="8" fill="#D9A43B" stroke="#FBF7EC" stroke-width="3"/></g>
+      <g id="ltag" style="display:none"><line id="ltLine" stroke="#2E2419" stroke-width="2.5" stroke-dasharray="6 5"/><text id="ltTx" class="tagtx"></text></g>
+      <g id="pins"></g>
+     </svg></div>
+     <div class="zcap" id="zcap" hidden></div><button class="zbtn" id="zbtn" hidden>⤢ Whole heart</button>
+    </div>
+    <p class="caption"><b id="capNo">FIG. 1</b><span data-t="cap">Cor humanum, facies anterior. An idealized model of the living heart, seen from the front.</span></p>
+   </div>
+   <div class="page">
+    <div class="folio"><span id="rFolio">PREFACE</span><span id="rPage">p. 1</span></div>
+
+    <div id="s0">
+     <h2 class="pt"><span data-t="h0">Before you begin</span></h2>
+     <div class="pgrid">
+      <div class="pbox"><h4><span data-t="who">WHO IT'S FOR</span></h4><p><span data-t="whoP">First-year medical students, before their first heart dissection in anatomy lab.</span></p></div>
+      <div class="pbox"><h4><span data-t="why">WHY IT EXISTS</span></h4><p><span data-t="whyP">Flat diagrams don't look like a real heart. In lab, the patient's right is on <i>your</i> left and the left atrium hides at the back. Students lose points here.</span></p></div>
+      <div class="pbox"><h4><span data-t="pr">WHY PRACTICE HERE</span></h4><p><span data-t="prP">A book gives you names. The lab practical asks you to <b>find</b> them on a real heart, fast. That takes practice with feedback.</span></p></div>
+      <div class="pbox"><h4><span data-t="af">AFTER THE ATLAS</span></h4><p><span data-t="afP">Bring your pocket card to lab. Goal: <b>90% or better</b> on the cardiac tags in the lab practical.</span></p></div>
+     </div>
+     <div class="objs"><b class="type"><span data-t="able">YOU WILL BE ABLE TO:</span></b><ol>
+      <li><span data-t="o1"><b>Tag</b> the 8 main structures of the heart on a real image.</span></li>
+      <li><span data-t="o2"><b>Sequence</b> the path of blood through the heart.</span></li>
+      <li><span data-t="o3"><b>Identify</b> the structure described in a clinical finding.</span></li></ol>
+      <details><summary><span data-t="fs">Formal objectives (faculty and design team)</span></summary><ol>
+       <li><span data-t="f1">Given a front-view image of a beating heart, the first-year student will <b>tag</b> the 8 main chambers and vessels with no more than 1 error.</span></li>
+       <li><span data-t="f2">Given the names of the 8 structures, the student will <b>sequence</b> the path of blood from the systemic veins to the aorta with no errors.</span></li>
+       <li><span data-t="f3">Given 6 current clinical findings (echocardiography, TEE, CT, electrophysiology, ablation), the student will <b>identify</b> the structure involved on the image in at least 5 of 6 cases.</span></li></ol></details>
+     </div>
+     <div class="navrow"><span class="hand" style="font-size:24px;color:#1E3F6E"><span data-t="vint">Vintage look, current science.</span></span><button class="btn pri nudge" id="go1"><span data-t="go1">Turn to Plate I →</span></button></div>
+    </div>
+
+    <div id="s1" hidden>
+     <h2 class="pt"><span data-t="h1">Plate I · The eight structures</span></h2>
+     <p class="lead"><span data-t="l1">The plate zooms in on each structure. Read the card, then go on.</span></p>
+     <div class="idx" style="background-image:none"><div class="hd" id="c_hd">CARD 1 OF 8</div><div class="nm" id="c_nm"></div><p id="c_fn" style="line-height:1.6"></p><dl class="facts" id="c_facts"></dl><p id="c_v" style="line-height:1.6;margin-top:8px"></p></div>
+     <div class="navrow"><button class="btn" id="back"><span data-t="back">← Back</span></button><div class="dots" id="dots"></div><button class="btn pri nudge" id="next">Next card →</button></div>
+    </div>
+
+    <div id="s2" hidden>
+     <h2 class="pt"><span data-t="h2">Plate II · Tag the specimen</span></h2>
+     <p class="lead"><span data-t="l2">One tag, one chance. Drag it onto the heart, or tap the spot or its number.</span></p>
+     <div class="ask"><div class="tag" id="curTag" tabindex="0"></div><span class="cnt" id="t2">Tag 1 of 8</span></div>
+     <div class="prog"><i id="pg2"></i></div>
+     <div class="fbx" id="f2" hidden><h4 id="f2h"></h4><p id="f2p"></p></div>
+     <div class="navrow"><span></span><button class="btn pri" id="n2btn" hidden>Next tag →</button></div>
+    </div>
+
+    <div id="s3" hidden>
+     <h2 class="pt"><span data-t="h3">Plate III · Circulation</span></h2>
+     <p class="lead"><span data-t="l3">Blood comes back from the body. Tap the 8 structures in the order it travels. The plate follows the blood.</span></p>
+     <div class="order" id="order"><span class="x">Body</span>→</div>
+     <div class="chips" id="chips"></div>
+     <div class="note" id="n3"><span data-t="n3">Hint: it enters on the heart's right side and goes to the lungs first.</span></div>
+     <div class="navrow"><span></span><button class="btn pri" id="n3btn" hidden><span data-t="n3b">Go to Plate IV →</span></button></div>
+    </div>
+
+    <div id="s4" hidden>
+     <h2 class="pt"><span data-t="h4">Plate IV · Ward rounds</span></h2>
+     <p class="lead"><span data-t="l4">6 patients, one chance each. Read the finding, then tap the structure on the heart.</span></p>
+     <div class="chart"><div class="row"><span id="r_no">PATIENT 1 OF 5</span><span id="r_test"></span></div><p class="q" id="r_q"></p></div>
+     <div class="pick"><span class="type" style="font-size:13px;color:var(--muted)"><span data-t="pickL">TAP THE HEART, OR PICK BY NAME:</span></span><div class="chips" id="pick"></div></div>
+     <div class="fbx" id="f4" hidden><h4 id="f4h"></h4><p id="f4p"></p></div>
+     <div class="navrow"><span></span><button class="btn pri" id="r_next" hidden>Next patient →</button></div>
+    </div>
+
+    <div id="s5" hidden>
+     <h2 class="pt"><span data-t="h5">Lab practical: ready</span></h2>
+     <div class="stamp"><span data-t="stamp">READY FOR LAB</span></div>
+     <p class="type" id="score" style="font-size:15px;line-height:1.8"></p>
+     <div class="review"><h4 class="type"><span data-t="rvH">WARD-ROUND REVIEW</span></h4><ol id="rvList"></ol>
+      <p class="free"><span data-t="free">This was practice. You're free to do it again as many times as you like; only the lab practical counts.</span></p>
+      <div class="navrow" style="margin-top:8px"><button class="btn pri" id="againR"><span data-t="againR">↺ Try ward rounds again</span></button><button class="btn" id="again"><span data-t="again">↺ Practice again</span></button></div></div>
+     <div class="real"><h4 class="type"><span data-t="realH">BEFORE LAB: THE REAL HEART WON'T LOOK LIKE THIS PLATE</span></h4>
+      <ul><li><span data-t="re1"><b>Fat:</b> a layer of yellow fat fills the grooves and hides most coronary arteries.</span></li>
+      <li><span data-t="re2"><b>Color:</b> a preserved (embalmed) heart is gray-brown, not red. Blue and red here are teaching colors only.</span></li>
+      <li><span data-t="re3"><b>Covering:</b> in the chest it sits inside the pericardium, a tough sac you must open first.</span></li>
+      <li><span data-t="re4"><b>Position:</b> it is turned. The right ventricle faces the front, the left ventricle lies mostly to the left and back, and the apex points down and left.</span></li>
+      <li><span data-t="re5"><b>Size:</b> about the size of a fist, roughly 250–350 g.</span></li></ul>
+      <p><span data-t="re6">Use the 3 rules, not the colors: they work on any heart.</span></p></div>
+     <div class="nextbox"><h4 class="type"><span data-t="nxH">WHAT HAPPENS AFTER THIS PRACTICE</span></h4><ol>
+      <li><span data-t="nx1"><b>Anatomy lab:</b> find these 8 structures on a real specimen. Say the path of blood out loud as you point.</span></li>
+      <li><span data-t="nx2"><b>Lab practical:</b> tag the structures on a real heart. Goal: 90% or better.</span></li>
+      <li><span data-t="nx3"><b>Clinical skills:</b> explain blood flow to faculty in your own words, the way you would on rounds.</span></li></ol></div>
+     <div class="idx" style="background-image:none"><div class="hd"><span data-t="pch">POCKET CARD · BRING TO ANATOMY LAB</span></div>
+      <ol class="pc" data-t="pcl"><li><b>Superior vena cava</b><em>→ right atrium</em></li><li><b>Right atrium</b><em>→ tricuspid valve</em></li><li><b>Right ventricle</b><em>→ pulmonary valve</em></li><li><b>Pulmonary artery</b><em>→ the lungs</em></li><li><b>Pulmonary veins</b><em>→ left atrium</em></li><li><b>Left atrium</b><em>→ mitral valve</em></li><li><b>Left ventricle</b><em>→ aortic valve</em></li><li><b>Aorta</b><em>→ the whole body</em></li></ol></div>
+     
+     
+    </div>
+
+    <div class="margin" id="marg">
+     <h5><span data-t="mn">MARGIN NOTES · 3 RULES</span></h5>
+     <ol id="rules"><li data-r="1"><span data-t="r1">Your left is the heart's right. The heart faces you.</span></li><li data-r="2"><span data-t="r2">Atria on top receive. Ventricles below pump.</span></li><li data-r="3"><span data-t="r3">Right side → lungs. Left side → body.</span></li></ol>
+     <div class="keyb"><span><i style="background:#2B4C8C"></i><span data-t="kp">Oxygen-poor blood</span></span><span><i style="background:#8E2A2E"></i><span data-t="kr">Oxygen-rich blood</span></span></div>
+    </div>
+   </div>
+  </div>
+  <div class="strip"><div class="hr"><span id="bpmv">60</span> <small><span data-t="bpm">beats/min</span></small></div><canvas id="ecg" width="1000" height="120" aria-hidden="true"></canvas>
+   <div class="rate" role="group" aria-label="Heart rate"><button class="key on" data-b="60"><span data-t="rest">REST</span></button><button class="key" data-b="95"><span data-t="walk">WALK</span></button><button class="key" data-b="150"><span data-t="run">RUN</span></button></div></div>
+  <p class="foot"><span data-t="foot">Vintage look, current science. Design sample based on real work by Astrid Case; clinical content to be reviewed by cardiology faculty.</span></p>
+ </div>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+const P=[
+ {id:"svc",name:"Superior vena cava",x:100,y:175,ax:258,ay:178,where:"The blue vein at the top left.",fn:"Returns oxygen-poor blood from the head and arms to the right atrium. The inferior vena cava brings blood up from the lower body.",v:"",r:[1,3]},
+ {id:"ra",name:"Right atrium",x:100,y:400,ax:292,ay:385,where:"Upper chamber on your left (the heart's right).",fn:"Receives oxygen-poor blood from the body and pushes it down.",v:"Next: the <span class='valve'>tricuspid valve</span>, then the right ventricle.",r:[1,2]},
+ {id:"rv",name:"Right ventricle",x:100,y:640,ax:360,ay:610,where:"Most of the front surface, left of the groove that runs down the middle.",fn:"Pumps oxygen-poor blood to the lungs. Its wall is thinner: the lungs are close and low-pressure.",v:"Next: the <span class='valve'>pulmonary valve</span>, then the pulmonary artery.",r:[1,2,3]},
+ {id:"pa",name:"Pulmonary artery",x:860,y:230,ax:650,ay:262,where:"The tube that runs under the arch, out to your right.",fn:"Carries blood to the lungs to pick up oxygen. It's an artery because it carries blood away from the heart, even though that blood is oxygen-poor.",v:"",r:[3]},
+ {id:"pv",name:"Pulmonary veins",x:860,y:350,ax:735,ay:352,where:"The small tube on your right, below the pulmonary artery.",fn:"Bring oxygen-rich blood back from the lungs.",v:"",r:[3]},
+ {id:"la",name:"Left atrium",x:860,y:470,ax:615,ay:378,where:"Only its small flap (the auricle) shows from the front. Most of it sits at the back.",fn:"Receives oxygen-rich blood from the lungs and pushes it down.",v:"Next: the <span class='valve'>mitral valve</span>, then the left ventricle.",r:[1,2]},
+ {id:"lv",name:"Left ventricle",x:860,y:650,ax:650,ay:640,where:"The lower right side and the tip (apex).",fn:"The strongest chamber. Its thick wall pumps oxygen-rich blood to the whole body.",v:"Next: the <span class='valve'>aortic valve</span>, then the aorta.",r:[1,2,3]},
+ {id:"ao",name:"Aorta",x:860,y:110,ax:560,ay:150,where:"The great arch on top, with three branches.",fn:"The body's largest artery. It carries oxygen-rich blood from the left ventricle to every organ.",v:"",r:[3]}];
+const FACTS={
+ svc:[["Drains","Head, neck and arms"],["O₂ saturation","About 70–75%"],["Detail","Has no valve where it enters the right atrium."]],
+ ra:[["Pressure","2–6 mmHg"],["Receives","SVC, IVC and the coronary sinus"],["Detail","Holds the SA node, the heart's natural pacemaker."]],
+ rv:[["Pressure","About 25/5 mmHg"],["Wall","3–5 mm thick"],["Detail","Forms most of the front (sternocostal) surface."]],
+ pa:[["Pressure","About 25/10 mmHg"],["Branches","Right and left pulmonary arteries"],["Detail","Carries oxygen-poor blood, but it's an artery: it carries blood away from the heart."]],
+ pv:[["Number","Usually 4: two from each lung"],["O₂ saturation","About 97–99%"],["Detail","They enter the back of the left atrium."]],
+ la:[["Pressure","6–12 mmHg"],["Position","The most posterior chamber, just in front of the esophagus"],["Detail","That's why a transesophageal echo (TEE) sees it so clearly."]],
+ lv:[["Pressure","About 120/8 mmHg"],["Wall","8–12 mm, about 3× the right ventricle"],["Detail","Forms the apex, the tip of the heart."]],
+ ao:[["Pressure","About 120/80 mmHg"],["Arch branches","Brachiocephalic trunk, left common carotid, left subclavian"],["Detail","The coronary arteries branch off its root, just above the aortic valve."]]};
+const OXY=["pv","la","lv","ao"],ORDER=["svc","ra","rv","pa","pv","la","lv","ao"];
+
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",svg=$("plateSvg");
+let step=0,card=0,placed=new Set(),miss={},sel=null,first=0,j=0,jMiss=0,ci=0,cTry=0,cOk=0,cDone=false,sound=false,actx=null,bpm=60;
+let LANG="en";const ESD={"vol": "VOL. I · BLOQUE CARDIOVASCULAR", "sub": "Un atlas práctico para estudiantes de medicina de primer año", "meta": "5 láminas · unos 12 minutos · muestra de diseño basada en trabajo real", "open": "Abrir el atlas →", "tab0": "<b>PREFACIO</b>Por qué este atlas", "tab1": "<b>LÁMINA I</b>Las partes", "tab2": "<b>LÁMINA II</b>Etiqueta la pieza", "tab3": "<b>LÁMINA III</b>Circulación", "tab4": "<b>LÁMINA IV</b>Pase de sala", "reset": "↺ Empezar de nuevo", "folL": "EL CORAZÓN QUE LATE", "cap": "Cor humanum, facies anterior. Un modelo idealizado del corazón vivo, visto de frente.", "h0": "Antes de empezar", "who": "PARA QUIÉN ES", "whoP": "Estudiantes de medicina de primer año, antes de su primera disección de corazón en el laboratorio de anatomía.", "why": "POR QUÉ EXISTE", "whyP": "Los diagramas planos no se parecen a un corazón real. En el laboratorio, la derecha del paciente está a <i>tu</i> izquierda y la aurícula izquierda se esconde atrás. Aquí se pierden puntos.", "pr": "POR QUÉ PRACTICAR AQUÍ", "prP": "Un libro te da los nombres. El examen práctico te pide <b>encontrarlos</b> en un corazón real, rápido. Eso requiere práctica con retroalimentación.", "af": "DESPUÉS DEL ATLAS", "afP": "Lleva tu tarjeta de bolsillo al laboratorio. Meta: <b>90% o más</b> en las etiquetas cardíacas del examen práctico.", "able": "PODRÁS:", "o1": "<b>Etiquetar</b> las 8 estructuras principales del corazón en una imagen real.", "o2": "<b>Ordenar</b> el recorrido de la sangre por el corazón.", "o3": "<b>Identificar</b> la estructura descrita en un hallazgo clínico.", "fs": "Objetivos formales (docentes y equipo de diseño)", "f1": "Dada una imagen frontal de un corazón latiendo, el estudiante de primer año <b>etiquetará</b> las 8 cámaras y vasos principales con no más de 1 error.", "f2": "Dados los nombres de las 8 estructuras, el estudiante <b>ordenará</b> el recorrido de la sangre desde las venas sistémicas hasta la aorta sin errores.", "f3": "Dados 6 hallazgos clínicos actuales (ecocardiografía, ETE, tomografía, electrofisiología, ablación), el estudiante <b>identificará</b> la estructura afectada en la imagen en al menos 5 de 6 casos.", "vint": "Estilo antiguo, ciencia actual.", "go1": "Pasar a la Lámina I →", "h1": "Lámina I · Las ocho estructuras", "l1": "La lámina se acerca a cada estructura. Lee la tarjeta y sigue.", "back": "← Atrás", "h2": "Lámina II · Etiqueta la pieza", "l2": "Una etiqueta, una oportunidad. Arrástrala al corazón o toca el punto o su número.", "h3": "Lámina III · Circulación", "l3": "La sangre regresa del cuerpo. Toca las 8 estructuras en el orden en que viaja. La lámina sigue a la sangre.", "n3": "Pista: entra por el lado derecho del corazón y va primero a los pulmones.", "n3b": "Ir a la Lámina IV →", "h4": "Lámina IV · Pase de sala", "l4": "6 pacientes, una oportunidad cada uno. Lee el hallazgo y toca la estructura en el corazón.", "pickL": "TOCA EL CORAZÓN O ELIGE POR NOMBRE:", "h5": "Examen práctico: listo", "stamp": "LISTO PARA EL LABORATORIO", "pch": "TARJETA DE BOLSILLO · LLÉVALA AL LABORATORIO", "pcl": "<li><b>Vena cava superior</b><em>→ aurícula derecha</em></li><li><b>Aurícula derecha</b><em>→ válvula tricúspide</em></li><li><b>Ventrículo derecho</b><em>→ válvula pulmonar</em></li><li><b>Arteria pulmonar</b><em>→ los pulmones</em></li><li><b>Venas pulmonares</b><em>→ aurícula izquierda</em></li><li><b>Aurícula izquierda</b><em>→ válvula mitral</em></li><li><b>Ventrículo izquierdo</b><em>→ válvula aórtica</em></li><li><b>Aorta</b><em>→ todo el cuerpo</em></li>", "nextL": "<b>Siguiente paso:</b> en el laboratorio, encuentra estas 8 estructuras en un corazón real antes del examen. Di en voz alta el recorrido de la sangre mientras señalas.", "again": "↺ Practicar otra vez", "mn": "NOTAS AL MARGEN · 3 REGLAS", "r1": "Tu izquierda es la derecha del corazón. El corazón te mira de frente.", "r2": "Las aurículas, arriba, reciben. Los ventrículos, abajo, bombean.", "r3": "Lado derecho → pulmones. Lado izquierdo → cuerpo.", "kp": "Sangre pobre en oxígeno", "kr": "Sangre rica en oxígeno", "bpm": "latidos/min", "rest": "REPOSO", "walk": "CAMINAR", "run": "CORRER", "foot": "Estilo antiguo, ciencia actual. Muestra de diseño basada en trabajo real de Astrid Case; el contenido clínico debe ser revisado por docentes de cardiología.", "pr_l": "DERECHA DEL PACIENTE", "pl_l": "IZQUIERDA DEL PACIENTE", "rvH": "REPASO DEL PASE DE SALA", "free": "Esto fue práctica. Puedes repetirla las veces que quieras; solo cuenta el examen práctico.", "againR": "↺ Repetir el pase de sala", "realH": "ANTES DEL LABORATORIO: EL CORAZÓN REAL NO SE VERÁ COMO ESTA LÁMINA", "re1": "<b>Grasa:</b> una capa de grasa amarilla llena los surcos y oculta la mayoría de las arterias coronarias.", "re2": "<b>Color:</b> un corazón preservado (embalsamado) es gris-marrón, no rojo. El azul y el rojo aquí son solo colores didácticos.", "re3": "<b>Cubierta:</b> en el tórax está dentro del pericardio, un saco resistente que primero debes abrir.", "re4": "<b>Posición:</b> está girado. El ventrículo derecho mira al frente, el ventrículo izquierdo queda sobre todo a la izquierda y atrás, y el ápex apunta hacia abajo y a la izquierda.", "re5": "<b>Tamaño:</b> como un puño, unos 250–350 g.", "re6": "Usa las 3 reglas, no los colores: funcionan en cualquier corazón.", "nxH": "QUÉ PASA DESPUÉS DE ESTA PRÁCTICA", "nx1": "<b>Laboratorio de anatomía:</b> encuentra estas 8 estructuras en una pieza real. Di en voz alta el recorrido de la sangre mientras señalas.", "nx2": "<b>Examen práctico:</b> etiqueta las estructuras en un corazón real. Meta: 90% o más.", "nx3": "<b>Habilidades clínicas:</b> explica el flujo de sangre a los docentes con tus propias palabras, como lo harías en el pase de sala."},EN_CACHE={};
+const L=(en,es)=>LANG==="es"?es:en;
+const T=(o,k)=>LANG==="es"&&o.es&&o.es[k]!==undefined?o.es[k]:o[k];
+const PES={
+ svc:{name:"Vena cava superior",where:"La vena azul, arriba a la izquierda.",fn:"Devuelve la sangre pobre en oxígeno de la cabeza y los brazos a la aurícula derecha. La vena cava inferior trae la sangre de la parte baja del cuerpo.",v:""},
+ ra:{name:"Aurícula derecha",where:"Cámara superior a tu izquierda (la derecha del corazón).",fn:"Recibe la sangre pobre en oxígeno del cuerpo y la empuja hacia abajo.",v:"Sigue: la <span class='valve'>válvula tricúspide</span> y luego el ventrículo derecho."},
+ rv:{name:"Ventrículo derecho",where:"Casi toda la cara anterior, a la izquierda del surco que baja por el centro.",fn:"Bombea sangre pobre en oxígeno a los pulmones. Su pared es más delgada: los pulmones están cerca y tienen baja presión.",v:"Sigue: la <span class='valve'>válvula pulmonar</span> y luego la arteria pulmonar."},
+ pa:{name:"Arteria pulmonar",where:"El tubo que pasa bajo el arco, hacia tu derecha.",fn:"Lleva la sangre a los pulmones para recoger oxígeno. Es una arteria porque lleva sangre desde el corazón, aunque esa sangre sea pobre en oxígeno.",v:""},
+ pv:{name:"Venas pulmonares",where:"El tubo pequeño a tu derecha, debajo de la arteria pulmonar.",fn:"Traen la sangre rica en oxígeno desde los pulmones.",v:""},
+ la:{name:"Aurícula izquierda",where:"Desde el frente solo se ve su pequeña orejuela. Casi toda está en la parte de atrás.",fn:"Recibe la sangre rica en oxígeno de los pulmones y la empuja hacia abajo.",v:"Sigue: la <span class='valve'>válvula mitral</span> y luego el ventrículo izquierdo."},
+ lv:{name:"Ventrículo izquierdo",where:"El lado inferior derecho y la punta (ápex).",fn:"La cámara más fuerte. Su pared gruesa bombea sangre rica en oxígeno a todo el cuerpo.",v:"Sigue: la <span class='valve'>válvula aórtica</span> y luego la aorta."},
+ ao:{name:"Aorta",where:"El gran arco de arriba, con tres ramas.",fn:"La arteria más grande del cuerpo. Lleva la sangre rica en oxígeno del ventrículo izquierdo a todos los órganos.",v:""}};
+P.forEach(p=>p.es=PES[p.id]);
+const FACTS_ES={
+ svc:[["Drena","Cabeza, cuello y brazos"],["Saturación de O₂","Alrededor de 70–75%"],["Detalle","No tiene válvula donde entra a la aurícula derecha."]],
+ ra:[["Presión","2–6 mmHg"],["Recibe","VCS, VCI y el seno coronario"],["Detalle","Contiene el nodo sinusal, el marcapasos natural del corazón."]],
+ rv:[["Presión","Alrededor de 25/5 mmHg"],["Pared","3–5 mm de grosor"],["Detalle","Forma casi toda la cara anterior (esternocostal)."]],
+ pa:[["Presión","Alrededor de 25/10 mmHg"],["Ramas","Arterias pulmonares derecha e izquierda"],["Detalle","Lleva sangre pobre en oxígeno, pero es una arteria: sale del corazón."]],
+ pv:[["Número","Normalmente 4: dos de cada pulmón"],["Saturación de O₂","Alrededor de 97–99%"],["Detalle","Entran por la parte posterior de la aurícula izquierda."]],
+ la:[["Presión","6–12 mmHg"],["Posición","La cámara más posterior, justo delante del esófago"],["Detalle","Por eso el ecocardiograma transesofágico (ETE) la ve con tanta claridad."]],
+ lv:[["Presión","Alrededor de 120/8 mmHg"],["Pared","8–12 mm, unas 3 veces la del ventrículo derecho"],["Detalle","Forma el ápex, la punta del corazón."]],
+ ao:[["Presión","Alrededor de 120/80 mmHg"],["Ramas del arco","Tronco braquiocefálico, carótida común izquierda, subclavia izquierda"],["Detalle","Las arterias coronarias salen de su raíz, justo encima de la válvula aórtica."]]};
+const CASES=[
+ {test:"TRANSESOPHAGEAL ECHO (TEE)",q:"New atrial fibrillation, before cardioversion. TEE shows a thrombus in the appendage of the chamber that sits just in front of the esophagus.",a:"la",why:"The <b>left atrium</b>: in AF, clots form in its appendage, and it lies right against the esophagus, so TEE sees it best.",
+  es:{test:"ECOCARDIOGRAMA TRANSESOFÁGICO (ETE)",q:"Fibrilación auricular nueva, antes de la cardioversión. El ETE muestra un trombo en la orejuela de la cámara que está justo delante del esófago.",why:"La <b>aurícula izquierda</b>: en la FA los coágulos se forman en su orejuela, y está pegada al esófago, por eso el ETE la ve mejor."}},
+ {test:"ECHOCARDIOGRAM",q:"Long-standing hypertension. The wall of the chamber that pumps against systemic pressure measures 15 mm.",a:"lv",why:"<b>Left ventricle</b> hypertrophy. A normal wall is 8–12 mm; years of high pressure thicken it.",
+  es:{test:"ECOCARDIOGRAMA",q:"Hipertensión de muchos años. La pared de la cámara que bombea contra la presión sistémica mide 15 mm.",why:"Hipertrofia del <b>ventrículo izquierdo</b>. La pared normal mide 8–12 mm; años de presión alta la engrosan."}},
+ {test:"CORONARY CARE UNIT",q:"Inferior MI. Low blood pressure, distended neck veins, clear lungs. Which chamber is failing?",a:"rv",why:"The <b>right ventricle</b>. It can't push blood to the lungs, so blood backs up into the neck veins while the lungs stay clear.",
+  es:{test:"UNIDAD CORONARIA",q:"Infarto inferior. Presión baja, venas del cuello distendidas, pulmones limpios. ¿Qué cámara está fallando?",why:"El <b>ventrículo derecho</b>. No logra empujar la sangre a los pulmones: la sangre se acumula en las venas del cuello y los pulmones siguen limpios."}},
+ {test:"ELECTROPHYSIOLOGY",q:"Sick sinus syndrome: the heart's natural pacemaker is failing. Which chamber holds it?",a:"ra",why:"The SA node sits in the wall of the <b>right atrium</b>, near where the superior vena cava enters.",
+  es:{test:"ELECTROFISIOLOGÍA",q:"Síndrome del seno enfermo: el marcapasos natural del corazón está fallando. ¿En qué cámara está?",why:"El nodo sinusal está en la pared de la <b>aurícula derecha</b>, cerca de donde entra la vena cava superior."}},
+ {test:"CT CHEST",q:"A lung tumor presses on a large vein. The face and arms are swollen.",a:"svc",why:"<b>Superior vena cava</b> syndrome: blood from the head and arms can't drain back to the heart.",
+  es:{test:"TOMOGRAFÍA DE TÓRAX",q:"Un tumor de pulmón comprime una vena grande. La cara y los brazos están hinchados.",why:"Síndrome de la <b>vena cava superior</b>: la sangre de la cabeza y los brazos no puede regresar al corazón."}},
+ {test:"ABLATION LAB",q:"Atrial fibrillation ablation: the doctor electrically isolates the vessels that bring oxygen-rich blood from the lungs.",a:"pv",why:"Pulmonary vein isolation: the <b>pulmonary veins</b> are a common source of the extra signals that trigger AF.",
+  es:{test:"LABORATORIO DE ABLACIÓN",q:"Ablación de fibrilación auricular: el médico aísla eléctricamente los vasos que traen sangre rica en oxígeno desde los pulmones.",why:"Aislamiento de las <b>venas pulmonares</b>: son una fuente común de las señales extra que desencadenan la FA."}}];
+function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t;if(!(k in EN_CACHE))EN_CACHE[k]=e.innerHTML;e.innerHTML=LANG==="es"?ESD[k]:EN_CACHE[k]});
+ document.documentElement.lang=LANG;["lang","lang0"].forEach(id=>{const b=$(id);if(b)b.textContent=LANG==="es"?"EN · English":"ES · Español"});
+ const sb=$("snd");sb.textContent=sound?L("♪ Sound on","♪ Sonido sí"):L("♪ Sound off","♪ Sonido no");
+ $("plateNo").textContent=NAMES()[step];$("rFolio").textContent=NAMES()[step];
+ if(step===1)showCard();
+ if(step===2){if(TORD.length){const p=TORD[ti];$("curTag").innerHTML=`<i style="background:${col(p.id)}"></i>${T(p,"name")}`;$("t2").textContent=L(`Tag ${ti+1} of 8`,`Etiqueta ${ti+1} de 8`)}document.querySelectorAll(".pin.done").forEach(g=>{g.querySelector(".nmx").textContent=T(P.find(x=>x.id===g.dataset.id),"name")})}
+ if(step===3)document.querySelectorAll("#chips button").forEach(b=>b.textContent=T(P.find(x=>x.id===b.dataset.id),"name"));
+ if(step===4){const c=CASES[ci];$("r_no").textContent=L(`PATIENT ${ci+1} OF 6`,`PACIENTE ${ci+1} DE 6`);$("r_test").textContent=T(c,"test");$("r_q").textContent=T(c,"q");document.querySelectorAll("#pick button").forEach(b=>b.textContent=T(P.find(x=>x.id===b.dataset.id),"name"))}
+ if(zoomed&&$("zcap").textContent){const p=P.find(x=>T(x,"name")===$("zcap").textContent||T(x,"name")===$("zcap").textContent||x.es.name===$("zcap").textContent);if(p)$("zcap").textContent=T(p,"name")}
+ $("zbtn").textContent=L("⤢ Whole heart","⤢ Corazón completo")}
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove("on"),2600)}
+function rules(rs){document.querySelectorAll("#rules li").forEach(li=>li.classList.toggle("flash",rs.includes(+li.dataset.r)))}
+function spot(id){const s=$("spot");if(!id){s.style.display="none";return}const p=P.find(x=>x.id===id);s.style.display="";["spR","spP","spD"].forEach(k=>{$(k).setAttribute("cx",p.ax);$(k).setAttribute("cy",p.ay)})}
+function ltag(p){const g=$("ltag");if(!p){g.style.display="none";return}g.style.display="";const t=$("ltTx");t.textContent=T(p,"name");const left=p.x<480;t.setAttribute("x",left?30:930);t.setAttribute("y",p.y+7);t.setAttribute("text-anchor",left?"start":"end");
+ const w=t.getComputedTextLength(),l=$("ltLine");l.setAttribute("x1",left?30+w+10:930-w-10);l.setAttribute("y1",p.y);l.setAttribute("x2",p.ax);l.setAttribute("y2",p.ay)}
+const col=id=>OXY.includes(id)?"#8E2A2E":"#2B4C8C";
+const NAMES=()=>LANG==="es"?["PREFACIO","LÁMINA I","LÁMINA II","LÁMINA III","LÁMINA IV","CERTIFICADO"]:["PREFACE","PLATE I","PLATE II","PLATE III","PLATE IV","CERTIFICATE"];
+$("zbtn").onclick=()=>{if(zoomed){$("zoomer").style.transform="";zoomed=false;$("zbtn").textContent=L("⤡ Zoom in","⤡ Acercar");$("zcap").hidden=true}else if(step===1)zoomTo(P[card].id)};
+function go(n){step=n;zoomTo(null);document.querySelectorAll(".tab").forEach(t=>{const s=+t.dataset.s;t.classList.toggle("cur",s===n);t.classList.toggle("done",s<n||n===5)});
+ for(let i=0;i<6;i++)$("s"+i).hidden=i!==n;$("plateNo").textContent=NAMES()[n];$("rFolio").textContent=NAMES()[n];$("rPage").textContent="p. "+(n+1);$("capNo").textContent=L("FIG. ","FIG. ")+(n+1);
+ svg.classList.toggle("tagging",n===2);$("marg").classList.toggle("quiet",n===0||n===5);spot(null);ltag(null);rules([]);
+ if(n===1)showCard();if(n===2)startTags();if(n===3)startCirc();if(n===4)startRounds()}
+function unlock(n){document.querySelector(`.tab[data-s="${n}"]`).disabled=false}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(!t.disabled)go(+t.dataset.s)});
+$("openBtn").onclick=()=>{$("cover").hidden=true;$("atlas").hidden=false;go(0);window.scrollTo({top:0})};
+$("go1").onclick=()=>{unlock(1);go(1)};
+$("dots").innerHTML=P.map(()=>"<i></i>").join("");
+let zoomed=false;
+function zoomTo(id,s=2.1){const z=$("zoomer"),w=z.offsetWidth;if(!id){z.style.transform="";zoomed=false;$("zcap").hidden=true;$("zbtn").hidden=true;return}
+ const p=P.find(x=>x.id===id),px=p.ax/960*w,py=p.ay/960*w;let tx=w/2-px*s,ty=w/2-py*s;tx=Math.min(0,Math.max(w-w*s,tx));ty=Math.min(0,Math.max(w-w*s,ty));
+ z.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;zoomed=true;$("zcap").hidden=false;$("zcap").textContent=T(p,"name");$("zbtn").hidden=false;$("zbtn").textContent=L("⤢ Whole heart","⤢ Corazón completo")}
+function showCard(){const p=P[card];spot(p.id);ltag(null);rules(p.r);zoomTo(p.id);$("c_facts").innerHTML=(LANG==="es"?FACTS_ES:FACTS)[p.id].map(([k,v])=>`<dt>${k.toUpperCase()}</dt><dd>${v}</dd>`).join("");$("c_hd").textContent=L(`CARD ${card+1} OF 8`,`TARJETA ${card+1} DE 8`);$("c_nm").textContent=T(p,"name");$("c_nm").style.color=col(p.id);
+ $("c_fn").innerHTML=L("<b>Where:</b> ","<b>Dónde:</b> ")+T(p,"where")+L("<br><b>Job:</b> ","<br><b>Función:</b> ")+T(p,"fn");$("c_v").innerHTML=T(p,"v");document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<=card));$("back").disabled=card===0;$("next").textContent=card===7?L("Turn to Plate II →","Pasar a la Lámina II →"):L("Next card →","Siguiente tarjeta →")}
+$("next").onclick=()=>{if(card<7){card++;showCard()}else{unlock(2);go(2)}};$("back").onclick=()=>{if(card>0){card--;showCard()}};
+let ti=0,tTry=0,tBusy=false,TORD=[];
+function startTags(){const g=$("pins");g.innerHTML="";placed.clear();first=0;ti=0;TORD=[...P].sort(()=>Math.random()-.5);
+ P.forEach((p,i)=>{const e=document.createElementNS(NS,"g");e.setAttribute("class","pin");e.dataset.id=p.id;
+  e.innerHTML=`<line x1="${p.x}" y1="${p.y}" x2="${p.ax}" y2="${p.ay}" stroke="#2E2419" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${p.ax}" cy="${p.ay}" r="7" fill="#2E2419" stroke="#FBF7EC" stroke-width="2"/><circle class="pulse" cx="${p.x}" cy="${p.y}" r="20"/><circle class="ring" cx="${p.x}" cy="${p.y}" r="28"/><text class="num" x="${p.x}" y="${p.y}">${i+1}</text><text class="tagtx nmx" x="${p.x}" y="${p.y+50}" text-anchor="middle" style="display:none;font-size:18px"></text>`;
+  e.style.cursor="pointer";g.appendChild(e)});
+ showTag()}
+function showTag(){const p=TORD[ti];tTry=0;tBusy=false;const t=$("curTag");t.innerHTML=`<i style="background:${col(p.id)}"></i>${T(p,"name")}`;t.classList.remove("used");
+ $("t2").textContent=L(`Tag ${ti+1} of 8`,`Etiqueta ${ti+1} de 8`);$("pg2").style.width=(placed.size/8*100)+"%";$("f2").hidden=true;$("n2btn").hidden=true;rules([])}
+function fb(box,ok,head,txt){const f=$(box);f.hidden=false;f.className="fbx "+(ok?"ok":"no");$(box+"h").textContent=head;$(box+"p").innerHTML=txt}
+function answerTag(tid){const want=TORD[ti],t=P.find(x=>x.id===tid);tBusy=true;doTag(want.id);spot(want.id);zoomTo(want.id,1.9);
+ if(tid===want.id){first++;beep(660);rules([]);fb("f2",true,L("✓ Correct","✓ Correcto"),L(`That's the <b>${T(want,"name")}</b>. `,`<b>${T(want,"name")}</b>. `)+T(want,"fn"))}
+ else{beep(220);const c=$("curTag");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");const w=why(want,t);
+  fb("f2",false,L("✗ Not quite","✗ No exactamente"),L(`You picked pin ${P.indexOf(t)+1}, the ${T(t,"name")}. The <b>${T(want,"name")}</b> is pin ${P.indexOf(want)+1}: `,`Elegiste el número ${P.indexOf(t)+1}: ${T(t,"name")}. <b>${T(want,"name")}</b> es el número ${P.indexOf(want)+1}: `)+T(want,"where").charAt(0).toLowerCase()+T(want,"where").slice(1)+(w.r[0]===3?'':' '+w.m));rules(w.r)}
+ nextTagBtn()}
+function nextTagBtn(){const b=$("n2btn");b.hidden=false;b.textContent=ti===7?L("Go to Plate III →","Ir a la Lámina III →"):L("Next tag →","Siguiente etiqueta →");b.focus()}
+$("n2btn").onclick=()=>{spot(null);zoomTo(null);if(ti<7){ti++;showTag()}else{unlock(3);go(3)}};
+(function(){const b=$("curTag");let gh=null,moved=false,sx=0,sy=0;b.addEventListener("pointerdown",e=>{if(tBusy)return;e.preventDefault();sx=e.clientX;sy=e.clientY;moved=false;
+ const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){moved=true;gh=b.cloneNode(true);gh.removeAttribute("id");gh.classList.add("drag");gh.style.width=b.offsetWidth+"px";document.body.appendChild(gh)}
+  if(gh){gh.style.left=(ev.clientX-30)+"px";gh.style.top=(ev.clientY-30)+"px";const t=nearPin(ev);document.querySelectorAll(".pin").forEach(x=>x.classList.toggle("hot",x.dataset.id===t))}};
+ const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);document.querySelectorAll(".pin.hot").forEach(x=>x.classList.remove("hot"));if(gh){gh.remove();gh=null;const t=nearPin(ev);if(t)answerTag(t);else toast(L("Drop it on the heart, or tap its spot.","Suéltala en el corazón o toca su punto."))}else toast(L("Drag it onto the heart, or tap its spot.","Arrástrala al corazón o toca su punto."))};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up)})})();
+function nearPin(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let best=null,bd=90;P.forEach(p=>{if(placed.has(p.id))return;const d=Math.min(Math.hypot(q.x-p.x,q.y-p.y),Math.hypot(q.x-p.ax,q.y-p.ay)*0.8);if(d<bd){bd=d;best=p.id}});return best}
+function why(l,t){const TOP=["ra","la"],BOT=["rv","lv"];if(OXY.includes(l.id)!==OXY.includes(t.id))return{r:[1],m:L(`Rule 1: the ${T(l,"name")} ${l.id==="pv"?"are":"is"} on the heart's ${OXY.includes(l.id)?"left, which is your right":"right, which is your left"}.`,`Regla 1: ${T(l,"name")} ${l.id==="pv"?"están":"está"} en el lado ${OXY.includes(l.id)?"izquierdo del corazón, que es tu derecha":"derecho del corazón, que es tu izquierda"}.`)};
+ if((TOP.includes(l.id)&&BOT.includes(t.id))||(BOT.includes(l.id)&&TOP.includes(t.id)))return{r:[2],m:L(`Rule 2: ${TOP.includes(l.id)?"atria sit on top":"ventricles sit below"}.`,`Regla 2: ${TOP.includes(l.id)?"las aurículas están arriba":"los ventrículos están abajo"}.`)};return{r:[3],m:""}}
+function doTag(id){placed.add(id);const p=P.find(x=>x.id===id),g=document.querySelector(`.pin[data-id="${id}"]`);g.classList.add("done");const nm=g.querySelector(".nmx");nm.textContent=T(p,"name");nm.style.display="";$("curTag").classList.add("used");$("pg2").style.width=(placed.size/8*100)+"%"}
+function startCirc(){j=0;jMiss=0;$("n3btn").hidden=true;$("order").innerHTML=`<span class="x">${L("Body","Cuerpo")}</span>→`;const C=$("chips");C.innerHTML=[...P].sort(()=>Math.random()-.5).map(p=>`<button data-id="${p.id}">${T(p,"name")}</button>`).join("");const n=$("n3");n.className="note";n.textContent=L("Hint: it enters on the heart's right side and goes to the lungs first.","Pista: entra por el lado derecho del corazón y va primero a los pulmones.");
+ C.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(j>=8||b.classList.contains("r"))return;const want=ORDER[j],p=P.find(x=>x.id===want),ok=b.dataset.id===want;
+  const right=C.querySelector(`button[data-id="${want}"]`);right.className="r";if(!ok){jMiss++;b.className="w";setTimeout(()=>{if(b.className==="w")b.className=""},900)}
+  spot(want);zoomTo(want,1.8);let s=` <span class="x">${T(p,"name")}</span>→`;if(j===3)s+=` <span>${L("Lungs","Pulmones")}</span>→`;$("order").innerHTML+=s;
+  const prev=j===0?L("the body","el cuerpo"):T(P.find(x=>x.id===ORDER[j-1]),"name");j++;beep(ok?660:220);
+  if(ok){n.className="note ok";n.innerHTML=`<b>${L("✓ Correct","✓ Correcto")}: ${T(p,"name")}.</b> ${T(p,"v")||T(p,"fn")}`}
+  else{n.className="note no";n.innerHTML=L(`<b>✗ Not quite.</b> After ${prev}, blood goes to the <b>${T(p,"name")}</b>. ${j<=4?"It's still oxygen-poor, on the heart's right side (rule 3: right side → lungs).":"It's oxygen-rich now, on the heart's left side (rule 3: left side → body)."}`,`<b>✗ No exactamente.</b> Después de ${prev}, la sangre va a: <b>${T(p,"name")}</b>. ${j<=4?"Todavía es pobre en oxígeno, en el lado derecho del corazón (regla 3: lado derecho → pulmones).":"Ahora es rica en oxígeno, en el lado izquierdo del corazón (regla 3: lado izquierdo → cuerpo)."}`);rules([3])}
+  if(j===8){$("order").innerHTML+=` <span class="x">${L("Body","Cuerpo")}</span>`;unlock(4);setTimeout(()=>{if(step===3){zoomTo(null);spot(null)}},1800);n.innerHTML+=L('<br><b>Full circuit:</b> body → right side → lungs → left side → body.','<br><b>Circuito completo:</b> cuerpo → lado derecho → pulmones → lado izquierdo → cuerpo.');const nb=$("n3btn");nb.hidden=false;nb.focus()}})}
+$("n3btn").onclick=()=>go(4);
+let RES=[];function startRounds(){ci=0;cOk=0;RES=[];showCase()}
+function showCase(){const c=CASES[ci];cTry=0;cDone=false;spot(null);$("r_no").textContent=L(`PATIENT ${ci+1} OF 6`,`PACIENTE ${ci+1} DE 6`);$("r_test").textContent=T(c,"test");$("r_q").textContent=T(c,"q");$("f4").hidden=true;$("r_next").hidden=true;const K=$("pick");K.innerHTML=P.map(p=>`<button data-id="${p.id}">${T(p,"name")}</button>`).join("");K.querySelectorAll("button").forEach(b=>b.onclick=()=>caseAnswer(b.dataset.id))}
+svg.addEventListener("click",ev=>{if(step===2){if(tBusy)return;const t=nearPin(ev);if(t)answerTag(t);else toast(L("Tap a spot on the heart.","Toca un punto en el corazón."));return}if(step!==4||cDone)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());let best=null,bd=1e9;P.forEach(p=>{const d=Math.hypot(q.x-p.ax,q.y-p.ay);if(d<bd){bd=d;best=p}});
+ caseAnswer(best.id)});
+function caseAnswer(bid){if(cDone)return;const best=P.find(x=>x.id===bid),c=CASES[ci],a=P.find(x=>x.id===c.a);document.querySelectorAll("#pick button").forEach(x=>{x.disabled=true;if(x.dataset.id===c.a)x.className="r";else if(x.dataset.id===bid)x.className="w"});
+ cDone=true;spot(c.a);zoomTo(c.a,1.9);RES[ci]={ok:best.id===c.a,pick:bid};
+ if(best.id===c.a){cOk++;beep(660);rules([]);fb("f4",true,L("✓ Correct","✓ Correcto"),T(c,"why"))}
+ else{beep(220);fb("f4",false,L("✗ Not quite","✗ No exactamente"),L(`You chose the ${T(best,"name")}. `,`Elegiste: ${T(best,"name")}. `)+T(c,"why"));rules([1,2])}
+ nextCase()}
+function nextCase(){const b=$("r_next");b.hidden=false;b.textContent=ci===5?L("See my results →","Ver mis resultados →"):L("Next patient →","Siguiente paciente →");b.focus()}
+$("r_next").onclick=()=>{zoomTo(null);ci++;if(ci<6)showCase();else{go(5);showScore()}};
+function showReview(){const O=$("rvList");if(!RES.length){O.innerHTML="";return}O.innerHTML=CASES.map((c,i)=>{const r=RES[i]||{ok:false,pick:""},a=P.find(x=>x.id===c.a),p=P.find(x=>x.id===r.pick);return `<li class="${r.ok?"ok":""}"><span class="rk">${r.ok?"✓":"✗"} ${T(c,"test")}</span><br>${r.ok?"":L("You chose ","Elegiste: ")+(p?T(p,"name"):"—")+". "}${L("Answer: ","Respuesta: ")}<b>${T(a,"name")}</b>.</li>`}).join("")}
+function showScore(){showReview();$("score").innerHTML=L(`Tags right: ${first} of 8<br>Circulation steps right: ${8-jMiss} of 8<br>Ward-round findings right: ${cOk} of 6 (goal: 5 of 6)`,`Etiquetas correctas: ${first} de 8<br>Pasos de circulación correctos: ${8-jMiss} de 8<br>Hallazgos correctos en el pase de sala: ${cOk} de 6 (meta: 5 de 6)`)}
+$("again").onclick=()=>go(2);$("againR").onclick=()=>go(4);
+function toggleLang(){LANG=LANG==="es"?"en":"es";applyLang();if(step===5)showScore()}
+$("lang").onclick=toggleLang;$("lang0").onclick=toggleLang;
+$("reset").onclick=()=>{card=0;document.querySelectorAll(".tab").forEach(t=>{if(+t.dataset.s>0)t.disabled=true});go(0)};
+const vid=$("vid"),ecg=$("ecg"),cx=ecg.getContext("2d"),trace=[];let t0=performance.now(),lastPh=0;const RATE={60:1,95:1.5,150:2.3};
+function ecgV(ph){const g=(c,w,a)=>a*Math.exp(-((ph-c)**2)/(2*w*w));return g(.08,.025,.18)-g(.2,.008,.15)+g(.225,.012,1)-g(.25,.01,.28)+g(.48,.045,.32)}
+function frame(now){const T=60/bpm,ph=(((now-t0)/1000)%T)/T;if(sound&&ph<lastPh)thump(62);if(sound&&lastPh<.42&&ph>=.42)thump(48);lastPh=ph;
+ trace.push(ecgV(ph));if(trace.length>300)trace.shift();const W=ecg.width,H=ecg.height;cx.clearRect(0,0,W,H);cx.strokeStyle="#E8B9A8";cx.lineWidth=1;
+ for(let x=0;x<W;x+=12){cx.globalAlpha=x%60?0.45:1;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=12){cx.globalAlpha=y%60?0.45:1;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}cx.globalAlpha=1;
+ cx.strokeStyle="#2E2419";cx.lineWidth=3;cx.beginPath();trace.forEach((v,i)=>{const x=i/300*W,y=H*.72-v*H*.6;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function thump(f){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.8,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(actx.destination);o.start();o.stop(t+.2)}catch(e){}}
+function beep(f){if(!sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start();o.stop(t+.3)}catch(e){}}
+$("snd").onclick=()=>{sound=!sound;if(sound){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}const b=$("snd");b.classList.toggle("on",sound);b.setAttribute("aria-pressed",sound);b.textContent=sound?L("♪ Sound on","♪ Sonido sí"):L("♪ Sound off","♪ Sonido no")};
+document.querySelectorAll(".rate .key").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rate .key").forEach(x=>x.classList.remove("on"));b.classList.add("on");const T=60/bpm,ph=(((performance.now()-t0)/1000)%T)/T;bpm=+b.dataset.b;try{vid.playbackRate=RATE[bpm]}catch(e){};t0=performance.now()-ph*(60/bpm)*1000;$("bpmv").textContent=bpm;
+ toast(bpm>100?L("Running: the heart beats faster to deliver more oxygen to muscle.","Correr: el corazón late más rápido para llevar más oxígeno al músculo."):bpm>60?L("Walking: a little faster.","Caminar: un poco más rápido."):L("Resting: a calm, steady rhythm.","Reposo: un ritmo tranquilo y estable."))});
+</script>
+
+</body></html>
